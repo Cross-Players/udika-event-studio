@@ -402,7 +402,7 @@ function saveLocalSoon(){ if(!LSAVE_T) LSAVE_T=setTimeout(saveLocal,300); }
 addEventListener('beforeunload',e=>{ if(typeof DBX!=='undefined'&&DBX&&!(window.claude&&window.claude.__local)&&(dirtyIds.size||writing)){ e.preventDefault(); e.returnValue=''; } });
 addEventListener('pagehide',()=>{ if(LSAVE_T) saveLocal(); if(typeof flush==='function'&&dirtyIds&&dirtyIds.size) flush(); });
 document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='hidden'&&LSAVE_T) saveLocal(); });
-function saveUI(){ try{ const u={}; ['tab','mode','cam','filter','ifilter','iarea','iview','lite','plain','cur','libq','libn','libcat','expo','envi','showNames','showGrid','sbg','realOff','view2d','libQaOnly','rotSnap','photoRes','libgap','liblay','teamGen'].forEach(k=>u[k]=S[k]); localStorage.setItem(UIKEY,JSON.stringify(u)); }catch(e){} }
+function saveUI(){ try{ const u={}; ['tab','mode','cam','filter','ifilter','iarea','iview','lite','plain','cur','libq','libn','libcat','expo','envi','showNames','showGrid','sbg','realOff','view2d','libQaOnly','rotSnap','photoRes','libgap','liblay','teamGen','selFull'].forEach(k=>u[k]=S[k]); localStorage.setItem(UIKEY,JSON.stringify(u)); }catch(e){} }
 
 /* Lưu chung (db) */
 let DBX=null, DL=null, dbStatus='local', writing=false, saveT=null; const dirtyIds=new Set();
@@ -3936,7 +3936,7 @@ function udxCourseCheck(g){ const J=g&&g.userData&&g.userData.udxCourse; if(!J) 
       nhấp đúp chọn riêng 1 chiếc trong nhóm, Shift + nhấp chọn nhiều.
    3) Hiện phiên bản ứng dụng, three.js, mã đối tượng, Asset ID và mã phiên bản mẫu đang dùng.
    4) Gỡ khỏi kho các mẫu trùng (vẫn dựng được trong dự án cũ, không xoá dữ liệu khách). ===== */
-const APP_VERSION='2026.12.09-1330';
+const APP_VERSION='2026.12.09-1400';
 function udxAssetVer(key){ const m=M3[key]; if(!m||!m.b) return '–'; const s=m.b.toString(); let h=2166136261; for(let i=0;i<s.length;i++){ h^=s.charCodeAt(i); h=Math.imul(h,16777619); } return (h>>>0).toString(16).padStart(8,'0').slice(0,6); }
 function udxIsApproved(key){ try{ return !!(LM[key]&&LM[key].approved); }catch(e){ return false; } }
 function udxApplyApprovals(){ try{ LM; }catch(e){ return; }
@@ -9896,6 +9896,28 @@ document.addEventListener('click',e=>{ const t=e.target.closest&&e.target.closes
   if(t.dataset.tgadd){ const v=id=>($('#'+id)||{}).value; udxTeamAdd({name:v('tgName'),n:+v('tgN'),rows:+v('tgRows'),dir:v('tgDir'),gap:parseFloat(String(v('tgGap')||'.8').replace(',','.')),col:UDX_TG_COL||udxTeamDefaults().col}); UDX_TG_COL=null; return; }
   if(t.dataset.pano==='rm'){ udxPanoRemove(); return; }
   if(t.dataset.pano==='pick'){ const inp=document.createElement('input'); inp.type='file'; inp.accept='image/*'; inp.onchange=()=>{ const f=inp.files&&inp.files[0]; if(f) udxPanoFromFile(f); }; inp.click(); return; } },true);
+
+
+/* ===================== ĐỢT 35 (09/12/2026 13:42) – BẢNG CHỌN VẬT GỌN =====================
+   Anh phản ánh (ảnh 13:42): bấm vào vật là bảng chỉnh hiện to ở trên khung 3D, che gần nửa cảnh, rất khó chịu.
+   Sửa: mặc định bảng chỉ còn 1 dòng (tên + nút nhanh: xoay 45°, nhân bản, ẩn, khoá, xoá…), giữ thêm dòng thao tác
+   chọn nhiều và dòng backdrop; bấm "⚙ Chỉnh ▾" mới mở đủ (tên, kích thước, xoay / nghiêng / nâng, màu…).
+   Lựa chọn mở / gọn được nhớ (S.selFull). Không đổi chức năng nào – chỉ ẩn / hiện. */
+(function(){ const st=document.createElement('style'); st.id='udxSelMiniCss';
+  st.textContent='.seltool.selmini>*:not(.r1):not(#udxMulti):not(#udxBdRow){display:none!important}'+
+    '.seltool.selmini #udxMulti>details,.seltool.selmini #udxMulti>span{display:none!important}'+
+    '.seltool.selmini{right:auto;max-width:calc(100% - 16px)}'+
+    '.seltool button.selmore{border-color:var(--acc);color:var(--acc);font-weight:600}';
+  document.head.appendChild(st); })();
+function udxSelHasMore(el){ return [...el.children].some(c=>!c.classList.contains('r1')&&c.id!=='udxMulti'&&c.id!=='udxBdRow'); }
+function udxSelMiniApply(){ const el=$('#seltool'); if(!el||el.hidden) return; const r1=el.querySelector('.r1'), more=udxSelHasMore(el);
+  let b=el.querySelector('[data-selmore]');
+  if(r1&&more&&!b){ b=document.createElement('button'); b.dataset.selmore='1'; b.className='selmore'; const x=r1.querySelector('[data-act="seldesel"]'); r1.insertBefore(b,x||null); }
+  if(b){ b.textContent=S.selFull?'⚙ Thu gọn ▴':'⚙ Chỉnh ▾'; b.title=S.selFull?'Thu bảng về 1 dòng cho đỡ che cảnh':'Mở đủ: tên, kích thước, xoay, nghiêng, nâng, màu…'; }
+  el.classList.toggle('selmini',!S.selFull&&more); }
+refreshSel=(function(_r){ return function(){ _r.apply(this,arguments); try{ udxSelMiniApply(); }catch(e){ console.warn('selmini',e); } }; })(refreshSel);
+document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('[data-selmore]'); if(!b) return; e.preventDefault(); e.stopImmediatePropagation();
+  S.selFull=!S.selFull; saveUI(); udxSelMiniApply(); },true);
 
 </script>
 </body>

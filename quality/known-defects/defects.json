@@ -325,5 +325,14 @@
   ],
   "quy_tac": "không chụp ảnh ô khi còn ảnh in chưa tải (thumbTexPending); không lưu ảnh rỗng; đổi kiểu chụp thì tăng THUMB_APPV để máy khách bỏ ảnh cũ",
   "test": "t57"
+ },
+ {
+  "id": "KD-029",
+  "ten": "Bảng chỉnh khi bấm vào vật quá to, che nửa khung 3D",
+  "vi_du": [
+   "09/12 13:42 anh gửi ảnh: bấm \"Pháo lễ vàng\" là bảng tên + kích thước + xoay/nghiêng/nâng + màu hiện kín phía trên (~290 px), rất khó chịu"
+  ],
+  "quy_tac": "bảng chọn vật mặc định 1 dòng (tên + nút nhanh); chi tiết mở bằng \"⚙ Chỉnh ▾\", nhớ lựa chọn (S.selFull); không bỏ chức năng nào",
+  "test": "t59"
  }
 ]
