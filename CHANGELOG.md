@@ -1,5 +1,14 @@
 # CHANGELOG – UDIKA Event Studio
 
+## 2026.12.09-1330 – Đợt 34: 4 thao tác gọn (anh yêu cầu 12:27–12:29)
+- **Chèn thành hàng**: Kho 3D thêm ô **Hở (m)** và chọn **Xếp lưới / Hàng ngang / Hàng dọc** cạnh ô SL. Ví dụ SL 4 + Hàng ngang + hở 2,5 m → bấm thẻ ra 4 cổng hơi trên một hàng, mép cách nhau đúng 2,5 m. Để trống ô hở + Xếp lưới = cách xếp cũ. Lựa chọn được nhớ.
+- **Sửa cả cụm** (bảng ⚙ khi chọn nhiều / nhóm): Nâng / Hạ cả cụm (không xuống dưới mặt đất), Nghiêng trước/sau – trái/phải từng vật, **Đặt tổng dài** (m, đo cả bề rộng vật, không đổi cỡ đạo cụ; ngắn hơn chính các vật thì báo), **Giãn đều**, **Xếp thẳng hàng**. Vật đã khoá không bị đổi. Hoàn tác được như mọi thao tác.
+- **👥 Tạo đội người** (Kho 3D): tên đội, số người (tối đa 100), số hàng, hàng ngang / dọc, cách nhau, 8 màu áo → thêm đội vào giữa khung nhìn. Đội đông chia thành nhiều món (mỗi món ≤ 24 hình) nhưng chung một nhóm. Ghi ở mục "Người tham gia (minh họa)", đánh dấu đã xong – không phải đạo cụ cần chuẩn bị. Mẫu người theo màu áo là mẫu mới `person_<màu>` (ẩn khỏi kho, không nhận diện tên đạo cụ); mẫu "Người (minh họa)" cũ không đổi.
+- **Ảnh 360° làm cảnh xung quanh** (Mặt bằng → Cảnh xung quanh): 📷 Tải ảnh 360° (toàn cảnh 2:1, tự thu về 4096 × 2048 / 2048 × 1024), thanh **Xoay ảnh**, Đổi ảnh, ✕ Bỏ ảnh 360°. Ảnh lưu theo khối trong kho máy (`modelfiles`, khoá `pano_<mã>_<khối>`), dự án chỉ giữ tham chiếu `S.site.pano` như ảnh địa điểm. Ảnh chưa tải xong thì giữ bầu trời cũ; bật "Bối cảnh gọn" thì ẩn như cảnh xung quanh. Khoá bộ nhớ cảnh (`ek`) có thêm ảnh 360° + góc xoay.
+- Không đổi mô hình đạo cụ nào; dự án cũ mở y nguyên.
+- Kiểm thử mới t58 (27 mục) thêm vào cổng; t57 không còn ghim số phiên bản. Cổng MỞ.
+- Chạy thật bằng three r128 (Chrome không giao diện, llvmpipe): ảnh ở `audit/dot34-thao-tac-0912/` (cảnh bãi biển + 4 cổng hơi 1 hàng + 4 đội 20 người, bảng sửa cả cụm, thẻ tạo đội, cảnh ảnh 360° mẫu tự vẽ). Chưa thử bằng chuột thật trên máy anh.
+
 ## 2026.12.09-1240 – Ảnh ô kho đạo cụ (t2)
 - **Sửa lỗi ô trống trong kho** (anh phản ánh 09/12 11:44): các mẫu có ảnh in trên thân (dựng từ ảnh: cổng "We are Family!", cổng vũ trụ, cổng WELCOME…) bị chụp ô khi ảnh in chưa tải xong → đạo cụ màu đen trên nền tối, chỉ còn chấm trắng (ống quạt), rồi bị lưu bền vào IndexedDB nên lần nào mở cũng trống. Nay `thumb()` kiểm tra ảnh in (`thumbTexPending`): chưa tải xong thì không chụp, không lưu, hẹn chụp lại (tối đa 16 lần × 0,45 s).
 - **Kiểu chụp ô mới** (`thumbRig` + `thumbFrame`): nền sáng kiểu chụp sản phẩm, đèn mặt trời có hướng + bóng đổ mềm dưới chân (ShadowMaterial), góc 3/4, đạo cụ tự căn giữa và chiếm ~84 % khung, ảnh 320 px (gấp đôi) cho màn hình điện thoại. Mẫu dẹt (thảm, sân) nhìn cao hơn.

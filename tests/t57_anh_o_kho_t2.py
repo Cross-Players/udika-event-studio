@@ -51,7 +51,7 @@ with sync_playwright() as p:
   check('Hẹn chụp lại sau khi chờ (đếm số lần chờ tăng)', d['wait1']>=1 and d['wait2']>d['wait1'], [d['wait1'],d['wait2']])
   check('Chờ quá 16 lần thì dừng chờ, không lặp vô hạn, không lỗi', d['threw'] is None and d['wait3']==16, d)
   check('Không lưu bền (IndexedDB) ảnh rỗng / ảnh hỏng', d['puts']==0 and not d['src'], d)
-  check('Số phiên bản ứng dụng đã nâng', d['app']=='2026.12.09-1240', d['app'])
+  check('Số phiên bản ứng dụng đã nâng (từ 09/12)', str(d['app']).startswith('2026.12.09'), d['app'])
   check('Không lỗi JS', not errs, errs[:2])
   b.close()
 print(f"\nKẾT QUẢ: {'ĐẠT' if not bad else 'LỖI'} ({len(ok)}/{len(ok)+len(bad)})"); sys.exit(1 if bad else 0)
