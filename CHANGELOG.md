@@ -1,5 +1,11 @@
 # CHANGELOG – UDIKA Event Studio
 
+## 2026.12.09-1400 – Đợt 35: bảng chọn vật gọn (anh phản ánh 13:42)
+- Bấm vào vật trước đây mở luôn cả bảng chỉnh (~290 px, che gần nửa khung 3D). Nay **mặc định chỉ 1 dòng**: tên + nút nhanh (⟲ 45°, 3D, nhân bản, Studio, ẩn, khoá, xoá, ✕). Vẫn hiện dòng thao tác chọn nhiều và dòng backdrop.
+- Nút **⚙ Chỉnh ▾** mở đủ (tên, mã đối tượng, kích thước, xoay / nghiêng / nâng, màu, ⚙ chọn nhiều); **⚙ Thu gọn ▴** về 1 dòng. Lựa chọn được nhớ (`S.selFull`). Không bỏ chức năng nào.
+- Lỗi đã biết KD-029. Kiểm thử mới t59 (9 mục) vào cổng; t53 bấm "⚙ Chỉnh ▾" như người dùng trước khi sửa kích thước. Cổng MỞ.
+- Ảnh trước / sau (three r128 thật): `audit/dot35-bang-chon-vat-0912/`.
+
 ## 2026.12.09-1330 – Đợt 34: 4 thao tác gọn (anh yêu cầu 12:27–12:29)
 - **Chèn thành hàng**: Kho 3D thêm ô **Hở (m)** và chọn **Xếp lưới / Hàng ngang / Hàng dọc** cạnh ô SL. Ví dụ SL 4 + Hàng ngang + hở 2,5 m → bấm thẻ ra 4 cổng hơi trên một hàng, mép cách nhau đúng 2,5 m. Để trống ô hở + Xếp lưới = cách xếp cũ. Lựa chọn được nhớ.
 - **Sửa cả cụm** (bảng ⚙ khi chọn nhiều / nhóm): Nâng / Hạ cả cụm (không xuống dưới mặt đất), Nghiêng trước/sau – trái/phải từng vật, **Đặt tổng dài** (m, đo cả bề rộng vật, không đổi cỡ đạo cụ; ngắn hơn chính các vật thì báo), **Giãn đều**, **Xếp thẳng hàng**. Vật đã khoá không bị đổi. Hoàn tác được như mọi thao tác.

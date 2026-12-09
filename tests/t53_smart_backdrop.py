@@ -18,6 +18,8 @@ with sync_playwright() as p:
   def sel_last():
     pg.evaluate("()=>{ const it=S.items[S.items.length-1]; R.sel={id:it.id,k:0}; BUILD_FULL=true; build(); }"); pg.wait_for_timeout(250)
     pg.evaluate("()=>{ BUILD_FULL=true; build(); refreshSel(); }"); pg.wait_for_timeout(100)
+    # 09/12 đợt 35: bảng chọn vật mặc định gọn 1 dòng → bấm "⚙ Chỉnh ▾" như người dùng để mở đủ kích thước / xoay
+    if pg.evaluate("()=>!!document.querySelector('#seltool.selmini [data-selmore]')"): pg.click('#seltool [data-selmore]'); pg.wait_for_timeout(100)
   sel_last()
   a=pg.evaluate("()=>{ const it=S.items[S.items.length-1]; return {aid:it.bd&&it.bd.aid, row:!!document.querySelector('#udxBdRow'), btn:(document.querySelector('[data-bd=design]')||{}).innerText}; }")
   check('Đặt khung từ kho → có Asset ID riêng + nút "THAY THIẾT KẾ BACKDROP" trên thanh chọn vật', a['aid'] and a['aid'].startswith('BD-') and a['row'] and 'THAY THIẾT KẾ BACKDROP' in (a['btn'] or ''), a)
