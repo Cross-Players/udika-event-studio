@@ -315,5 +315,15 @@
   ],
   "quy_tac": "ghi rõ 'đo từ ảnh', không gọi là khảo sát",
   "test": "t56"
+ },
+ {
+  "id": "KD-028",
+  "ten": "Ô kho đạo cụ trống / đen (ảnh ô chụp khi ảnh in trên đạo cụ chưa tải xong)",
+  "vi_du": [
+   "09/12 11:44 anh phản ánh kho xấu hơn bên khác: cổng hơi \"We are Family!\", cổng vũ trụ, cổng WELCOME chỉ còn chấm trắng",
+   "thumb() chụp ngay khi TextureLoader chưa tải ảnh → đạo cụ đen trên nền tối, rồi lưu bền vào IndexedDB nên lần nào mở cũng trống"
+  ],
+  "quy_tac": "không chụp ảnh ô khi còn ảnh in chưa tải (thumbTexPending); không lưu ảnh rỗng; đổi kiểu chụp thì tăng THUMB_APPV để máy khách bỏ ảnh cũ",
+  "test": "t57"
  }
 ]

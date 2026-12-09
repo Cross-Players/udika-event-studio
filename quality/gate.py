@@ -16,7 +16,7 @@ Cổng gồm:
 Không có cờ bỏ qua kiểm thử."""
 import sys, os, json, glob, subprocess
 R=os.path.dirname(os.path.dirname(os.path.abspath(__file__))); T=R+'/tests/'
-REQUIRED=['t35_cum_lay_le.py','t36_nhom_tach_duyet.py','t37_lien_ket_nha_hoi.py','t38_phien_ban_duyet_tu_dong.py','t39_he_khi.py','t40_12_mau_logic.py','t41_do_hoi_lien_khoi.py','t42_lam_lai_loi_nang.py','t43_dot25_dao_cu.py','t44_cong_hoi_anh_that.py','t45_bo_nhieu_mon.py','t46_chinh_sua_doi_tuong.py','t47_dia_diem_tu_anh.py','t48_ban_ve_mat_bang.py','t49_kho_chinh_thuc_anh_goc.py','t50_xoa_canh_quan_dia_diem.py','t51_keo_chon_vung.py','t52_kho_dung_tu_anh_xep_hinh.py','t53_smart_backdrop.py','t54_kho_doi_ten_tim_kiem.py','t55_chon_nhieu_nhom.py','t56_nhieu_anh_chieu_cao.py']
+REQUIRED=['t35_cum_lay_le.py','t36_nhom_tach_duyet.py','t37_lien_ket_nha_hoi.py','t38_phien_ban_duyet_tu_dong.py','t39_he_khi.py','t40_12_mau_logic.py','t41_do_hoi_lien_khoi.py','t42_lam_lai_loi_nang.py','t43_dot25_dao_cu.py','t44_cong_hoi_anh_that.py','t45_bo_nhieu_mon.py','t46_chinh_sua_doi_tuong.py','t47_dia_diem_tu_anh.py','t48_ban_ve_mat_bang.py','t49_kho_chinh_thuc_anh_goc.py','t50_xoa_canh_quan_dia_diem.py','t51_keo_chon_vung.py','t52_kho_dung_tu_anh_xep_hinh.py','t53_smart_backdrop.py','t54_kho_doi_ten_tim_kiem.py','t55_chon_nhieu_nhom.py','t56_nhieu_anh_chieu_cao.py','t57_anh_o_kho_t2.py','t58_thao_tac_gon.py']
 REP=sorted(glob.glob(R+'/quality/reports/lien-khoi-do-hoi-*.json'))[-1] if glob.glob(R+'/quality/reports/lien-khoi-do-hoi-*.json') else None
 demo='--demo' in sys.argv; fails=[]
 for t in REQUIRED:

@@ -402,7 +402,7 @@ function saveLocalSoon(){ if(!LSAVE_T) LSAVE_T=setTimeout(saveLocal,300); }
 addEventListener('beforeunload',e=>{ if(typeof DBX!=='undefined'&&DBX&&!(window.claude&&window.claude.__local)&&(dirtyIds.size||writing)){ e.preventDefault(); e.returnValue=''; } });
 addEventListener('pagehide',()=>{ if(LSAVE_T) saveLocal(); if(typeof flush==='function'&&dirtyIds&&dirtyIds.size) flush(); });
 document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='hidden'&&LSAVE_T) saveLocal(); });
-function saveUI(){ try{ const u={}; ['tab','mode','cam','filter','ifilter','iarea','iview','lite','plain','cur','libq','libn','libcat','expo','envi','showNames','showGrid','sbg','realOff','view2d','libQaOnly','rotSnap','photoRes'].forEach(k=>u[k]=S[k]); localStorage.setItem(UIKEY,JSON.stringify(u)); }catch(e){} }
+function saveUI(){ try{ const u={}; ['tab','mode','cam','filter','ifilter','iarea','iview','lite','plain','cur','libq','libn','libcat','expo','envi','showNames','showGrid','sbg','realOff','view2d','libQaOnly','rotSnap','photoRes','libgap','liblay','teamGen'].forEach(k=>u[k]=S[k]); localStorage.setItem(UIKEY,JSON.stringify(u)); }catch(e){} }
 
 /* Lưu chung (db) */
 let DBX=null, DL=null, dbStatus='local', writing=false, saveT=null; const dirtyIds=new Set();
@@ -3936,7 +3936,7 @@ function udxCourseCheck(g){ const J=g&&g.userData&&g.userData.udxCourse; if(!J) 
       nhấp đúp chọn riêng 1 chiếc trong nhóm, Shift + nhấp chọn nhiều.
    3) Hiện phiên bản ứng dụng, three.js, mã đối tượng, Asset ID và mã phiên bản mẫu đang dùng.
    4) Gỡ khỏi kho các mẫu trùng (vẫn dựng được trong dự án cũ, không xoá dữ liệu khách). ===== */
-const APP_VERSION='2026.11.26-2300';
+const APP_VERSION='2026.12.09-1330';
 function udxAssetVer(key){ const m=M3[key]; if(!m||!m.b) return '–'; const s=m.b.toString(); let h=2166136261; for(let i=0;i<s.length;i++){ h^=s.charCodeAt(i); h=Math.imul(h,16777619); } return (h>>>0).toString(16).padStart(8,'0').slice(0,6); }
 function udxIsApproved(key){ try{ return !!(LM[key]&&LM[key].approved); }catch(e){ return false; } }
 function udxApplyApprovals(){ try{ LM; }catch(e){ return; }
@@ -7911,27 +7911,100 @@ const fmtM=v=>v>=1?v.toFixed(2).replace(/\.?0+$/,'').replace('.',',')+' m':Math.
 
 /* Ảnh nhỏ (thumbnail) dùng chung một renderer */
 const THUMB={}; let TR=null, TR_FAIL=false;
+/* ===================== ẢNH Ô KHO ĐẠO CỤ – bản t2 (09/12/2026) =====================
+   1) Sửa lỗi ô trống: mẫu có ảnh in (dựng từ ảnh, cổng in hình…) bị chụp khi ảnh chưa tải xong
+      → ra màu đen trên nền tối rồi bị lưu lại. Nay: ảnh chưa tải xong thì CHỜ rồi chụp lại, không lưu ảnh hỏng.
+   2) Kiểu chụp mới: nền sáng kiểu chụp sản phẩm, đèn có hướng, bóng đổ mềm dưới chân,
+      góc 3/4, đạo cụ đầy khung, ảnh nét gấp đôi (320 px) cho điện thoại.
+   ====================================================================================== */
+const THUMB_WAIT={};
+function thumbTexPending(g){
+  let p=false;
+  g.traverse(o=>{ if(p||!o.isMesh||!o.material) return;
+    (Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{ if(!m) return; TEXK.forEach(k=>{ const t=m[k];
+      if(!t||!t.isTexture||t.isCanvasTexture||t.isDataTexture||t.isVideoTexture) return;
+      const im=t.image;
+      if(!im) p=true;
+      else if(typeof HTMLImageElement!=='undefined'&&im instanceof HTMLImageElement&&(!im.complete||!im.naturalWidth)) p=true;
+    }); });
+  });
+  return p;
+}
+function thumbRig(){
+  const r=new THREE.WebGLRenderer({antialias:true,alpha:false,preserveDrawingBuffer:true});
+  r.setPixelRatio(2); r.setSize(160,160); r.outputEncoding=THREE.sRGBEncoding;
+  r.toneMapping=THREE.ACESFilmicToneMapping; r.toneMappingExposure=.92;
+  r.shadowMap.enabled=true; r.shadowMap.type=THREE.PCFSoftShadowMap;
+  const sc=new THREE.Scene();
+  const cv=document.createElement('canvas'); cv.width=2; cv.height=256; const x=cv.getContext('2d');
+  const gd=x.createLinearGradient(0,0,0,256); gd.addColorStop(0,'#d6e4f2'); gd.addColorStop(.6,'#f3f2ef'); gd.addColorStop(1,'#e8e1d4');
+  x.fillStyle=gd; x.fillRect(0,0,2,256);
+  const bg=new THREE.CanvasTexture(cv); bg.encoding=THREE.sRGBEncoding; sc.background=bg;
+  sc.environment=makeEnv(r,false);
+  sc.add(new THREE.HemisphereLight(0xe3f0ff,0x8c7a60,.55));
+  const sun=new THREE.DirectionalLight(0xfff2de,1.8); sun.castShadow=true; sun.shadow.mapSize.set(1024,1024);
+  sun.shadow.radius=4; sun.shadow.bias=-.0004; sun.shadow.normalBias=.02; sc.add(sun); sc.add(sun.target);
+  const fl=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.ShadowMaterial({opacity:.24}));
+  fl.rotation.x=-Math.PI/2; fl.receiveShadow=true; sc.add(fl);
+  return {r,sc,sun,fl,cam:new THREE.PerspectiveCamera(30,1,.01,500)};
+}
+/* đặt vật lên sàn, chỉnh nắng/bóng theo cỡ vật, đặt máy góc 3/4 sao cho vật chiếm ~84% khung */
+function thumbFrame(T,g){
+  let b=new THREE.Box3().setFromObject(g); if(b.isEmpty()) return false;
+  const c0=b.getCenter(new THREE.Vector3()), s=b.getSize(new THREE.Vector3());
+  g.position.x-=c0.x; g.position.z-=c0.z; g.position.y-=b.min.y; g.updateMatrixWorld(true);
+  b=new THREE.Box3().setFromObject(g);
+  const R=Math.max(s.x,s.y,s.z)||1, cc=b.getCenter(new THREE.Vector3());
+  T.fl.scale.set(R*10,R*10,1);
+  T.sun.position.set(-R*1.1,R*1.9,R*1.5); T.sun.target.position.set(0,0,0);
+  const sh=T.sun.shadow.camera, e=R*1.4; Object.assign(sh,{left:-e,right:e,top:e,bottom:-e,near:R*.05,far:R*7}); sh.updateProjectionMatrix();
+  const flat=s.y<Math.max(s.x,s.z)*.22;
+  const dir=new THREE.Vector3(.62,flat?.8:.40,.82).normalize();
+  const cam=T.cam, tgt=cc.clone(), pts=[];
+  for(let i=0;i<8;i++) pts.push(new THREE.Vector3(i&1?b.max.x:b.min.x,i&2?b.max.y:b.min.y,i&4?b.max.z:b.min.z));
+  let dist=R*2.4; const tf=Math.tan(cam.fov*Math.PI/360);
+  for(let it=0;it<5;it++){
+    cam.position.copy(tgt).addScaledVector(dir,dist); cam.near=dist/60; cam.far=dist*12; cam.updateProjectionMatrix(); cam.lookAt(tgt); cam.updateMatrixWorld(true);
+    let x0=9,x1=-9,y0=9,y1=-9; pts.forEach(p=>{ const q=p.clone().project(cam); x0=Math.min(x0,q.x); x1=Math.max(x1,q.x); y0=Math.min(y0,q.y); y1=Math.max(y1,q.y); });
+    const right=new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld,0), up=new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld,1);
+    tgt.addScaledVector(right,(x0+x1)/2*dist*tf).addScaledVector(up,(y0+y1)/2*dist*tf);
+    const ext=Math.max(x1-x0,y1-y0)/2; if(ext>0) dist*=ext/.84;
+  }
+  cam.position.copy(tgt).addScaledVector(dir,dist); cam.near=dist/60; cam.far=dist*12; cam.updateProjectionMatrix(); cam.lookAt(tgt);
+  return true;
+}
 function thumb(key){
   if(THUMB[key]) return THUMB[key];
   if(!window.THREE||TR_FAIL) return '';
   /* ảnh nhỏ dùng tên trung tính để không lẫn tên chương trình của dự án khác */
   const pj=S.project, sp=pj?{...pj}:null; if(pj){ pj.name='TÊN SỰ KIỆN'; pj.client=''; }
+  let out='';
   try{
-    if(!TR){ const r=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true}); r.setSize(160,160); r.setPixelRatio(1); r.outputEncoding=THREE.sRGBEncoding;
-      const sc=new THREE.Scene(); sc.add(new THREE.HemisphereLight(0xffffff,0x556070,1.05)); const d=new THREE.DirectionalLight(0xffffff,.8); d.position.set(3,5,4); sc.add(d); sc.environment=makeEnv(r,false);
-      TR={r,sc,cam:new THREE.PerspectiveCamera(35,1,.001,200)}; }
-    const g=buildModel(key); TR.sc.add(g); fitCam(TR.cam,g,1.05); TR.r.render(TR.sc,TR.cam);
-    let u=TR.r.domElement.toDataURL('image/webp',.8); if(!u.startsWith('data:image/webp')) u=TR.r.domElement.toDataURL('image/png');
-    THUMB[key]=u; TR.sc.remove(g); disposeObj(g);
-  }catch(e){ THUMB[key]=''; if(!TR) TR_FAIL=true; }
+    if(!TR||!TR.fl) TR=thumbRig();
+    const g=buildModel(key);
+    if(thumbTexPending(g)&&(THUMB_WAIT[key]||0)<16){
+      /* ảnh in trên đạo cụ chưa tải xong: chưa chụp, hẹn chụp lại */
+      THUMB_WAIT[key]=(THUMB_WAIT[key]||0)+1; disposeObj(g);
+      setTimeout(()=>{ if(THUMB[key]) return; if(!TQ.queued.has(key)){ TQ.queued.add(key); TQ.q.push(key); } thumbRun(); },450);
+    } else {
+      g.traverse(o=>{ if(o.isMesh){ const t=o.material&&!Array.isArray(o.material)&&o.material.transparent; o.castShadow=!t; o.receiveShadow=true; } });
+      TR.sc.add(g);
+      if(thumbFrame(TR,g)){
+        TR.r.shadowMap.needsUpdate=true; TR.r.render(TR.sc,TR.cam);
+        let u=TR.r.domElement.toDataURL('image/webp',.86); if(!u.startsWith('data:image/webp')) u=TR.r.domElement.toDataURL('image/png');
+        THUMB[key]=out=u; delete THUMB_WAIT[key];
+      }
+      TR.sc.remove(g); disposeObj(g);
+    }
+  }catch(e){ console.warn('thumb',key,e); if(!TR) TR_FAIL=true; }
   if(pj){ pj.name=sp.name; pj.client=sp.client; }
-  return THUMB[key];
+  return out;
 }
 /* ---- PERF C: ảnh nhỏ kho đạo cụ ----
    Thứ tự lấy ảnh: bộ nhớ → ảnh dựng sẵn (thumbs/manifest.json) → cache bền trên máy (IndexedDB) → dựng tại máy.
    Chỉ thẻ đang nhìn thấy (+300 px đệm) mới được xử lý; đổi tab/bộ lọc/vẽ lại bảng thì hàng đợi cũ bị hủy;
    đang kéo/xoay cảnh chính thì tạm dừng dựng ảnh. Khoá phiên bản theo mã dựng mô hình → mô hình đổi thì ảnh cũ tự bỏ. */
-const THUMB_APPV='t1';
+const THUMB_APPV='t2';   /* t2 (09/12): kiểu chụp mới + bỏ ảnh ô bị chụp hỏng (đen/trống) đã lưu trên máy */
 /* mẫu có in tên chương trình/khách hàng lên mô hình (cổng hơi in chữ, backdrop, băng rôn...) */
 const NAMEDEP={}; function nameDep(key){ if(key in NAMEDEP) return NAMEDEP[key]; const m=M3[key]; const re=/PNAME\(|S\.project|archTextTex|bannerArchB|gateBanner|ledTexture|racePrintTex|skiBoard|poolB|M3\.\w+\.b|M3\[/; return NAMEDEP[key]=!!m&&!key.startsWith('u_')&&(re.test(String(m.b))||(!!m.pending&&!!UDX_BASE[m.pending]&&re.test(String(UDX_BASE[m.pending])))); }
 const TQ={gen:0,q:[],queued:new Set(),io:null,run:false,made:0,hit:0,man:undefined,db:undefined};
@@ -9257,7 +9330,7 @@ function buildInner(){
   const night=S.mode==='night', {w,d}=S.site, W=R.world;
   R.hemi.intensity=night?0.35:0.55; R.sun.intensity=night?0.12:1.25; R.scene.environment=night?R.envNight:R.envDay;
   /* PERF: cảnh xung quanh + mặt sân dùng lại nếu không đổi kích thước/cảnh/mặt sân/giờ */
-  const ek=JSON.stringify([w,d,night?'n':(S.site.hour??15.5)>=16.5?'eve':'day',surrOf(),gndOf(),night,raOn(),ENVV,liteOn(),plainOn()]);
+  const ek=JSON.stringify([w,d,night?'n':(S.site.hour??15.5)>=16.5?'eve':'day',surrOf(),gndOf(),night,raOn(),ENVV,liteOn(),plainOn(),S.site.pano?S.site.pano.key+'@'+(+S.site.pano.yaw||0):'']);
   if(ENVC&&ENVC.key===ek){ reuse.env=true; ENVC.objs.forEach(o=>W.add(o)); R.anim.push(...ENVC.anim); R.scene.background=ENVC.bg; R.scene.fog=ENVC.fog; R.hdrNow=ENVC.hdr; R.ground=ENVC.ground; R.outer=ENVC.outer; }
   else { const n0=W.children.length; R.outer=null; buildSurround(W,night); if(liteOn()) hideFar(W.children.slice(n0)); try{ mergeStatic(W,W.children.slice(n0)); }catch(e){ console.warn('merge',e); } buildGround(W,night);
     ENVC={key:ek,objs:W.children.slice(n0),anim:R.anim.slice(),bg:R.scene.background,fog:R.scene.fog,hdr:R.hdrNow,ground:R.ground,outer:R.outer}; }
@@ -9659,6 +9732,171 @@ function udxBrand(t){ return typeof t!=='string'?t:t.replace(/Diamond Event|Diam
 (function(){ try{ Object.keys(M3).forEach(k=>{ const m=M3[k]; if(m&&m.n) m.n=udxBrand(m.n); });
   if(typeof UDX_QA!=='undefined') Object.values(UDX_QA).forEach(q=>{ if(q&&q.checks) q.checks=udxBrand(q.checks); });
   if(typeof UDX_COLL!=='undefined') Object.values(UDX_COLL).forEach(c=>{ (c.m||[]).forEach(x=>{ if(x.n) x.n=udxBrand(x.n); }); }); }catch(e){ console.warn('udxBrand',e); } })();
+
+/* ===================== ĐỢT 34 (09/12/2026 12:29) – 4 THAO TÁC GỌN THEO YÊU CẦU ANH =====================
+   1) Kho 3D: SL + "Hở (m)" + cách xếp (Lưới / Hàng ngang / Hàng dọc) → bấm thẻ là ra cả hàng đúng khoảng hở.
+   2) Chọn nhiều / nhóm: nâng – hạ cả cụm, nghiêng từng vật trong cụm, đặt tổng chiều dài (m), giãn đều, xếp thẳng hàng.
+   3) Kho 3D: "👥 Tạo đội người" – số người, số hàng, hướng xếp, khoảng cách, màu áo, tên đội → 1 món "người minh hoạ".
+      Mẫu người theo màu áo là mẫu MỚI (person_<màu>, ẩn khỏi kho), không sửa mẫu "person" cũ.
+   4) Cảnh xung quanh: tải ảnh 360° (toàn cảnh 2:1) làm trời + cảnh xa; xoay hướng ảnh; bỏ ảnh. Ảnh lưu trong kho máy
+      (modelfiles, khoá pano_<mã>_<khối>), dự án chỉ giữ tham chiếu (S.site.pano) như ảnh địa điểm.
+   Không đổi mô hình đạo cụ nào; dự án cũ mở y nguyên. */
+
+/* ---------- 1) CHÈN THÀNH HÀNG ---------- */
+function udxGapVal(){ const g=S.libgap; return (g===''||g==null||isNaN(+g))?null:Math.max(0,+g); }
+function udxLayoutInst(it,lay,gap){
+  const P=it&&it.place&&it.place.inst; if(!P||P.length<2) return false;
+  const key=modelOf(it), b0=baseSize(key), q0=P[0], bx=b0.x*(q0.sx||1), bz=b0.z*(q0.sz||1);
+  const g=gap==null?Math.max(.15,Math.min(bx,bz)*.3):gap, n=P.length;
+  let cx=0, cz=0; P.forEach(q=>{ cx+=q.x; cz+=q.z; }); cx/=n; cz/=n;
+  P.forEach((q,k)=>{
+    if(lay==='row'){ q.x=+(cx+(k-(n-1)/2)*(bx+g)).toFixed(3); q.z=+cz.toFixed(3); }
+    else if(lay==='col'){ q.z=+(cz+(k-(n-1)/2)*(bz+g)).toFixed(3); q.x=+cx.toFixed(3); }
+    else { const cols=Math.ceil(Math.sqrt(n)), rows=Math.ceil(n/cols), c=k%cols, r=Math.floor(k/cols); q.x=+(cx+(c-(cols-1)/2)*(bx+g)).toFixed(3); q.z=+(cz+(r-(rows-1)/2)*(bz+g)).toFixed(3); }
+    q.r=0; });
+  return true;
+}
+addFromLib=(function(_a){ return function(key,px,pz){
+  const n0=S.items.length; const r=_a.apply(this,arguments);
+  try{ const it=S.items[S.items.length-1], lay=S.liblay||'grid', gap=udxGapVal();
+    if(S.items.length>n0&&it&&it.place&&it.place.inst&&it.place.inst.length>1&&(lay!=='grid'||gap!=null)){
+      udxLayoutInst(it,lay,gap); save(); scheduleBuild(true); try{ plan2dRefresh(); }catch(e){}
+      const tt=$('#libtoast'); if(tt&&!tt.hidden) tt.textContent+=` · ${lay==='row'?'hàng ngang':lay==='col'?'hàng dọc':'lưới'}${gap!=null?`, hở ${f2(gap)} m`:''}`; } }catch(e){ console.warn('udxLayout',e); }
+  return r; }; })(addFromLib);
+function udxLibRowHTML(){ const lay=S.liblay||'grid', g=udxGapVal();
+  return `<label class="libn" style="display:inline-flex" title="Khoảng hở giữa 2 đạo cụ liền nhau khi SL > 1 (để trống = tự chọn)">Hở <input id="libgap" type="number" min="0" step="0.1" placeholder="tự" value="${g==null?'':g}" style="width:58px"></label><em class="libn">m</em>`+
+    `<select id="liblay" title="Cách xếp khi SL > 1" style="width:auto;min-width:0;display:inline-block;font-size:12px;padding:4px 6px;border-radius:8px">${[['grid','Xếp lưới'],['row','Hàng ngang'],['col','Hàng dọc']].map(([v,t])=>`<option value="${v}" ${lay===v?'selected':''}>${t}</option>`).join('')}</select>`; }
+function udxLibRowPatch(h){ return String(h).replace(/(<label class="libn">SL <input id="libn"[^>]*><\/label>)/g,'$1'+udxLibRowHTML()); }
+
+/* ---------- 3) TẠO ĐỘI NGƯỜI ---------- */
+const UDX_SHIRTS=[['red','đỏ','#e53935'],['blue','xanh dương','#1e88e5'],['yellow','vàng','#fdd835'],['green','xanh lá','#43a047'],['orange','cam','#fb8c00'],['purple','tím','#8e24aa'],['white','trắng','#f5f5f5'],['black','đen','#263238']];
+function udxPersonB(g,h,shirt){ const P=0x26324a, SK=0xf1c27d, HR=0x2b1d14, SH=0x1b1b1b;
+  h.cyl(.075,.065,.8,P,-.1,.46,0); h.cyl(.075,.065,.8,P,.1,.46,0);          /* 2 chân quần */
+  h.box(.13,.07,.24,SH,-.1,.035,.04); h.box(.13,.07,.24,SH,.1,.035,.04);      /* giày */
+  h.cyl(.2,.18,.6,shirt,0,1.14,0);                                             /* thân áo */
+  const a1=h.cyl(.055,.048,.6,shirt,-.26,1.13,0); a1.rotation.z=.12; const a2=h.cyl(.055,.048,.6,shirt,.26,1.13,0); a2.rotation.z=-.12;
+  h.sph(.12,SK,0,1.6,0); h.sph(.126,HR,0,1.655,-.02).scale.y=.72; }
+UDX_SHIRTS.forEach(([id,vn,hex])=>{ const k='person_'+id, c=new THREE.Color(hex).getHex(); if(M3[k]) return;
+  defM(k,'Người áo '+vn+' (minh họa, dùng cho "Tạo đội")',['person_'+id],(g,h)=>udxPersonB(g,h,c)); M3[k].alias=true; M3[k].team=id; });
+function udxTeamCount(){ return new Set(S.items.filter(i=>/^person_/.test(i.model||'')).map(i=>i.team||i.id)).size; }
+function udxTeamDefaults(){ const T=udxTeamCount(), t=S.teamGen||{};
+  return {n:t.n||20,rows:t.rows||2,dir:t.dir||'row',gap:t.gap||.8,col:UDX_SHIRTS[T%UDX_SHIRTS.length][0],name:(typeof TEAM_NAMES!=='undefined'&&TEAM_NAMES[T%TEAM_NAMES.length])||('Đội '+(T+1))}; }
+const UDX_TEAM_MAX=100;
+function udxTeamAdd(o){
+  o=Object.assign(udxTeamDefaults(),o||{});
+  const n=Math.max(1,Math.min(UDX_TEAM_MAX,Math.round(+o.n)||1)), rows=Math.max(1,Math.min(n,Math.round(+o.rows)||1)), per=Math.ceil(n/rows), gap=Math.max(.4,Math.min(5,+o.gap||.8));
+  const sh=UDX_SHIRTS.find(s=>s[0]===o.col)||UDX_SHIRTS[0], key='person_'+sh[0], dir=o.dir==='col'?'col':'row';
+  const cx=R?+orbit.tx.toFixed(2):0, cz=R?+orbit.tz.toFixed(2):0, P=[], rg=gap*1.25, team='g'+uid();
+  for(let k=0;k<n;k++){ const i=k%per, j=Math.floor(k/per); const a=(i-(per-1)/2)*gap, b=(j-(rows-1)/2)*rg;
+    P.push(dir==='col'?{x:+(cx+b).toFixed(3),z:+(cz+a).toFixed(3),r:0,sx:1,sy:1,sz:1,g:team}:{x:+(cx+a).toFixed(3),z:+(cz+b).toFixed(3),r:0,sx:1,sy:1,sz:1,g:team}); }
+  const nm=(String(o.name||'').trim()||'Đội').replace(/^Đội\s+/i,''), title=`Đội ${nm} – ${n} người (áo ${sh[1]})`, parts=Math.ceil(n/MAXI), out=[];
+  /* mỗi món dựng tối đa MAXI hình → đội đông chia thành nhiều phần, cùng một nhóm (kéo, xoay, xoá cả đội một lần) */
+  for(let pi=0;pi<parts;pi++){ const inst=P.slice(pi*MAXI,(pi+1)*MAXI);
+    const it={id:uid(),name:parts>1?`${title} · phần ${pi+1}/${parts}`:title,spec:`${rows} hàng ${dir==='col'?'dọc':'ngang'}, cách ${f2(gap)} m`,qty:inst.length,unit:'người',calc:'fixed',
+      area:'Người tham gia (minh họa)',model:key,owner:'',note:'Hình người minh họa trên phối cảnh – không phải đạo cụ cần chuẩn bị',done:true,src:'',fig:true,team};
+    it.place={mode:S.mode,inst}; S.items.push(it); out.push(it); }
+  S.teamGen={n,rows,dir,gap}; try{ saveUI(); }catch(e){}
+  if(R){ R.sel={id:out[0].id,k:0,g:team}; R.multi=null; }
+  save(); scheduleBuild(true); if(['props','site','lib'].includes(S.tab)) render(); try{ plan2dRefresh(); }catch(e){}
+  udxToast(`Đã thêm ${title} – ${rows} hàng ${dir==='col'?'dọc':'ngang'}`); return out;
+}
+function udxTeamHTML(){ const d=udxTeamDefaults();
+  return `<details class="card" id="udxTeam" ${window.__teamOpen?'open':''} style="margin:8px 0"><summary style="cursor:pointer;font-weight:700">👥 Tạo đội người (minh họa trên phối cảnh)</summary>
+   <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px">
+    <label>Tên đội <input id="tgName" type="text" value="${esc(d.name)}" style="width:120px;background:var(--panel2);color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:5px 8px"></label>
+    <label>Số người <input id="tgN" type="number" min="1" max="${UDX_TEAM_MAX}" value="${d.n}" style="width:60px"></label>
+    <label>Số hàng <input id="tgRows" type="number" min="1" max="${UDX_TEAM_MAX}" value="${d.rows}" style="width:54px"></label>
+    <select id="tgDir" style="width:auto;min-width:0;display:inline-block"><option value="row" ${d.dir==='row'?'selected':''}>Hàng ngang</option><option value="col" ${d.dir==='col'?'selected':''}>Hàng dọc</option></select>
+    <label>Cách nhau <input id="tgGap" type="number" min=".4" max="5" step=".1" value="${d.gap}" style="width:64px"> m</label></div>
+   <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px"><span style="font-size:12px;color:var(--mut)">Màu áo</span>
+    ${UDX_SHIRTS.map(([id,vn,hex])=>`<button data-tgcol="${id}" title="Áo ${vn}" class="${d.col===id?'on':''}" style="width:26px;height:26px;border-radius:7px;border:2px solid ${d.col===id?'#ff7a45':'#8886'};background:${hex};padding:0"></button>`).join('')}</div>
+   <div style="margin-top:8px;display:flex;gap:8px;align-items:center"><button class="btn" data-tgadd="1">＋ Thêm đội vào cảnh</button><span class="note" style="font-size:11.5px">Tối đa ${UDX_TEAM_MAX} người mỗi đội · ghi ở mục "Người tham gia (minh họa)", không tính là đạo cụ cần chuẩn bị</span></div></details>`; }
+let UDX_TG_COL=null;
+function udxTeamPatch(h){ return String(h).replace('<div class="libbar">',udxTeamHTML()+'<div class="libbar">'); }
+
+/* ---------- 2) SỬA CẢ CỤM ---------- */
+function udxFoot(s){ const it=S.items.find(i=>i.id===s.id), q=instOf(s.id,s.k); if(!it||!q) return null; const b=baseSize(modelOf(it)), bx=b.x*(q.sx||1)/2, bz=b.z*(q.sz||1)/2, c=Math.abs(Math.cos(q.r||0)), n=Math.abs(Math.sin(q.r||0));
+  return {q,hx:c*bx+n*bz,hz:n*bx+c*bz}; }
+function udxMainAxis(L){ const F=L.map(udxFoot).filter(Boolean); if(!F.length) return 'x'; const sx=Math.max(...F.map(f=>f.q.x))-Math.min(...F.map(f=>f.q.x)), sz=Math.max(...F.map(f=>f.q.z))-Math.min(...F.map(f=>f.q.z)); return sz>sx?'z':'x'; }
+function udxExtent(L,ax){ const F=L.map(udxFoot).filter(Boolean); if(!F.length) return 0; const h=ax==='z'?'hz':'hx'; return Math.max(...F.map(f=>f.q[ax]+f[h]))-Math.min(...F.map(f=>f.q[ax]-f[h])); }
+function udxDone(L){ udxTouchSel(L); save(); scheduleBuild(true); try{ plan2dRefresh(); }catch(e){} try{ refreshSel(); }catch(e){} }
+function udxLiftSel(dy,L){ L=L||udxSelList(); L.forEach(s=>{ const q=instOf(s.id,s.k); if(q&&!q.lock) q.y=+Math.max(0,Math.min(30,(+q.y||0)+dy)).toFixed(3); }); udxDone(L); }
+function udxTiltSel(dx,dz,L){ L=L||udxSelList(); const cl=v=>Math.max(-180,Math.min(180,v)); L.forEach(s=>{ const q=instOf(s.id,s.k); if(q&&!q.lock){ q.rx=cl((+q.rx||0)+dx); q.rz=cl((+q.rz||0)+dz); } }); udxDone(L); }
+function udxLengthSel(target,ax,L){ L=L||udxSelList(); ax=ax==='x'||ax==='z'?ax:udxMainAxis(L); const F=L.map(udxFoot).filter(f=>f&&!f.q.lock); if(F.length<2) return {ok:false,why:'Cần chọn ít nhất 2 vật'};
+  const h=ax==='z'?'hz':'hx', c0=F.map(f=>f.q[ax]), lo=Math.min(...F.map((f,i)=>c0[i]-f[h])), hi=Math.max(...F.map((f,i)=>c0[i]+f[h])), p=(lo+hi)/2;
+  const ext=k=>Math.max(...F.map((f,i)=>p+(c0[i]-p)*k+f[h]))-Math.min(...F.map((f,i)=>p+(c0[i]-p)*k-f[h]));
+  if(Math.max(...c0)-Math.min(...c0)<1e-6) return {ok:false,why:'Các vật đang chồng một chỗ theo chiều này'};
+  const min=ext(0); if(target<min-1e-6) return {ok:false,why:`Không thể ngắn hơn ${f2(min)} m nếu không đổi cỡ đạo cụ`};
+  let a=0,b=1; while(ext(b)<target&&b<1e4) b*=2; for(let i=0;i<60;i++){ const m=(a+b)/2; if(ext(m)<target) a=m; else b=m; } const k=(a+b)/2;
+  F.forEach((f,i)=>{ f.q[ax]=+(p+(c0[i]-p)*k).toFixed(3); }); udxDone(L); return {ok:true,k,ax,len:ext(k)}; }
+function udxEvenSel(ax,L){ L=L||udxSelList(); ax=ax==='x'||ax==='z'?ax:udxMainAxis(L); const F=L.map(udxFoot).filter(f=>f&&!f.q.lock).sort((a,b)=>a.q[ax]-b.q[ax]); if(F.length<3) return false;
+  const a=F[0].q[ax], b=F[F.length-1].q[ax]; F.forEach((f,i)=>{ f.q[ax]=+(a+(b-a)*i/(F.length-1)).toFixed(3); }); udxDone(L); return true; }
+function udxLineSel(ax,L){ L=L||udxSelList(); ax=ax==='x'||ax==='z'?ax:udxMainAxis(L); const o=ax==='x'?'z':'x', F=L.map(udxFoot).filter(f=>f&&!f.q.lock); if(F.length<2) return false;
+  const m=F.reduce((s,f)=>s+f.q[o],0)/F.length; F.forEach(f=>{ f.q[o]=+m.toFixed(3); }); udxDone(L); return true; }
+refreshSel=(function(_r){ return function(){ _r.apply(this,arguments); try{ const box=document.querySelector('#mxMore > div'); if(!box||document.querySelector('#mxLift')) return; const L=udxSelList(); if(L.length<2) return;
+    const ax=udxMainAxis(L), len=udxExtent(L,ax), d=document.createElement('div'); d.id='mxMore2'; d.style.cssText='display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px;border-top:1px dashed #8884;padding-top:6px';
+    d.innerHTML=`<label>Nâng / hạ cả cụm<input id="mxLift" type="number" step=".1" min="0" value="0.5" style="width:56px"></label><em>m</em><button data-mx2="up">⬆ Nâng</button><button data-mx2="down">⬇ Hạ</button>
+      <label>Nghiêng trước/sau<input id="mxTx" type="number" step="5" value="0" style="width:50px"></label><label>trái/phải<input id="mxTz" type="number" step="5" value="0" style="width:50px"></label><em>°</em><button data-mx2="tilt" title="Mỗi vật nghiêng tại chỗ thêm số độ này">↻ Nghiêng từng vật</button>
+      <label>Tổng dài<input id="mxLen" type="number" step=".1" min=".1" value="${f2(len)}" style="width:62px"></label><em>m</em><select id="mxAx" style="width:auto;min-width:0;display:inline-block;font-size:12px;padding:3px 6px"><option value="auto">theo chiều dài cụm (${ax.toUpperCase()})</option><option value="x">theo X</option><option value="z">theo Z</option></select><button data-mx2="len" title="Giãn / thu khoảng cách giữa các vật cho tổng chiều dài đúng số mét (không đổi cỡ đạo cụ)">↔ Đặt tổng dài</button>
+      <button data-mx2="even" title="Khoảng cách giữa các vật bằng nhau (giữ 2 vật ở đầu)">⇹ Giãn đều</button><button data-mx2="line" title="Đưa các vật về cùng một đường thẳng">▬ Xếp thẳng hàng</button>`;
+    box.parentNode.appendChild(d); }catch(e){ console.warn('mxMore2',e); } }; })(refreshSel);
+document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('[data-mx2]'); if(!b) return; e.preventDefault(); e.stopImmediatePropagation();
+  const a=b.dataset.mx2, L=udxSelList(), v=id=>parseFloat(String(($('#'+id)||{}).value||'0').replace(',','.'))||0, ax=($('#mxAx')||{}).value||'auto';
+  if(a==='up'||a==='down') udxLiftSel((a==='up'?1:-1)*Math.abs(v('mxLift')),L);
+  if(a==='tilt') udxTiltSel(v('mxTx'),v('mxTz'),L);
+  if(a==='len'){ const r=udxLengthSel(v('mxLen'),ax,L); udxToast(r.ok?`Tổng chiều dài cụm theo ${r.ax.toUpperCase()}: ${f2(r.len)} m`:r.why); }
+  if(a==='even'){ if(!udxEvenSel(ax,L)) udxToast('Cần chọn ít nhất 3 vật để giãn đều'); }
+  if(a==='line'){ if(!udxLineSel(ax,L)) udxToast('Cần chọn ít nhất 2 vật'); } },true);
+
+/* ---------- 4) CẢNH XUNG QUANH TỪ ẢNH 360° ---------- */
+const PANO={mem:{},tex:{},CH:900000};
+function udxPanoTex(p){ if(PANO.tex[p.key]) return PANO.tex[p.key]; const t=new THREE.Texture(); t.encoding=THREE.sRGBEncoding; PANO.tex[p.key]=t;
+  (async()=>{ try{ let s=PANO.mem[p.key];
+      if(!s&&typeof DBX!=='undefined'&&DBX&&p.chunks){ s=''; for(let i=0;i<p.chunks;i++){ const sn=await Promise.race([DBX.collection('modelfiles').doc(p.key+'_'+i).get(),new Promise(r=>setTimeout(()=>r(null),2500))]); if(!sn||!sn.exists){ s=''; break; } s+=sn.data().d; } }
+      if(!s){ t.userData.missing=true; return; } PANO.mem[p.key]=s;
+      const im=new Image(); im.onload=()=>{ t.image=im; t.needsUpdate=true; udxPanoShow(); wake3D(800); }; im.src=s; }catch(e){ console.warn('pano',e); } })();
+  return t; }
+function udxPanoShow(){ if(!R||!R.world) return; let has=false; R.world.traverse(o=>{ if(o.userData&&o.userData.pano){ o.visible=true; has=true; } }); if(has) R.world.traverse(o=>{ const u=o.userData||{}; if(u.sky&&!u.pano) o.visible=false; }); }
+function udxPanoApply(W,night){ const p=S.site&&S.site.pano; if(!p||!p.key||plainOn()) return null;
+  const tex=udxPanoTex(p), ready=!!tex.image;
+  if(ready) W.children.forEach(o=>{ if(o.userData&&o.userData.sky&&!o.userData.pano) o.visible=false; });
+  const geo=new THREE.SphereGeometry(1300,64,32); geo.scale(-1,1,1);
+  const m=new THREE.MeshBasicMaterial({map:tex,fog:false,depthWrite:false}); m.toneMapped=false; if(night) m.color.setScalar(.28);
+  const s=new THREE.Mesh(geo,m); s.rotation.y=(+p.yaw||0)*Math.PI/180; s.position.y=-(+p.drop||0); s.renderOrder=-11; Object.assign(s.userData,{sky:true,noshadow:true,nomerge:true,pano:true}); s.visible=ready; W.add(s);
+  if(R&&R.scene.fog){ R.scene.fog=R.scene.fog.clone(); R.scene.fog.near*=1.6; R.scene.fog.far*=1.6; }
+  return s; }
+buildSurround=(function(_b){ return function(W,night){ const r=_b.apply(this,arguments); try{ udxPanoApply(W,night); }catch(e){ console.warn('pano',e); } return r; }; })(buildSurround);
+async function udxPanoFromFile(f){
+  if(!f||!/^image\//.test(f.type||'image/')) { udxToast('Chọn tệp ảnh (JPG / PNG / WebP)'); return false; }
+  const url=URL.createObjectURL(f); const im=await new Promise((res,rej)=>{ const i=new Image(); i.onload=()=>res(i); i.onerror=rej; i.src=url; }).catch(()=>null); URL.revokeObjectURL(url);
+  if(!im){ udxToast('Không đọc được ảnh'); return false; }
+  const ar=im.naturalWidth/im.naturalHeight, W=im.naturalWidth>=3000?4096:2048, c=document.createElement('canvas'); c.width=W; c.height=W/2; c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+  return udxPanoSet(c.toDataURL('image/jpeg',.86),f.name||'ảnh 360',ar); }
+async function udxPanoSet(dataUrl,name,ar){
+  const key='pano_'+uid(); PANO.mem[key]=dataUrl; let chunks=0;
+  if(typeof DBX!=='undefined'&&DBX){ try{ const n=Math.ceil(dataUrl.length/PANO.CH); for(let i=0;i<n;i++) await DBX.collection('modelfiles').doc(key+'_'+i).set({d:dataUrl.slice(i*PANO.CH,(i+1)*PANO.CH)}); chunks=n; }catch(e){ console.warn('pano store',e); } }
+  S.site.pano={key,chunks,name:String(name).slice(0,80),yaw:0}; save(); invalidateEnv(); wake3D(900); try{ refreshScenePop(); }catch(e){} if(S.tab==='site') render();
+  udxToast((ar&&Math.abs(ar-2)>.15?`Ảnh không phải tỷ lệ 2:1 (đang ${ar.toFixed(2)}:1) – đã kéo về 2:1, cảnh có thể bị méo. `:'')+(chunks?'Đã đặt ảnh 360° làm cảnh xung quanh':'Đã đặt ảnh 360° (chỉ giữ tới khi tải lại trang – máy này không lưu được ảnh)')+(plainOn()?' · tắt 🖼 Bối cảnh gọn để thấy':''));
+  return true; }
+function udxPanoRemove(){ if(!S.site.pano) return; delete S.site.pano; save(); invalidateEnv(); try{ refreshScenePop(); }catch(e){} if(S.tab==='site') render(); udxToast('Đã bỏ ảnh 360°'); }
+function udxPanoHTML(){ const p=S.site&&S.site.pano;
+  return `<small>Ảnh 360° làm cảnh xung quanh${plainOn()?' — đang ẩn vì bật 🖼 Bối cảnh gọn':''}</small><div class="chips" style="align-items:center">${p?`<span class="note">📷 ${esc(p.name||'ảnh 360°')}</span><label style="display:flex;align-items:center;gap:4px;font-size:12px">Xoay ảnh<input type="range" id="panoYaw" min="-180" max="180" step="5" value="${+p.yaw||0}" style="width:110px"></label><button data-pano="pick">Đổi ảnh</button><button data-pano="rm">✕ Bỏ ảnh 360°</button>`:`<button data-pano="pick">📷 Tải ảnh 360°</button><span class="note" style="font-size:11.5px">ảnh toàn cảnh 2:1 (chụp bằng điện thoại chế độ 360 / camera 360)</span>`}</div>`; }
+sceneChips=(function(_s){ return function(){ const h=_s.apply(this,arguments); return String(h).replace('<small>Giờ trong ngày',udxPanoHTML()+'<small>Giờ trong ngày'); }; })(sceneChips);
+
+/* ---------- giao diện: chèn vào Kho 3D / Danh sách đạo cụ ---------- */
+vLib=(function(_v){ return function(){ return udxTeamPatch(udxLibRowPatch(_v.apply(this,arguments))); }; })(vLib); VIEWS.lib=vLib;
+document.addEventListener('change',e=>{ const t=e.target; if(!t||!t.id) return;
+  if(t.id==='libgap'){ const v=String(t.value).trim().replace(',','.'); S.libgap=v===''?'':Math.max(0,parseFloat(v)||0); saveUI(); }
+  if(t.id==='liblay'){ S.liblay=['grid','row','col'].includes(t.value)?t.value:'grid'; saveUI(); }
+  if(t.id==='panoYaw'&&S.site.pano){ S.site.pano.yaw=+t.value||0; save(); invalidateEnv(); } },true);
+document.addEventListener('input',e=>{ const t=e.target; if(t&&t.id==='panoYaw'&&R){ R.world.traverse(o=>{ if(o.userData&&o.userData.pano) o.rotation.y=(+t.value||0)*Math.PI/180; }); wake3D(400,false); } },true);
+document.addEventListener('toggle',e=>{ if(e.target&&e.target.id==='udxTeam') window.__teamOpen=e.target.open; },true);
+document.addEventListener('click',e=>{ const t=e.target.closest&&e.target.closest('[data-tgcol],[data-tgadd],[data-pano]'); if(!t) return; e.preventDefault(); e.stopImmediatePropagation();
+  if(t.dataset.tgcol){ UDX_TG_COL=t.dataset.tgcol; document.querySelectorAll('[data-tgcol]').forEach(b=>{ const on=b.dataset.tgcol===UDX_TG_COL; b.classList.toggle('on',on); b.style.borderColor=on?'#ff7a45':'#8886'; }); return; }
+  if(t.dataset.tgadd){ const v=id=>($('#'+id)||{}).value; udxTeamAdd({name:v('tgName'),n:+v('tgN'),rows:+v('tgRows'),dir:v('tgDir'),gap:parseFloat(String(v('tgGap')||'.8').replace(',','.')),col:UDX_TG_COL||udxTeamDefaults().col}); UDX_TG_COL=null; return; }
+  if(t.dataset.pano==='rm'){ udxPanoRemove(); return; }
+  if(t.dataset.pano==='pick'){ const inp=document.createElement('input'); inp.type='file'; inp.accept='image/*'; inp.onchange=()=>{ const f=inp.files&&inp.files[0]; if(f) udxPanoFromFile(f); }; inp.click(); return; } },true);
+
 </script>
 </body>
 </html>
