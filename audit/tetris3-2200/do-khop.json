@@ -1,0 +1,17 @@
+{
+ "iou": 0.868,
+ "per_frame": [
+  0.8493,
+  0.8962,
+  0.8654
+ ],
+ "cam": {
+  "fov": 56.56,
+  "x": -0.0476,
+  "h": 1.957,
+  "d": 6.269,
+  "pitch": -0.0153
+ },
+ "mask": "saturation>0.42 & value>0.5, loại cỏ, mở/đóng 3-5 px, 400×300",
+ "render": "three.js r128 thật (trang thử), NoToneMapping"
+}

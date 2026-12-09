@@ -1,0 +1,73 @@
+0	sack	OK	
+1	rope	OK	
+2	glove	OK	
+3	skis	OK	
+4	tire	OK	
+5	boat	XEM	ống vàng + nón đỏ, không rõ là thuyền gì
+6	bubble	OK	
+7	goal	OK	
+8	pvcpipe	OK	
+9	bucket	OK	
+10	pingpong	OK	
+11	tarp	XEM	bạt tách 2 mảnh rời
+12-24	(cơ bản)	OK	
+25	poncho	NHẸ	lơ lửng 7,5 cm
+31	tent	XEM	nhà bạt 8×8 chỉ là khung + tấm mái phẳng, sơ sài
+32	arch	XEM	cổng chung chung (khung cam + thanh), không rõ loại cổng
+26-39	(còn lại)	OK	
+40-61	(thiết bị, bàn ghế)	OK	
+62	featherflag	XEM	cờ buồm hiện màu đen trơn (mặt in không lên)
+65	ringfloat	XEM	đĩa phẳng, không ra phao tròn
+66	bananaboat	SAI	thuyền chuối màu nâu, không giống thuyền chuối hơi vàng
+71	stall	XEM	gian hàng 6×6 chỉ là khung nhỏ
+72-73	person, slide	OK	
+74	decorarch	SAI	2 mặt in ảnh 8×6 m tụt xuống dưới mặt đất 0,84 m
+75-87	(nhà hơi nhỏ, rào, cổng)	OK	83 ahurdle, 84-85 cọc: đạt mức tượng trưng
+88	climbwall	XEM	màu cam-đỏ, ảnh 24 (tường leo hơi) màu xanh dương nút màu
+89-103	(game cơ bản)	OK	
+104	giantjenga	SAI	vài khối to xếp lệch, không ra tháp Jenga (các tầng 3 thanh xếp chéo)
+105-116	(game)	OK	
+117	kt_easel	XEM	chỉ có chân giá 3 chân, không có bảng
+118-119	standee	OK	
+120-135	(kt_ giá, cổng, đồ tre)	OK	
+136	kt_nonla	XEM	gần như không thấy (màu nhạt/mỏng)
+144	kt_towelvb	XEM	khăn + bóng lơ lửng 0,79 m (tư thế người cầm, không có người)
+137-151	(còn lại)	OK	
+152-160	(kt_ đồ nhỏ)	OK	
+161	vic_airhoop	XEM	khung chữ U cam + bóng trên đỉnh, không rõ cấu tạo
+162	vic_obstacle	XEM	liên hoàn 26 m nhưng thưa chi tiết (đã sửa lỗi dốc vặn)
+163-167	(vic_)	OK	
+168-181	(vic_, dm_)	OK	
+182	dm_plane	XEM	máy bay hơi lơ lửng 0,18 m; ảnh 286/288 là máy bay phản lực đen-vàng nằm trên đất
+183	dm_climb10	OK	
+184-200	(dm_ nhà hơi, cổng, bể)	OK	191 dm_tirelift chỉ thấy dây, lốp nhỏ – XEM
+201	dm_foam	XEM	máy bọt: phần bọt gần như không thấy
+202	dm_firebutton	XEM	trụ hồng cao, không rõ là nút bấm
+211	dm_bouncering	XEM	toàn bộ lơ lửng 0,82 m
+203-215	(còn lại)	OK	
+217	dm_cornhole	SAI	chân ván xuyên lên trên mặt ván, ván nghiêng ngược (đầu thấp có chân); đã dựng lại 2 ván đối diện đúng kiểu cornhole
+216-231	(còn lại)	OK	
+233	dm_maze	XEM	mê cung lơ lửng 0,38 m
+241	gg_bouncepad	SAI	tấm trắng dựng đứng + cung hồng, chìm 0,26 m, không rõ hình
+244	kt_tennisboard	XEM	lơ lửng 0,89 m (tư thế cầm)
+232-247	(còn lại)	OK	
+250	kt_slingshot	SAI	ná khổng lồ ra 2 thanh đỏ bắt chéo, không ra khung chữ Y có dây
+256	kt_skillball	XEM	lơ lửng 0,99 m (dây cầm tay, không có người)
+261	kt_stickywall	XEM	khung hồng + đệm, chưa đối chiếu ảnh tường dính
+262	kt_giantbasket	SAI	"bóng rổ khổng lồ hơi" nhưng ra mặt bàn cam 4 chân xanh, không có bảng rổ/vành
+248-263	(còn lại)	OK	
+264-279	(kt_)	OK	265 kt_helmet lơ lửng 12 cm – NHẸ
+280-298	(kt_, gg_)	OK	282 kt_balanceball lơ lửng 0,79 m – XEM
+299	ud_trampball	NHẸ	bóng lơ lửng phía trên bạt (minh họa đang tung)
+300	ud_bigbasket	OK	khớp ảnh 95/96 (khung hơi cam–trắng có vòng); mẫu mới ud_legrings TRÙNG loại này → bỏ ud_legrings
+301	ud_waterpipe	XEM	2 ống hồng đứng rời, chưa thấy lỗ / xô rõ
+307	ud_ropering	XEM	lơ lửng 0,95 m (tư thế cầm)
+324	ud_pyramidtent	XEM	lều chóp gần như trong suốt, khó thấy
+302-327	(ud_ đồ nhỏ, thẻ, thảm)	OK	
+328-343	(ud_ khung, bàn gỗ, đồ đeo)	OK	331 ud_puppeteer lơ lửng 1 m (đeo trên người) – NHẸ
+348	ud_obstaclecamo	SAI	dốc leo khai báo sai chiều (rộng 1,6 / dày 3,6) → khối dốc chìm 0,46 m dưới đất
+344-359	(ud_ nhà hơi, game lớn)	OK	ud_teamsack, ud_strapnet, ud_obstacleorange đã dựng lại
+360-373	(ud_ chướng ngại hơi)	OK	367-370 khớp ảnh NSX 322 (khúc gỗ, vòng cá chép, hầm vòm, rào đỏ-vàng)
+364	ud_yconnector	NHẸ	lơ lửng 0,94 m (tư thế cầm)
+374	ud_yellowtunnel	XEM	vòng xuyến nửa dưới chìm 0,7 m dưới đất (hình nhìn đúng nhưng khung bao sai)
+375	ud_crawlover	OK	đã dựng lại theo ảnh 328

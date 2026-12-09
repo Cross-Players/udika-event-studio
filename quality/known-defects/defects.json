@@ -1,0 +1,319 @@
+[
+ {
+  "id": "KD-001",
+  "ten": "Khoang hơi cô lập / không có đường cấp khí",
+  "vi_du": [
+   "dm_tetris chân chống tấm cắm lưng",
+   "kt_obstacle14 bản 23:00"
+  ],
+  "quy_tac": "udxAirCheck: DISCONNECTED_AIR_CHAMBER, VISUAL_ONLY_CONNECTION, INVALID_INFLATION_LOGIC, AIR_LINK_NO_CONTACT, AIR_INLET_OFF_CHAMBER",
+  "test": [
+   "tests/t39_he_khi.py",
+   "tests/t40_12_mau_logic.py"
+  ],
+  "tu_dong": true
+ },
+ {
+  "id": "KD-002",
+  "ten": "Khối ghép hờ / đặt cạnh nhau, đoạn chuyển rời",
+  "vi_du": [
+   "kt_obstacle14 bản 23:00 (mặt dốc xoay ngược dấu)",
+   "ud_yellowtunnel vòng rời",
+   "kt_jumphurdle thanh không trụ"
+  ],
+  "quy_tac": "udxCourseCheck (chồng lấn, vượt đệm, lối đi); udxVisualAudit FLOAT",
+  "test": [
+   "tests/t37_lien_ket_nha_hoi.py",
+   "tests/t40_12_mau_logic.py"
+  ],
+  "tu_dong": true
+ },
+ {
+  "id": "KD-003",
+  "ten": "Sai tính chất vật liệu",
+  "vi_du": [
+   "ud_teamsack trụ cứng thay bao vải",
+   "dm_balancehouse que 1 cm thay dây treo"
+  ],
+  "quy_tac": ".claude/rules/vai-luoi-day.md",
+  "test": [],
+  "tu_dong": false
+ },
+ {
+  "id": "KD-004",
+  "ten": "Sai tỷ lệ / kích thước",
+  "vi_du": [
+   "ud_yellowtunnel tên ghi cao 1,6 m nhưng hình cao 1 m",
+   "ud_pillarcage khe cột 0,34 m không luồn được"
+  ],
+  "quy_tac": "so kích thước tên ↔ khung bao (audit/UDIKA_ra_soat_ty_le_25-11.xlsx); kiểm tra kích thước công năng (khe đi qua ≥ 0,6 m)",
+  "test": [
+   "tests/t40_12_mau_logic.py"
+  ],
+  "tu_dong": "một phần"
+ },
+ {
+  "id": "KD-005",
+  "ten": "Sản phẩm rời gộp thành cụm không tách được",
+  "vi_du": [
+   "ud_airtubes26",
+   "ud_horsestick"
+  ],
+  "quy_tac": "UDX_COLL + udxSplitPlaced + own()",
+  "test": [
+   "tests/t35_cum_lay_le.py",
+   "tests/t36_nhom_tach_duyet.py"
+  ],
+  "tu_dong": true
+ },
+ {
+  "id": "KD-006",
+  "ten": "Backdrop / băng rôn / chữ gắn sẵn",
+  "vi_du": [
+   "dm_obstacle16 START",
+   "dm_minesweep, dm_racegate POWER UP"
+  ],
+  "quy_tac": "không gateBanner trong đạo cụ; udxVisualAudit textPlanes để rà",
+  "test": [
+   "tests/t37_lien_ket_nha_hoi.py",
+   "tests/t40_12_mau_logic.py"
+  ],
+  "tu_dong": "một phần"
+ },
+ {
+  "id": "KD-007",
+  "ten": "Sửa xong vẫn hiện mô hình cũ",
+  "vi_du": [
+   "studio.udika.com.vn chạy bản 14:57",
+   "bản sửa chỉ ở __v2 không có đường duyệt"
+  ],
+  "quy_tac": "APP_VERSION + mã bản mẫu hiện trên bảng chọn; duyệt áp vào mã chính; ghim phiên bản dự án cũ",
+  "test": [
+   "tests/t36_nhom_tach_duyet.py",
+   "tests/t38_phien_ban_duyet_tu_dong.py"
+  ],
+  "tu_dong": true
+ },
+ {
+  "id": "KD-008",
+  "ten": "Đẹp nhưng không vận hành được (lơ lửng, chìm đất, chặn lối)",
+  "vi_du": [
+   "vic_airhoop bóng trên que",
+   "vic_foosball thanh cầm lơ lửng",
+   "decorarch tấm hình chìm 0,84 m"
+  ],
+  "quy_tac": "udxVisualAudit (FLOAT/SINK/LIFTED) trên three.js thật",
+  "test": [
+   "quality/reports/visual-audit-ban-dang-chay.json"
+  ],
+  "tu_dong": "chạy trong trình duyệt"
+ },
+ {
+  "id": "KD-009",
+  "ten": "Kiểm thử giả lập (mock THREE) bỏ sót lỗi chỉ xảy ra với three.js thật",
+  "vi_du": [
+   "dm_balancehouse: Object.assign(mesh,{position}) – thuộc tính chỉ đọc"
+  ],
+  "quy_tac": "mọi bản sửa phải dựng thật ít nhất 1 lần (UB.six / udxVisualAudit) trước khi gắn AUTO_APPROVED; gate yêu cầu ảnh 6 góc",
+  "test": [
+   "quality/gate.py (ảnh 6 góc bắt buộc)"
+  ],
+  "tu_dong": "một phần"
+ },
+ {
+  "id": "KD-010",
+  "ten": "Đồ hơi dựng thành các khối rời / lơ lửng / đặt hờ (không liền khối)",
+  "vi_du": [
+   "dm_plane: 2 cánh đuôi lơ lửng",
+   "ud_posthurdle: 3 cọc lơ lửng 3–10 cm",
+   "ud_airbeam: thanh xanh hở 5 cm trên 2 ống",
+   "dm_f1: cánh gió sau hở 34 cm",
+   "ud_climbcone: cúp vàng không chạm đỉnh nón"
+  ],
+  "quy_tac": "tools/infl-audit.js trên three.js thật: 1 cụm khối hơi; hở ≤ 0,36 m dời theo véc-tơ đo; hở lớn phải dựng lại",
+  "test": [
+   "tests/t41_do_hoi_lien_khoi.py",
+   "quality/gate.py điều 4",
+   "quality/reports/lien-khoi-do-hoi-0730.json"
+  ],
+  "tu_dong": "đo tự động trong trình duyệt; bảng vá có chữ ký lưới"
+ },
+ {
+  "id": "KD-011",
+  "ten": "Hộp PVC cạnh vuông / trụ PVC đầu phẳng cạnh sắc trong đồ hơi",
+  "vi_du": [
+   "ud_climbcone 75 hộp",
+   "ud_ringrafts 22 hộp",
+   "vic_obstacle 28 trụ",
+   "ud_batonpools 25 trụ"
+  ],
+  "quy_tac": "udxSoften: hộp → pillowGeo, trụ → udxSoftCylGeo (mép hàn tròn); ngoại lệ ghi lý do",
+  "test": [
+   "t41",
+   "gate điều 4"
+  ],
+  "tu_dong": "có (bản sửa __v2)"
+ },
+ {
+  "id": "KD-012",
+  "ten": "Quạt thổi làm bằng vật liệu bạt PVC và đặt xa cửa nạp",
+  "vi_du": [
+   "dartboard, basketballshoot, kt_ballblower, ud_palmslide: ống gió hở 0,47–0,52 m",
+   "ud_obstacle_ry/ryb/bw: 4 quạt, ống hở 0,67–1 m"
+  ],
+  "quy_tac": "blower trong bản sửa: vỏ nhựa cứng; dời ngang tới khi ống gió cắm vào khoang chính",
+  "test": [
+   "t41"
+  ],
+  "tu_dong": "có, trừ quạt hở > 0,9 m (phải đặt lại)"
+ },
+ {
+  "id": "KD-013",
+  "ten": "Bộ món rời thật bị dựng thành 1 mẫu chung, không chọn được từng món",
+  "vi_du": [
+   "giantballs, vic_giantball, kt_airtubes, kt_airbowling, kt_jumphurdle, ud_airhurdles, vic_hurdle, kt_animaltoss, ud_checkwheel, ud_handleball, skiblue, skiyellow, vic_teamshoe, kt_shoe5, ud_pillarcage, dm_tetris, ud_ringboat"
+  ],
+  "quy_tac": "UDX_INFL_SETDEF → mỗi món 1 mẫu (ẩn khỏi kho), bảng cụm chọn từng món, tách cụm đã đặt",
+  "test": [
+   "t41 (bowling, bóng, tetris)",
+   "t35"
+  ],
+  "tu_dong": "có"
+ },
+ {
+  "id": "KD-014",
+  "ten": "Đồ hơi dựng bằng khối ghép cơ học phi lý – xưởng may bạt PVC không làm được",
+  "vi_du": [
+   "ud_horsestick: đầu ngựa = 2 cầu + nón tai + 4 tấm bờm răng cưa cứng cắm vào đầu ống (ảnh anh gửi 15:10)",
+   "vic_airtube: ống hơi = 4 khối hộp dẹt nối nhau",
+   "caterpillarland, dragonland: thân = chuỗi quả cầu chạm nhau",
+   "kt_animaltoss: thú = 2 cầu chồng + que cứng",
+   "ud_trampball, dm_bouncering: bóng lơ lửng giữa không trung"
+  ],
+  "quy_tac": "câu hỏi xưởng may; dựng bằng gối 2 tấm hàn mép (udxPanelPillow), ống có chỏm (udxStick), đai hàn; chưa làm lại được → UDX_DEFECT (ẩn khỏi kho, không duyệt)",
+  "test": [
+   "tests/t42_lam_lai_loi_nang.py",
+   "quality/gate.py điều 5"
+  ],
+  "tu_dong": "một phần: phát hiện bằng xem 6 góc/lưới ảnh trên three.js thật; đo liền khối tự động"
+ },
+ {
+  "id": "KD-015",
+  "ten": "Có ảnh sản phẩm thật nhưng tự thiết kế lại (cổng hơi ghép cầu/trụ/hộp, thêm bớt nhân vật, sai màu)",
+  "vi_du": [
+   "ud_familyarch, ud_spacearch, ud_candyarch, cổng chữ V – phối cảnh 'Team building Biển xanh' anh gửi 18:25"
+  ],
+  "quy_tac": "ảnh thật là chuẩn cao nhất; dựng lại bằng udxRelief/lưới đúng ảnh; tờ so sánh ảnh gốc ↔ render cùng góc (IoU ≥ 0,93, ΔE ≤ 15); dấu vân tay golden + t44",
+  "test": "t44"
+ },
+ {
+  "id": "KD-016",
+  "ten": "Sai số lượng chi tiết so với ảnh",
+  "vi_du": [
+   "ud_tosswall_12: dựng 12 lỗ, ảnh có 10 lỗ (2 × 5) – phát hiện 19:00"
+  ],
+  "quy_tac": "đếm lại từng loại chi tiết trên ảnh (lỗ, cột, nhân vật, hoa, sao) và ghi số đếm vào phiếu kiểm trước khi duyệt",
+  "test": "phiếu so sánh"
+ },
+ {
+  "id": "KD-017",
+  "ten": "Bộ nhiều LOẠI món khi thêm vào sân bị dựng hết thành món đầu tiên",
+  "vi_du": [
+   "ud_hammertarp_set (bạt + 2 búa), ud_airstool_set (trụ + bóng), ud_bowlinglane_set"
+  ],
+  "quy_tac": "udxCollAdd theo từng m.piece; mỗi món là đối tượng riêng chỉnh/xoá được",
+  "test": "t45"
+ },
+ {
+  "id": "KD-018",
+  "ten": "Cây, nhà, dừa… của cảnh nền tự động không chọn / xoá được",
+  "vi_du": [
+   "bãi biển, công viên, thành phố"
+  ],
+  "quy_tac": "vật cảnh nền chọn được bằng chuột, xoá/khôi phục, lưu S.envDel trong dự án, tải lại không mọc lại",
+  "test": "t46 + thử chuột thật"
+ },
+ {
+  "id": "KD-019",
+  "ten": "Nhân vật thương hiệu có bản quyền trong ảnh mẫu",
+  "vi_du": [
+   "Pikachu (nhà hơi), Angry Birds (tường ném bóng)"
+  ],
+  "quy_tac": "không dựng / không in lại nhân vật thương hiệu nổi tiếng; giữ nguyên phần còn lại của sản phẩm và ghi rõ",
+  "test": "t43 (không có mẫu Pikachu/Angry Birds)"
+ },
+ {
+  "id": "KD-020",
+  "ten": "Mẫu kho có kích thước đo khác số ghi trong tên",
+  "vi_du": [
+   "'stall' – Gian hàng / lều booth 3×3: khối đo 6,2 × 6,2 m → 12 gian hàng theo bản vẽ (mặt tiền 3 m) chồng lên nhau"
+  ],
+  "quy_tac": "chuyển khối bản vẽ → đạo cụ: mặc định giữ kích thước thật của mẫu và CẢNH BÁO khi lệch > 25%; không tự co giãn; mẫu lệch phải dựng lại theo ảnh",
+  "test": "t48 (cảnh báo lệch kích thước) + ảnh audit/dia-diem/3d-that-ban-ve-mat-bang-4-goc.jpg"
+ },
+ {
+  "id": "KD-021",
+  "ten": "Ảnh địa điểm lấy từ Google Maps / Earth",
+  "vi_du": [
+   "ảnh Cung thiếu nhi Hà Nội 26/11 20:07 có '© 2026 Google', nhãn địa điểm, ghim đỏ in trên mái"
+  ],
+  "quy_tac": "ghi nguồn 'google' trong dữ liệu địa điểm, hiện cảnh báo chỉ dùng nội bộ, giữ nguyên ghi chú bản quyền; phối cảnh gửi khách dùng ảnh drone tự chụp / bản vẽ / ảnh vệ tinh có giấy phép",
+  "test": "t47 (lic.src)"
+ },
+ {
+  "id": "KD-022",
+  "ten": "Nhận diện tự động từ ảnh chỉ là đề xuất",
+  "vi_du": [
+   "dãy mái tôn xám không được nhận là nhà (màu gần nền); tán cây rậm tách thành nhiều vòng tròn ước lượng; chữ/nhãn trên bản vẽ không đọc được"
+  ],
+  "quy_tac": "mọi vùng tự động mang dấu '?' cho tới khi người dùng duyệt; chiều cao mặc định ghi 'tham khảo'; không tự nhận là đã đo",
+  "test": "t47, t48"
+ },
+ {
+  "id": "KD-023",
+  "ten": "Ô tìm kiếm kho bị bóp còn ~30 px, mẫu dựng từ ảnh nằm rải nhiều nhóm → người dùng tưởng kho trống / mẫu bị xoá",
+  "vi_du": [
+   "21:49 'những cái vừa tối tôi gửi bạn cũng xóa hết rồi hay sao'",
+   "21:53 'kho trống'"
+  ],
+  "quy_tac": "ô tìm kiếm 1 dòng riêng; nhóm 'Dựng từ ảnh của tôi' luôn hiện; mẫu bị ẩn bởi bộ lọc phải báo số lượng + nút hiện",
+  "test": "t52, t54"
+ },
+ {
+  "id": "KD-024",
+  "ten": "Phân quyền đổi tên chỉ là chọn trên máy (chưa có tài khoản máy chủ)",
+  "vi_du": [
+   "ai mở link cũng chọn được 'Quản lý kho'"
+  ],
+  "quy_tac": "không quảng cáo là bảo mật; cần tài khoản + máy chủ khi thương mại hoá",
+  "test": "t54"
+ },
+ {
+  "id": "KD-025",
+  "ten": "Thanh chọn vật che nửa trên mặt bằng 2D khi chọn nhiều",
+  "vi_du": [
+   "22:40 kiểm thử: bảng cao 360 px che vật cần Shift + nhấp"
+  ],
+  "quy_tac": "công cụ phụ gập lại (⚙); kiểm thử chuột thật trên 2D phải đặt vật ngoài vùng bảng",
+  "test": "t55"
+ },
+ {
+  "id": "KD-026",
+  "ten": "Bộ xếp hình 3 khung và cờ đuôi nheo chưa đạt IoU 0,95",
+  "vi_du": [
+   "tetris3 IoU 0,868",
+   "cờ đuôi nheo IoU 0,926"
+  ],
+  "quy_tac": "không đưa vào kho chính thức cho tới khi anh duyệt bằng mắt hoặc có số đo NSX",
+  "test": "t52"
+ },
+ {
+  "id": "KD-027",
+  "ten": "Dựng từ nhiều ảnh chưa phải photogrammetry",
+  "vi_du": [
+   "chỉ đo chiều cao từ ảnh mặt đứng bằng vật chuẩn; chưa tự khớp điểm mốc / ước lượng góc máy"
+  ],
+  "quy_tac": "ghi rõ 'đo từ ảnh', không gọi là khảo sát",
+  "test": "t56"
+ }
+]

@@ -1,0 +1,176 @@
+# CHANGELOG – UDIKA Event Studio
+
+## 2026.11.26-2300 (22:20 → 23:00)
+- **Smart Backdrop** (22:20): nhóm "Backdrop thông minh" 10 loại khung; THAY THIẾT KẾ BACKDROP (JPG/PNG/WebP/SVG, kéo thả, nhiều tệp); Fit / Fill / Crop (kéo + thu phóng) / Stretch (cảnh báo) / khung theo tỷ lệ ảnh; FLAT 2D ↔ BACKDROP 3D; kích thước 3×2 · 4×3 · 6×3 · 8×4 / tự nhập; dày, bục cao/sâu, màu khung, vật liệu mặt, chân đỡ, cánh (góc mở, trải liền), lớp / khối nổi (độ sâu, vị trí), tách lớp tự động (cắt theo hình); Asset ID riêng, nhân bản độc lập; thư viện thiết kế của dự án (đặt tên, phiên bản, khôi phục, xoá thiết kế không dùng); cảnh báo dpi khi in; Asset ID + ảnh thu nhỏ trên mặt bằng 2D; xuất ảnh phối cảnh Full HD / 4K. Đo trên three.js thật: logo không méo, màu đúng tệp, tương quan 0,9995 (audit/backdrop-2300/).
+- **Kho đạo cụ** (22:23–22:24): bấm tên để đổi tại chỗ (Enter lưu · Esc huỷ · nhấp ra ngoài lưu); tên thư viện ≠ tên món trong dự án; tên thay thế, tags, chất liệu, lịch sử đổi tên + khôi phục; tìm thông minh có dấu/không dấu, tên cũ, mã asset, danh mục, chất liệu, gần đúng; 11 bộ lọc kết hợp; 5 cách sắp xếp; yêu thích, dùng gần đây; quyền trên máy (Quản lý kho / Biên tập / Chỉ xem). 0,6 ms/lần tìm trên ~655 mẫu, 2,8 ms trên 5.655 mẫu.
+- **Chọn nhiều / nhóm** (22:31, 22:48): Shift + nhấp cả 2D; kéo vùng "giao khung" / "trọn trong khung" / "theo tâm", Shift cộng thêm, Shift + kéo 2D; bảng kéo vùng có 🗑 Xoá + ⧉ Nhân đôi; Ctrl+C / Ctrl+V (sang dự án khác) / Ctrl+D; Shift + kéo tạo bản sao; kéo cả cụm trên 2D (mới: kéo di chuyển trên mặt bằng 2D); dịch chính xác; xoay cụm quanh tâm / tâm tự chọn; tỷ lệ cụm có khoá tỷ lệ + cảnh báo; Ctrl+G / Ctrl+Shift+G, nhóm lồng nhau, thêm vào nhóm.
+- **Địa điểm nhiều ảnh**: thêm nhiều ảnh mặt đứng / thực địa; đo chiều cao công trình từ ảnh bằng vật chuẩn; đối chiếu nhiều ảnh (lệch ≤ 10 %), cảnh báo không nhất quán.
+- Kiểm thử mới: t53 (23), t54 (22), t55 (16), t56 (7); cổng MỞ.
+
+## 2026.11.26-2200 (21:47 → 22:14)
+- Kho 3D không còn "trống": ô tìm kiếm tách 1 dòng riêng (trước bị bóp còn ~30 px, không gõ được); nhóm mới **"Dựng từ ảnh của tôi"** ngay sau "Kho của tôi" gom mọi mẫu dựng từ ảnh anh gửi (luôn hiện, nhãn ✔ Chính thức / ⏳ Chờ so sánh cùng góc – không tính vào kho chính thức); tìm khớp mẫu đang ẩn → báo số mẫu + nút "Hiện các mẫu này". Không mẫu nào bị xoá.
+- Bộ xếp hình hơi 3 khung cam – xanh – đỏ (ud_tetris3_set) dựng theo toạ độ ống trong ảnh 21:47: 3 khung + 30 khối, mỗi món là 1 đối tượng riêng. So cùng góc IoU 0,868 < 0,95 → CHƯA vào kho chính thức (tờ so sánh audit/tetris3-2200/). Bộ cũ dm_tetris giữ nguyên cho dự án cũ.
+- Thanh chọn vật: ô **Tên** (tự đổi tên món); kích thước thật Rộng/Cao/Sâu **tự điền số tham chiếu**, "Giữ tỷ lệ", "Cả bộ" (khung + khối đổi cỡ cùng nhau, giữ vị trí tương đối); số đã điền ghi vào quy cách món ở danh sách hậu cần.
+- Chóp nấm thấp (ud_disccone + bộ 10): so cùng góc IoU 0,965 → **vào kho chính thức** (14 mẫu). Cờ đuôi nheo 7 màu (ud_bunting7): IoU 0,926 → nhóm "Dựng từ ảnh của tôi", chờ duyệt.
+- Kiểm thử: t52 (24 mục) thêm vào cổng; cổng MỞ.
+
+## 2026.11.26-2130e (bản giao lập trình viên – gộp mọi bản sửa tối 26/11)
+- 2130b: ảnh địa điểm trên mặt bằng 2D hiện rõ (trước bị làm mờ 55%); thanh chế độ xem địa điểm chữ đậm, dễ đọc.
+- 2130c: xoá được dãy nhà dài > 40 m (trường học, nhà xưởng) và cây ở cảnh nền; địa điểm chưa tách đối tượng có nút "🔍 Tách cây, nhà thành đối tượng", Dựng 3D tự tách; bấm chọn cây/nhà trên mặt bằng 2D.
+- 2130d: sửa lỗi kẹt ở chế độ "🗺 2D" (thanh nút Chỉ 3D bị mặt bằng 2D che) – lỗi có từ trước.
+- 2130e: kéo chuột khoanh vùng chọn mọi đối tượng (3D + 2D), 🗑 Xoá tất cả / Delete, 🙈 Ẩn, một bước Hoàn tác; Shift + kéo cũng được.
+- Kiểm thử mới t50, t51; cổng phát hành t35–t51 MỞ.
+
+## 2026.11.26-2130
+- Tạo địa điểm từ ảnh (vệ tinh / drone / hiện trường / bản vẽ): căn tỷ lệ nhiều cặp điểm + sai số, phối cảnh 4 điểm, ranh giới, nhận diện đề xuất, dựng 3D đối tượng riêng, ẩn ≠ đề xuất tháo dỡ, cảnh báo theo vật thật, 6 chế độ xem, xuất 2D 4K, lưu theo mã địa điểm.
+- Bản vẽ mặt bằng 2D → bố trí 3D: nhận khối/khu vực theo màu, gán mẫu kho → đạo cụ thật; khối chưa có mẫu giữ đúng kích thước.
+- Kho chính thức chỉ còn 13 mẫu đã so ảnh gốc cùng góc; 37 mẫu luật cũ gắn cờ làm lại; sửa ô lọc kho không hiện.
+- Kiểm thử mới t47, t48, t49 (cổng phát hành).
+
+## 2026.11.26-2045
+- **Vì sao mẫu sai vẫn còn trong kho (rà soát lúc 19:36):**
+  - Trước đây kho hiện **mọi** mẫu. Chỉ những mẫu đã bị phát hiện sai (UDX_DEFECT, NEEDS_REWORK) mới bị ẩn.
+  - Có 468 mẫu chưa từng được đối chiếu với ảnh thật nhưng vẫn hiện như mẫu chính thức.
+  - Cổng kiểm định chỉ chặn mẫu tự nhận "đã duyệt"; mẫu chưa kiểm định thì không bị chặn.
+- **Sửa:** kho chính thức **mặc định chỉ hiện mẫu đã kiểm định đạt**. Mẫu chưa đối chiếu ảnh chỉ hiện khi bỏ chọn ô lọc, kèm cảnh báo "có thể sai". Lựa chọn lọc được lưu lại sau khi tải lại trang.
+  - Mẫu tự tạo / tự nhập của anh vẫn luôn hiện.
+  - Dự án cũ vẫn dựng được mọi mẫu.
+- Lựa chọn "bắt góc 15°" và độ phân giải ảnh xuất cũng được lưu sau khi tải lại trang.
+- t46 thêm kiểm tra: kho mặc định ẩn mẫu chưa kiểm định.
+- t30 chọn thẻ đang hiện trong kho thay cho thẻ đầu tiên. Nội dung kiểm tra không đổi.
+
+## 2026.11.26-2030 (MASTER PROMPT 19:17 – đợt 1)
+- **Cây, dừa, nhà, chòi, ghế, ô dù, đèn của cảnh nền tự động:**
+  - Bấm để chọn, rồi "Xoá khỏi cảnh". Khôi phục trong ☰ Cảnh.
+  - Lưu trong dự án (`S.envDel`), tải lại không mọc lại.
+  - Thử bằng chuột thật trên trang thật: chọn 1 nhà, xoá, nhà biến khỏi cảnh.
+- **Mọi đạo cụ:**
+  - Ẩn/Hiện; hiện lại qua ☰ Cảnh.
+  - Khoá/Mở khoá: không kéo, không xoay, không xoá nhầm; vị trí, góc, cỡ được giữ khi lưu.
+- **Xoay bằng chuột:** vòng xoay màu cam quanh đạo cụ đang chọn.
+  - Kéo vòng là xoay đạo cụ; kéo nền vẫn là xoay camera.
+  - Giữ Shift hoặc bật "Bắt góc 15°".
+  - Thử bằng chuột thật: kéo vòng xoay ống hơi 0° → 89°, vị trí không đổi, camera không quay.
+- **Ảnh xuất:** chọn độ phân giải trong ☰ Cảnh: Full HD 1920 × 1080, 2K 2560 × 1440, 4K 3840 × 2160, hoặc theo khung hình.
+- **Kho:**
+  - 4 mẫu NEEDS_REWORK ẩn khỏi kho chính thức: decorarch, kt_jumphurdle, ud_crawlover, ud_twistarch_tron. Dự án cũ vẫn dựng được.
+  - Thêm lọc "Chỉ mẫu đã kiểm định đạt".
+- **Kiểm kê:** `audit/DANH-SACH-CHINH-THUC-2030.xlsx`, gồm 536 mẫu đang hiện và 666 tệp ảnh trong thư mục tải lên. Mỗi mẫu có: ảnh thật tương ứng, số ảnh, vật liệu, kích thước, mô hình hiện tại, lỗi/việc cần làm, trạng thái.
+- **Quy chuẩn:** thêm mục 8 (vật liệu), 9 (chỉnh sửa), 10 (quy trình nhập asset); KD-015…KD-019; CLAUDE.md.
+- **Test:** thêm t46 (ẩn, khoá, xoá cảnh nền có lưu, độ phân giải ảnh xuất). Cổng phát hành MỞ.
+
+## 2026.11.26-1945
+- **Bộ nhiều món chỉnh / xoá được từng món** (yêu cầu 19:11, ví dụ búa hơi có bóng bên cạnh). Mẫu vẫn dựng đúng như ảnh, đủ các món; khi đặt lên sân thì mỗi món là một đối tượng riêng, kéo, xoay, đổi kích thước hay xoá được riêng.
+  - **Sửa lỗi:** bộ gồm nhiều loại món khác nhau (bạt + búa, trụ + bóng, làn + ki + bóng…) trước đây khi thêm vào sân đều dựng thành món đầu tiên. Nay mỗi món dựng đúng loại của nó.
+  - Bảng chọn món hiện đúng tên và ảnh nhỏ của từng món.
+- **Bộ trụ tròn lấy bóng:** đúng ảnh là lồng lưới đặt trên ghế nhựa, nay tách thành 2 món riêng.
+- Thêm test t45 (bắt buộc): 21 bộ nhiều món, thêm cả bộ thì đúng từng loại món và xoá được từng món.
+
+## 2026.11.26-1930
+- **Đổi tên theo yêu cầu 19:02:** các tên Diamond / Diamond Event, VIC, KingTool hiển thị trong ứng dụng đều thành **UDIKA GAME**, gồm tên mẫu, ghi chú kiểm định và chữ in "Kingtool.vn" trên mô hình.
+  - 3 nhóm "Diamond Event – kho thuê", "Kho VIC (công ty)", "KingTool – kho thuê" gộp thành 1 nhóm **UDIKA GAME**.
+  - Mã mẫu (`dm_`, `vic_`, `kt_`) giữ nguyên để dự án cũ vẫn mở được.
+- **Bộ ki bowling bơm hơi cỡ lớn:** dựng lại giống nguyên ảnh 6dfc6a59 bằng `udxRelief`.
+  - Mặt trước lấy từ ảnh góc trước, mặt sau từ ảnh góc sau.
+  - Giữ đúng sọc trắng và hình dán từng ki.
+  - Mỗi ki là 1 túi khí có van; bộ 4 ki chọn riêng được.
+  - Số đo so ảnh:
+    - pin_o: IoU bóng 0.9509, ΔE 7.55
+    - pin_y: IoU bóng 0.9524, ΔE 13.0
+    - pin_r: IoU bóng 0.9527, ΔE 9.43
+    - pin_p: IoU bóng 0.9488, ΔE 9.22
+- **Tường ném bóng lọt lỗ:** sửa đúng ảnh.
+  - Bản trước là 12 lỗ, sai so với ảnh; nay là **10 lỗ, 2 hàng × 5**.
+  - Màu viền từng lỗ đúng ảnh.
+  - Có chữ UDIKA / FOR THE SUCCESS trên đệm.
+  - Các nhân vật Angry Birds trên vách có bản quyền nên không dựng, chỗ đó để trơn màu cam.
+- Ảnh 6 góc cũ của mẫu sai được đổi tên thành `…_BAN-CU-…` để không bị lấy làm bằng chứng.
+
+## 2026.11.26-1900
+- **Dựng lại 13 khoá cổng hơi đúng ảnh sản phẩm thật** (lệnh 18:25: "đây là dựng lại sản phẩm có sẵn, không phải thiết kế mới"). Bản cũ ghép từ khối cầu/trụ/hộp đã bị thay hẳn, kể cả bản `__v1`/`__v2`, nên **tải lại dự án cũ là thấy bản đúng**.
+  - **Lâu đài cầu vồng** – `ud_welcomearch_castle`: có ảnh trước và ảnh sau, kích thước theo bản vẽ 8,05 × 5,06 m.
+  - **Kẹo ngọt – hoa** – `ud_welcomearch_candy`; `ud_candyarch` là mẫu trùng, đã ẩn: có ảnh trước và ảnh sau, kích thước theo bản vẽ 8,07 × 4,53 m.
+  - **Vũ trụ vàng – tím** – `ud_welcomearch_space` theo ảnh chuẩn; `ud_spacearch` là bản in chữ "Strive For Excellence" theo ảnh sự kiện.
+  - **Gia đình xanh lá "We are Family!"** – `ud_familyarch`.
+  - **Rừng "Mysterious Adventure"** – `ud_welcomearch_forest`; `ud_junglearch` là mẫu trùng, đã ẩn.
+  - **WELCOME chuyển màu – START** – `ud_gradarch_start`.
+  - **Chữ V** – `ud_welcomearch_v`; `ud_welcomearch_geo` và `ud_sportarch` là mẫu trùng, đã ẩn: kích thước theo bản vẽ 8,04 × 4,28 m.
+  - **Cầu vồng xoắn** – `ud_twistarch_tron`: **CHƯA DUYỆT** vì ảnh nguồn chụp chéo, chân phải to hơn chân trái; cần ảnh chính diện.
+- **Cách dựng mới `udxRelief`:**
+  - tách đúng phần đạo cụ khỏi nền ảnh;
+  - phồng theo bóng ảnh (ống tròn ra tiết diện tròn, mảng rộng như gối hơi);
+  - phồng riêng từng mảng màu (nhân vật, cánh hoa, sao);
+  - chiếu đúng ảnh gốc lên mặt.
+  - Cả cổng là 1 thân hơi liền với 1 quạt.
+  - Ảnh nét cao nằm ở **`assets/relief/` (thư mục mới, phải đưa lên web cùng `index.html`)**. Nếu thiếu thư mục này, ứng dụng vẫn chạy bằng ảnh nhỏ nhúng sẵn.
+- **So sánh ảnh gốc ↔ render cùng góc:** tờ so sánh và bộ 6 góc ở `audit/cong-anh-that-1900/`. Số đo:
+  - castle: IoU bóng 0.9614, ΔE trung vị 10.1
+  - candy: IoU bóng 0.9632, ΔE trung vị 10.25
+  - space: IoU bóng 0.9646, ΔE trung vị 12.69
+  - space440: IoU bóng 0.9587, ΔE trung vị 13.96
+  - family: IoU bóng 0.9654, ΔE trung vị 10.49
+  - forest: IoU bóng 0.9704, ΔE trung vị 11.18
+  - welcome: IoU bóng 0.9558, ΔE trung vị 9.27
+  - v: IoU bóng 0.9686, ΔE trung vị 7.81
+  - twist: IoU bóng 0.9435, ΔE trung vị 9.43
+- **Quy chuẩn và kiểm thử:**
+  - Quy chuẩn thêm mục 7 "Ảnh thật là chuẩn cao nhất".
+  - Thêm test t44: mọi khoá cổng dựng đúng ảnh của chính nó; chặn đổi ngầm dữ liệu đã đối chiếu (dấu vân tay `quality/golden-assets/cong-hoi-anh-that-1900.json`); mẫu duyệt phải đạt ngưỡng so ảnh.
+  - Test t36 đổi mẫu thử của phần "duyệt bản sửa" từ `ud_sportarch` sang `dm_racegate`, vì `ud_sportarch` không còn bản chờ duyệt. Nội dung kiểm tra không đổi.
+- **Rà toàn kho:** bảng `audit/ra-soat-toan-kho-1900.csv`, 540 mẫu.
+  - 8 khoá cổng đã đối chiếu ảnh và đạt.
+  - 1 khoá chưa đạt.
+  - 409 mẫu có ảnh nhưng chưa đối chiếu lại theo quy tắc 18:25; làm tiếp theo đợt.
+  - 122 mẫu chưa có ảnh thật.
+
+## 2026.11.26-1730
+- **Đợt 25 – 44 mẫu mới theo ảnh/bản vẽ anh gửi (16:20 → 17:21)**. Mỗi mẫu đều có mã `ud_…`, trạng thái kiểm định trong `UDX_QA`, ảnh nguồn ở `audit/ref-dot25/` và ảnh 6 góc ở `audit/dot25-1715/`:
+  - **Trang phục hơi:** cá mập, ballerina, cõng khủng long.
+  - **Ngựa, ống, mũ:** ngựa nhảy 1 ống, ống đồng đội 5 lỗ, mũ hứng bóng.
+  - **Trụ lấy bóng:** bộ trụ tròn lấy bóng (lồng lưới trên ghế nhựa) và ghế nhựa.
+  - **Theo bản vẽ:** hầm cầu vồng 6 vòm 12 × 6 × 4,1 m; vượt chướng ngại 18 m (8 m + 10 m); nhà hơi liên hoàn cầu vồng.
+  - **Ném bóng rổ:** bộ ném bóng rổ hơi (3 trụ + 3 bóng).
+  - **Bowling:** đường bowling hơi (đường, 10 ki, bóng); bộ 4 ki bowling hơi cỡ lớn.
+  - **Đồ cứng:** máy gắp bim bim; bộ 5 vách gỗ leo dây; khung thả bóng 7 cột (bản vẽ inch); khung chui địa đạo; máy bấm nút sắc màu; búa hơi + bạt thú.
+  - **Cổng chào:** hình học, rừng, vũ trụ, kẹo ngọt, lâu đài cầu vồng, chữ V.
+  - **Trò nước, trẻ em:** cầu trượt nước 2 làn (13 m + bể 5 m, 7 m, 8 m) bản vàng và bản trắng; nhà hơi leo – trượt cây dừa 7 × 4 × 4 m; tường ném bóng 12 lỗ.
+- **Kích thước:** mẫu có bản vẽ ghi `dims:'drawing'` và trạng thái AUTO_APPROVED_VERIFIED; mẫu chỉ có ảnh ghi `estimated`.
+- **Cần làm lại (NEEDS_REWORK, không được duyệt):** cổng rừng và cổng vũ trụ, vì nhân vật chưa dựng hoặc mới dựng đơn giản; cần file thiết kế nhân vật.
+- **Bản quyền:** không dựng Pikachu và không in các nhân vật Angry Birds lên tường ném bóng. Không chép logo, chữ hay số điện thoại trong ảnh mẫu. Biển chữ để trống.
+- **Cổng phát hành, điều 6 (mới):** đồ cứng, không bơm hơi (`UDX_QA.kind='rigid'`) không bị đòi hệ khí và số đo liền khối. Vẫn bắt buộc có ảnh nguồn, ảnh 6 góc và không nằm trong UDX_DEFECT.
+- Thêm test t43 vào REQUIRED. Báo cáo đo mới: `quality/reports/lien-khoi-do-hoi-1730.json`.
+- **Cổng chặn bắt được lỗi thật:** ở `ud_obst13_rainbow`, cụm cột chồng lên dốc leo 0,15 m. Đã dời cụm cột 0,25 m. Ảnh 6 góc của mẫu này chụp trước khi dời.
+- **Cầu trượt nước:** ống vách cuối làn bị chìm dưới đất 0,54 m. Đã nâng lên, ống thấp nhất nằm trên mặt đất.
+
+## 2026.11.26-1530
+- **Gậy hơi đầu ngựa làm lại** (lỗi anh gửi 15:10 – đầu rời gắn vào ống): 1 túi khí liền, đầu là gối 2 tấm PVC hàn mép (tai liền dáng cắt), miệng ống luồn vào cổ + đai hàn, bờm là dải PVC kẹp đường hàn, mắt/mũi in. Đối tượng mới dùng bản làm lại; dự án cũ ghim bản cũ.
+- **Ống hơi cưỡi VIC làm lại**: 1 ống liền 2 chỏm (bản cũ là 4 khối hộp ghép).
+- **Loại khỏi kho 14 mẫu lỗi nặng** chưa làm lại kịp (UDX_DEFECT, AUTO_REWORK, không bao giờ được duyệt): caterpillarland, dragonland, kt_animaltoss, dm_turtle, kt_giantbasket, bananaboat, ud_trampball, dm_bouncering, gg_animalride, dm_slidebig, dm_slidesmall, ud_airladder, ud_ringboat, ud_ballswing.
+- Quy chuẩn thêm **câu hỏi xưởng may** (15:11), KD-014, gate điều 5, test t42, hàm dựng chuẩn `udxPanelPillow`.
+
+## 2026.11.26-0730
+- **Ngựa hơi nhún theo 2 ảnh thật (06:08)**: mẫu mới `ud_horsehop_1` (thân 2 phao xanh, đầu trắng bờm vàng), bộ 3 con `ud_horsehops` (chọn từng con), `vic_horse` dựng lại theo ảnh 2 (thân đỏ, đầu vàng, tai–bờm–tua xanh). Hệ khí: van bơm → thân 2 phao → cổ–đầu. Kích thước ước tính theo ảnh. Tự duyệt ESTIMATED (đủ ảnh thật, 6 góc, kiểm định). Không chép logo/số điện thoại trong ảnh.
+- **Rà toàn kho đồ hơi – liền khối / liên thông khí (06:11)**: đo 155 mẫu trên three.js thật (`tools/infl-audit.js`). 78 bản sửa chờ duyệt (`__v2`): bo mềm hộp/trụ PVC, nối liền bộ phận hở ≤ 0,36 m theo véc-tơ đo, quạt thổi vỏ nhựa cứng + dời tới cửa nạp. 17 bộ món rời tách thành từng món chọn riêng. 11 mẫu ghi phải dựng lại. Báo cáo: `quality/reports/lien-khoi-do-hoi-0730.json`, `quality/reports/do-hoi-lien-khoi-0730.md`.
+- dm_balancehouse (bản sửa): quai buộc + dây treo bóng chuyển về đúng dưới đỉnh cổng (trước đó quai lơ lửng 35 cm cạnh cổng).
+- Cổng phát hành thêm điều 4 (liền khối đo trên three.js thật) và trạng thái AUTO_REWORK / BLOCKED; thêm t41; KD-010…KD-013.
+
+## 2026.11.26-0045
+- **Rà 12 mẫu trong ảnh 23:37** (lỗi chi tiết ở `quality/reports/12-mau-0045.md`). Đã sửa các mẫu sau, lưu dạng bản chờ duyệt `__v2`:
+  - ud_yellowtunnel, ud_airhurdles, kt_jumphurdle, dm_balancehouse, ud_pillarcage
+  - vic_airhoop, vic_foosball, dm_minesweep, dm_racegate
+  - decorarch: chỉ cắt phần hình chìm đất; vẫn cần dựng lại thành cổng 3D thật.
+- Hệ khí có thêm 2 mã lỗi `VISUAL_ONLY_CONNECTION`, `INVALID_INFLATION_LOGIC`. Hồ sơ khí đủ 7 trường; sản phẩm chỉ gồm khoang bơm kín qua van thì không cần quạt.
+- Thêm `udxVisualAudit` để rà lỗi nhìn thấy ngay trên toàn kho.
+- Thêm cổng phát hành `quality/gate.py`, CI, Stop hook, `CLAUDE.md`, `.claude/rules`, `.claude/skills`, `quality/known-defects`, MASTER standard.
+
+## 2026.11.26-0010
+- Hệ khí: `udxAirRec` / `udxAirCheck`.
+- dm_tetris: chân chống sau là ống hơi rẽ nhánh từ khung.
+
+## 2026.11.25-2345
+- Nhà hơi liên hoàn liền khối (`udxCourse`).
+- Phiên bản mẫu + duyệt kỹ thuật tự động (`UDX_QA`).
+- Dự án cũ ghim bản trước.
+
+## 2026.11.25-2245
+- Duyệt bản sửa trong kho, tách cụm đã đặt, Nhóm/Bỏ nhóm, hiện phiên bản, ẩn 13 mẫu trùng.

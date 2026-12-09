@@ -1,0 +1,7 @@
+{"note":"Đo trên three.js r128 THẬT (trang thử), máy ảnh trực giao vừa khít mặt in. Thiết kế thử 3000×1500: logo tròn đỏ #e8262b Ø600 px + chữ UDIKA + chữ nhỏ 60 px. logoAspect = rộng/cao vùng đỏ trên ảnh dựng (1 = tròn, không méo). logoRGB = màu trung bình vùng logo trên ảnh dựng (tệp gốc 232,38,43). corr = tương quan độ sáng từng điểm ảnh giữa ảnh dựng và tệp gốc vẽ cùng ánh xạ (1 = giống hệt).",
+"results":[{"type":"flat","fit":"fit","W":6,"H":3,"px":[1920,960],"logoAspect":1,"logoPx":[384,384],"logoRGB":[232,38,43],"corr":0.9995},
+{"type":"flat","fit":"fill","W":8,"H":4,"px":[1920,960],"logoAspect":1,"logoPx":[384,384],"logoRGB":[232,38,43],"corr":0.9995},
+{"type":"steel","fit":"fill","W":3,"H":2,"px":[1920,1280],"logoAspect":0.875,"logoPx":[448,512],"logoRGB":[232,38,43],"corr":0.9999,"giai_thich":"Fill khung 3:2 cắt bớt 2 bên ảnh 2:1 → logo nằm sát mép trái bị CẮT (đúng nghĩa Fill), không phải méo; corr 0,9999"},
+{"type":"led","fit":"fit","W":6,"H":3,"px":[3840,1920],"logoAspect":1,"logoPx":[768,768],"logoRGB":[232,38,43],"corr":0.9885,"giai_thich":"ảnh 4K; corr thấp hơn chút do đường ghép module LED 0,5 m (có thật trên màn LED)"},
+{"type":"stage","fit":"fit","W":4,"H":3,"px":[1920,1440],"logoAspect":1,"logoPx":[384,384],"logoRGB":[232,38,43],"corr":0.9995},
+{"type":"alu","fit":"crop","W":6,"H":3,"px":[1920,960],"logoAspect":1,"logoPx":[960,960],"logoRGB":[232,38,43],"corr":1}]}
