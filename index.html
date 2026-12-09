@@ -3936,7 +3936,7 @@ function udxCourseCheck(g){ const J=g&&g.userData&&g.userData.udxCourse; if(!J) 
       nhấp đúp chọn riêng 1 chiếc trong nhóm, Shift + nhấp chọn nhiều.
    3) Hiện phiên bản ứng dụng, three.js, mã đối tượng, Asset ID và mã phiên bản mẫu đang dùng.
    4) Gỡ khỏi kho các mẫu trùng (vẫn dựng được trong dự án cũ, không xoá dữ liệu khách). ===== */
-const APP_VERSION='2026.11.26-2300';
+const APP_VERSION='2026.12.09-1240';
 function udxAssetVer(key){ const m=M3[key]; if(!m||!m.b) return '–'; const s=m.b.toString(); let h=2166136261; for(let i=0;i<s.length;i++){ h^=s.charCodeAt(i); h=Math.imul(h,16777619); } return (h>>>0).toString(16).padStart(8,'0').slice(0,6); }
 function udxIsApproved(key){ try{ return !!(LM[key]&&LM[key].approved); }catch(e){ return false; } }
 function udxApplyApprovals(){ try{ LM; }catch(e){ return; }
@@ -7911,27 +7911,100 @@ const fmtM=v=>v>=1?v.toFixed(2).replace(/\.?0+$/,'').replace('.',',')+' m':Math.
 
 /* Ảnh nhỏ (thumbnail) dùng chung một renderer */
 const THUMB={}; let TR=null, TR_FAIL=false;
+/* ===================== ẢNH Ô KHO ĐẠO CỤ – bản t2 (09/12/2026) =====================
+   1) Sửa lỗi ô trống: mẫu có ảnh in (dựng từ ảnh, cổng in hình…) bị chụp khi ảnh chưa tải xong
+      → ra màu đen trên nền tối rồi bị lưu lại. Nay: ảnh chưa tải xong thì CHỜ rồi chụp lại, không lưu ảnh hỏng.
+   2) Kiểu chụp mới: nền sáng kiểu chụp sản phẩm, đèn có hướng, bóng đổ mềm dưới chân,
+      góc 3/4, đạo cụ đầy khung, ảnh nét gấp đôi (320 px) cho điện thoại.
+   ====================================================================================== */
+const THUMB_WAIT={};
+function thumbTexPending(g){
+  let p=false;
+  g.traverse(o=>{ if(p||!o.isMesh||!o.material) return;
+    (Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{ if(!m) return; TEXK.forEach(k=>{ const t=m[k];
+      if(!t||!t.isTexture||t.isCanvasTexture||t.isDataTexture||t.isVideoTexture) return;
+      const im=t.image;
+      if(!im) p=true;
+      else if(typeof HTMLImageElement!=='undefined'&&im instanceof HTMLImageElement&&(!im.complete||!im.naturalWidth)) p=true;
+    }); });
+  });
+  return p;
+}
+function thumbRig(){
+  const r=new THREE.WebGLRenderer({antialias:true,alpha:false,preserveDrawingBuffer:true});
+  r.setPixelRatio(2); r.setSize(160,160); r.outputEncoding=THREE.sRGBEncoding;
+  r.toneMapping=THREE.ACESFilmicToneMapping; r.toneMappingExposure=.92;
+  r.shadowMap.enabled=true; r.shadowMap.type=THREE.PCFSoftShadowMap;
+  const sc=new THREE.Scene();
+  const cv=document.createElement('canvas'); cv.width=2; cv.height=256; const x=cv.getContext('2d');
+  const gd=x.createLinearGradient(0,0,0,256); gd.addColorStop(0,'#d6e4f2'); gd.addColorStop(.6,'#f3f2ef'); gd.addColorStop(1,'#e8e1d4');
+  x.fillStyle=gd; x.fillRect(0,0,2,256);
+  const bg=new THREE.CanvasTexture(cv); bg.encoding=THREE.sRGBEncoding; sc.background=bg;
+  sc.environment=makeEnv(r,false);
+  sc.add(new THREE.HemisphereLight(0xe3f0ff,0x8c7a60,.55));
+  const sun=new THREE.DirectionalLight(0xfff2de,1.8); sun.castShadow=true; sun.shadow.mapSize.set(1024,1024);
+  sun.shadow.radius=4; sun.shadow.bias=-.0004; sun.shadow.normalBias=.02; sc.add(sun); sc.add(sun.target);
+  const fl=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.ShadowMaterial({opacity:.24}));
+  fl.rotation.x=-Math.PI/2; fl.receiveShadow=true; sc.add(fl);
+  return {r,sc,sun,fl,cam:new THREE.PerspectiveCamera(30,1,.01,500)};
+}
+/* đặt vật lên sàn, chỉnh nắng/bóng theo cỡ vật, đặt máy góc 3/4 sao cho vật chiếm ~84% khung */
+function thumbFrame(T,g){
+  let b=new THREE.Box3().setFromObject(g); if(b.isEmpty()) return false;
+  const c0=b.getCenter(new THREE.Vector3()), s=b.getSize(new THREE.Vector3());
+  g.position.x-=c0.x; g.position.z-=c0.z; g.position.y-=b.min.y; g.updateMatrixWorld(true);
+  b=new THREE.Box3().setFromObject(g);
+  const R=Math.max(s.x,s.y,s.z)||1, cc=b.getCenter(new THREE.Vector3());
+  T.fl.scale.set(R*10,R*10,1);
+  T.sun.position.set(-R*1.1,R*1.9,R*1.5); T.sun.target.position.set(0,0,0);
+  const sh=T.sun.shadow.camera, e=R*1.4; Object.assign(sh,{left:-e,right:e,top:e,bottom:-e,near:R*.05,far:R*7}); sh.updateProjectionMatrix();
+  const flat=s.y<Math.max(s.x,s.z)*.22;
+  const dir=new THREE.Vector3(.62,flat?.8:.40,.82).normalize();
+  const cam=T.cam, tgt=cc.clone(), pts=[];
+  for(let i=0;i<8;i++) pts.push(new THREE.Vector3(i&1?b.max.x:b.min.x,i&2?b.max.y:b.min.y,i&4?b.max.z:b.min.z));
+  let dist=R*2.4; const tf=Math.tan(cam.fov*Math.PI/360);
+  for(let it=0;it<5;it++){
+    cam.position.copy(tgt).addScaledVector(dir,dist); cam.near=dist/60; cam.far=dist*12; cam.updateProjectionMatrix(); cam.lookAt(tgt); cam.updateMatrixWorld(true);
+    let x0=9,x1=-9,y0=9,y1=-9; pts.forEach(p=>{ const q=p.clone().project(cam); x0=Math.min(x0,q.x); x1=Math.max(x1,q.x); y0=Math.min(y0,q.y); y1=Math.max(y1,q.y); });
+    const right=new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld,0), up=new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld,1);
+    tgt.addScaledVector(right,(x0+x1)/2*dist*tf).addScaledVector(up,(y0+y1)/2*dist*tf);
+    const ext=Math.max(x1-x0,y1-y0)/2; if(ext>0) dist*=ext/.84;
+  }
+  cam.position.copy(tgt).addScaledVector(dir,dist); cam.near=dist/60; cam.far=dist*12; cam.updateProjectionMatrix(); cam.lookAt(tgt);
+  return true;
+}
 function thumb(key){
   if(THUMB[key]) return THUMB[key];
   if(!window.THREE||TR_FAIL) return '';
   /* ảnh nhỏ dùng tên trung tính để không lẫn tên chương trình của dự án khác */
   const pj=S.project, sp=pj?{...pj}:null; if(pj){ pj.name='TÊN SỰ KIỆN'; pj.client=''; }
+  let out='';
   try{
-    if(!TR){ const r=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true}); r.setSize(160,160); r.setPixelRatio(1); r.outputEncoding=THREE.sRGBEncoding;
-      const sc=new THREE.Scene(); sc.add(new THREE.HemisphereLight(0xffffff,0x556070,1.05)); const d=new THREE.DirectionalLight(0xffffff,.8); d.position.set(3,5,4); sc.add(d); sc.environment=makeEnv(r,false);
-      TR={r,sc,cam:new THREE.PerspectiveCamera(35,1,.001,200)}; }
-    const g=buildModel(key); TR.sc.add(g); fitCam(TR.cam,g,1.05); TR.r.render(TR.sc,TR.cam);
-    let u=TR.r.domElement.toDataURL('image/webp',.8); if(!u.startsWith('data:image/webp')) u=TR.r.domElement.toDataURL('image/png');
-    THUMB[key]=u; TR.sc.remove(g); disposeObj(g);
-  }catch(e){ THUMB[key]=''; if(!TR) TR_FAIL=true; }
+    if(!TR||!TR.fl) TR=thumbRig();
+    const g=buildModel(key);
+    if(thumbTexPending(g)&&(THUMB_WAIT[key]||0)<16){
+      /* ảnh in trên đạo cụ chưa tải xong: chưa chụp, hẹn chụp lại */
+      THUMB_WAIT[key]=(THUMB_WAIT[key]||0)+1; disposeObj(g);
+      setTimeout(()=>{ if(THUMB[key]) return; if(!TQ.queued.has(key)){ TQ.queued.add(key); TQ.q.push(key); } thumbRun(); },450);
+    } else {
+      g.traverse(o=>{ if(o.isMesh){ const t=o.material&&!Array.isArray(o.material)&&o.material.transparent; o.castShadow=!t; o.receiveShadow=true; } });
+      TR.sc.add(g);
+      if(thumbFrame(TR,g)){
+        TR.r.shadowMap.needsUpdate=true; TR.r.render(TR.sc,TR.cam);
+        let u=TR.r.domElement.toDataURL('image/webp',.86); if(!u.startsWith('data:image/webp')) u=TR.r.domElement.toDataURL('image/png');
+        THUMB[key]=out=u; delete THUMB_WAIT[key];
+      }
+      TR.sc.remove(g); disposeObj(g);
+    }
+  }catch(e){ console.warn('thumb',key,e); if(!TR) TR_FAIL=true; }
   if(pj){ pj.name=sp.name; pj.client=sp.client; }
-  return THUMB[key];
+  return out;
 }
 /* ---- PERF C: ảnh nhỏ kho đạo cụ ----
    Thứ tự lấy ảnh: bộ nhớ → ảnh dựng sẵn (thumbs/manifest.json) → cache bền trên máy (IndexedDB) → dựng tại máy.
    Chỉ thẻ đang nhìn thấy (+300 px đệm) mới được xử lý; đổi tab/bộ lọc/vẽ lại bảng thì hàng đợi cũ bị hủy;
    đang kéo/xoay cảnh chính thì tạm dừng dựng ảnh. Khoá phiên bản theo mã dựng mô hình → mô hình đổi thì ảnh cũ tự bỏ. */
-const THUMB_APPV='t1';
+const THUMB_APPV='t2';   /* t2 (09/12): kiểu chụp mới + bỏ ảnh ô bị chụp hỏng (đen/trống) đã lưu trên máy */
 /* mẫu có in tên chương trình/khách hàng lên mô hình (cổng hơi in chữ, backdrop, băng rôn...) */
 const NAMEDEP={}; function nameDep(key){ if(key in NAMEDEP) return NAMEDEP[key]; const m=M3[key]; const re=/PNAME\(|S\.project|archTextTex|bannerArchB|gateBanner|ledTexture|racePrintTex|skiBoard|poolB|M3\.\w+\.b|M3\[/; return NAMEDEP[key]=!!m&&!key.startsWith('u_')&&(re.test(String(m.b))||(!!m.pending&&!!UDX_BASE[m.pending]&&re.test(String(UDX_BASE[m.pending])))); }
 const TQ={gen:0,q:[],queued:new Set(),io:null,run:false,made:0,hit:0,man:undefined,db:undefined};

@@ -1,5 +1,13 @@
 # CHANGELOG – UDIKA Event Studio
 
+## 2026.12.09-1240 – Ảnh ô kho đạo cụ (t2)
+- **Sửa lỗi ô trống trong kho** (anh phản ánh 09/12 11:44): các mẫu có ảnh in trên thân (dựng từ ảnh: cổng "We are Family!", cổng vũ trụ, cổng WELCOME…) bị chụp ô khi ảnh in chưa tải xong → đạo cụ màu đen trên nền tối, chỉ còn chấm trắng (ống quạt), rồi bị lưu bền vào IndexedDB nên lần nào mở cũng trống. Nay `thumb()` kiểm tra ảnh in (`thumbTexPending`): chưa tải xong thì không chụp, không lưu, hẹn chụp lại (tối đa 16 lần × 0,45 s).
+- **Kiểu chụp ô mới** (`thumbRig` + `thumbFrame`): nền sáng kiểu chụp sản phẩm, đèn mặt trời có hướng + bóng đổ mềm dưới chân (ShadowMaterial), góc 3/4, đạo cụ tự căn giữa và chiếm ~84 % khung, ảnh 320 px (gấp đôi) cho màn hình điện thoại. Mẫu dẹt (thảm, sân) nhìn cao hơn.
+- `THUMB_APPV` t1 → t2: ảnh ô cũ (kể cả ảnh hỏng) đã lưu trên máy khách tự bị bỏ và chụp lại kiểu mới. Không xoá dữ liệu dự án.
+- Không đổi mô hình / builder nào; dự án cũ dựng y nguyên.
+- Thử trên studio thật (Chrome + three r128, card Intel UHD 630): nhóm Đạo cụ hơi hiện đủ, ảnh trung bình ~8 KB/ô; ảnh trước/sau ở `audit/kho-anh-o-t2-0912/`.
+- Kiểm thử mới t57 (10 mục) thêm vào cổng; cổng MỞ.
+
 ## 2026.11.26-2300 (22:20 → 23:00)
 - **Smart Backdrop** (22:20): nhóm "Backdrop thông minh" 10 loại khung; THAY THIẾT KẾ BACKDROP (JPG/PNG/WebP/SVG, kéo thả, nhiều tệp); Fit / Fill / Crop (kéo + thu phóng) / Stretch (cảnh báo) / khung theo tỷ lệ ảnh; FLAT 2D ↔ BACKDROP 3D; kích thước 3×2 · 4×3 · 6×3 · 8×4 / tự nhập; dày, bục cao/sâu, màu khung, vật liệu mặt, chân đỡ, cánh (góc mở, trải liền), lớp / khối nổi (độ sâu, vị trí), tách lớp tự động (cắt theo hình); Asset ID riêng, nhân bản độc lập; thư viện thiết kế của dự án (đặt tên, phiên bản, khôi phục, xoá thiết kế không dùng); cảnh báo dpi khi in; Asset ID + ảnh thu nhỏ trên mặt bằng 2D; xuất ảnh phối cảnh Full HD / 4K. Đo trên three.js thật: logo không méo, màu đúng tệp, tương quan 0,9995 (audit/backdrop-2300/).
 - **Kho đạo cụ** (22:23–22:24): bấm tên để đổi tại chỗ (Enter lưu · Esc huỷ · nhấp ra ngoài lưu); tên thư viện ≠ tên món trong dự án; tên thay thế, tags, chất liệu, lịch sử đổi tên + khôi phục; tìm thông minh có dấu/không dấu, tên cũ, mã asset, danh mục, chất liệu, gần đúng; 11 bộ lọc kết hợp; 5 cách sắp xếp; yêu thích, dùng gần đây; quyền trên máy (Quản lý kho / Biên tập / Chỉ xem). 0,6 ms/lần tìm trên ~655 mẫu, 2,8 ms trên 5.655 mẫu.
