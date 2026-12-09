@@ -1,5 +1,21 @@
 # CHANGELOG – UDIKA Event Studio
 
+## 2026.12.10-2030 – Đợt 36: kiểm tra phương án, bàn giao 1 nút, trình chiếu, xếp bàn tiệc (anh yêu cầu 20:15)
+- **🔎 Kiểm tra phương án + sửa 1 nút** (tab Mặt bằng, trên mục Cảnh báo; số mục cộng vào ô ⚠ trên đầu trang). Xét đạo cụ của chế độ đang xem (ban ngày / gala):
+  - đồ hơi cần quạt thổi mà **không có điểm điện** (máy phát / tủ điện / ổ điện) trong tầm dây → ✔ Sửa thêm máy phát điện cạnh cụm đồ hơi (ngoài vùng an toàn, không đè vật khác, mỗi máy một dòng ghi rõ cấp cho đồ hơi nào) + dòng "Dây điện kéo + ổ cắm" vào danh sách hậu cần;
+  - **thiếu khoảng an toàn quanh đồ hơi** (vật khác hoặc khu trạm game khác lấn vào) → ✔ Sửa dời vật ra chỗ trống gần nhất; không còn chỗ thì báo rõ để nới sân / dời trạm;
+  - **lối đi quá hẹp** giữa các vật lớn hoặc giữa hai trạm game → ✔ Sửa nới đủ;
+  - **vật / cụm / trạm vượt ra ngoài sân** → ✔ Sửa đưa vào trong (cả cụm đã nhóm dời cùng nhau). Vật đang khoá thì không tự dời.
+  - Mỗi mục có 👁 Xem (camera tới chỗ đó, chọn vật), ✔ Sửa, Bỏ qua (lưu trong dự án, có "Hiện lại"); có ✔ Sửa tất cả. Ngưỡng **ước tính** chỉnh được theo dự án: khoảng an toàn 1,5 m, lối đi 1,2 m, dây điện 25 m; công suất quạt ghi "ước tính ~1 kW/quạt". Số quạt lấy từ hệ khí đã khai báo (`userData.air.inlets`), mẫu chưa khai báo thì nhận theo tên.
+- **📦 Bàn giao cho khách** (nút trên thanh 3D và tab Mặt bằng): tự chụp bộ ảnh 1920 × 1080 có chú thích (toàn cảnh, mặt bằng từ trên, cổng chào, từng trạm game, cụm đạo cụ; dự án có gala thêm toàn cảnh gala, sân khấu, khu bàn tiệc, góc nhìn từ bàn khách cuối), ghép **tờ tổng hợp**, đóng gói .zip (ảnh + `xem-3d-tren-dien-thoai.html` + `THONG-TIN.txt`). Chụp xong trả về đúng chế độ và góc đang làm việc.
+- **Link xem 3D trên điện thoại**: `studio.udika.com.vn/#xem=…` – dữ liệu phương án nén ngay trong link (~2–3 nghìn ký tự với dự án mẫu), phần sau dấu # không gửi lên máy chủ, không cần tài khoản. Mở link → chế độ chỉ xem toàn màn hình (▶ Trình chiếu, ☀ Ban ngày / ☾ Gala, 3D / Từ trên), chạm chỉ để xoay / phóng to, **không ghi gì vào dự án của máy đang mở**; "Lưu bản sao vào máy này" mới tạo dự án "(bản nhận)". Link không mang ghi chú nội bộ, người phụ trách, ảnh 360° / ảnh tự tải; mẫu tự nhập hiện mẫu gần đúng. Link bị cắt đuôi → báo rõ, không hỏng dữ liệu. Link chỉ chạy khi studio đã có bản này.
+- **▶ Trình chiếu**: toàn màn hình, camera tự bay (bay vòng, dừng ~4 giây, xoay chậm) qua toàn cảnh → cổng chào → khu tập kết → từng trạm game (tên, loại, thời lượng, diện tích, mô tả) → cụm đạo cụ theo khu → mặt bằng; gala: toàn cảnh, sân khấu, khu bàn tiệc, góc nhìn từ bàn khách. Nút ◀ ❚❚ ▶ ✕, phím ← → cách Esc; người xem tự kéo xoay thì tạm dừng; hết lộ trình có ↻ Xem lại / ☾ Xem tiếp Gala tối. Màn hình dọc (điện thoại) tự lùi camera cho vừa khung.
+- **🍽 Xếp bàn tiệc theo số khách** (Mặt bằng › Gala tối, bấm "Bật xếp bàn chi tiết"): số khách gala riêng, ghế/bàn, bàn tròn (1,5 / 1,6 / 1,8 / 2 m) hoặc bàn dài, khoảng cách tâm ngang/dọc, lối đi giữa, hàng đầu cách sân khấu, tối đa bàn mỗi hàng, xếp so le, cabaret (bỏ ghế quay lưng sân khấu), hàng bàn VIP dài trước sân khấu, đánh số theo hàng / zíc zắc / theo cột, tiền tố số bàn; báo thiếu chiều sâu + "Nới sân cho vừa bàn". Cảnh 3D dựng bàn phủ khăn, ghế bọc áo có nơ, hoa giữa bàn, số bàn; mặt bằng 2D vẽ từng bàn + số. Danh sách đạo cụ gợi ý, số bàn ở tab Dự án theo cách xếp mới. **Dự án cũ giữ cách xếp cũ** cho tới khi bấm; "Về cách cũ" trả lại.
+- Va chạm giữa các khối cố định (sân khấu ↔ bàn tiệc ↔ FOH) kiểm lại bằng khung thật – bỏ báo va chạm giả do chùm tia đèn và bản sao instanced.
+- **Sửa lỗi KD-031** (tìm thấy khi kiểm thử, có trên bản đang chạy): "+ Dự án mới" chọn mẫu báo "undefined is not valid JSON" và không tạo được dự án.
+- Không đổi mô hình đạo cụ nào. Kiểm thử mới t61–t65 (90 mục) vào cổng.
+- Chạy thật bằng three r128 (Chrome không giao diện, SwiftShader), máy tính 1600 × 960 và điện thoại 390 × 844: ảnh ở `audit/dot36-ban-giao-0912/`. Chưa thử trên điện thoại thật và chưa thử link trên studio thật (cần triển khai bản này).
+
 ## 2026.12.10-1630 – Phối cảnh bãi biển từ ảnh chụp ngang
 
 - **Dựng phối cảnh bãi biển** ở bước 5 của trình nhập ảnh địa điểm dùng vân cát từ ảnh và dựng biển, sóng, hàng dừa 3D quanh bố trí hiện tại. Vị trí cảnh quan là ước tính.
