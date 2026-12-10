@@ -334,5 +334,14 @@
   ],
   "quy_tac": "bảng chọn vật mặc định 1 dòng (tên + nút nhanh); chi tiết mở bằng \"⚙ Chỉnh ▾\", nhớ lựa chọn (S.selFull); không bỏ chức năng nào",
   "test": "t59"
+ },
+ {
+  "id": "KD-030",
+  "ten": "Ảnh bãi biển chụp ngang bị trải xuống mặt sân 3D",
+  "vi_du": [
+   "Ảnh beach.webp có trời, bờ biển và dừa. Khi dùng luồng ảnh nhìn từ trên, trời và cây bị in dưới chân đạo cụ, đồng thời bộ dò tạo thêm cây trên vùng trời."
+  ],
+  "quy_tac": "Cảnh minh họa từ ảnh chụp ngang dùng vân cát cắt từ ảnh và hình học bờ biển riêng. Giữ ảnh gốc và tọa độ đạo cụ. Các vị trí cảnh quan là ước tính. Luồng ảnh nhìn từ trên và bản vẽ giữ cách dựng hiện có.",
+  "test": "t60"
  }
 ]

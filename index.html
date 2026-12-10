@@ -3936,7 +3936,7 @@ function udxCourseCheck(g){ const J=g&&g.userData&&g.userData.udxCourse; if(!J) 
       nhấp đúp chọn riêng 1 chiếc trong nhóm, Shift + nhấp chọn nhiều.
    3) Hiện phiên bản ứng dụng, three.js, mã đối tượng, Asset ID và mã phiên bản mẫu đang dùng.
    4) Gỡ khỏi kho các mẫu trùng (vẫn dựng được trong dự án cũ, không xoá dữ liệu khách). ===== */
-const APP_VERSION='2026.12.09-1400';
+const APP_VERSION='2026.12.10-1630';
 function udxAssetVer(key){ const m=M3[key]; if(!m||!m.b) return '–'; const s=m.b.toString(); let h=2166136261; for(let i=0;i<s.length;i++){ h^=s.charCodeAt(i); h=Math.imul(h,16777619); } return (h>>>0).toString(16).padStart(8,'0').slice(0,6); }
 function udxIsApproved(key){ try{ return !!(LM[key]&&LM[key].approved); }catch(e){ return false; } }
 function udxApplyApprovals(){ try{ LM; }catch(e){ return; }
@@ -5479,7 +5479,7 @@ UDX_QA.ud_stickball_net={status:'AUTO_APPROVED_ESTIMATED',ver:'19:11',dims:'esti
 if(!PKEYS.includes('envDel')) PKEYS.push('envDel');
 var UDX_ENV=[];
 function udxEnvKind(b){ const h=b.max.y-b.min.y, w=Math.max(b.max.x-b.min.x,b.max.z-b.min.z); if(w>=12&&h>=3&&h<40) return 'Nhà / công trình'; if(w>60) return 'Đồi / nền xa'; if(h>4.5&&w<9) return 'Cây / dừa'; if(h>3&&w>=4) return 'Nhà / công trình'; if(h>1.5&&w<1.2) return 'Cột đèn / ô dù'; if(h<1.3) return 'Ghế / bụi / vật thấp'; return 'Vật cảnh nền'; }
-function udxEnvCollect(W,n0){ UDX_ENV=[]; const del=S.envDel||{}, ents=[], add=(x,z,box,part)=>{ let e=ents.find(e=>Math.hypot(e.x-x,e.z-z)<.8); if(!e){ e={x,z,box:box.clone(),parts:[]}; ents.push(e); } else e.box.union(box); e.parts.push(part); };
+function udxEnvCollect(W,n0,scope=surrOf()||'s'){ UDX_ENV=[]; const del=S.envDel||{}, ents=[], add=(x,z,box,part)=>{ let e=ents.find(e=>Math.hypot(e.x-x,e.z-z)<.8); if(!e){ e={x,z,box:box.clone(),parts:[]}; ents.push(e); } else e.box.union(box); e.parts.push(part); };
   const kids=W.children.slice(n0), M=new THREE.Matrix4(), P=new THREE.Vector3(), Q=new THREE.Quaternion(), SC=new THREE.Vector3();
   kids.forEach(o=>{ if(o.userData&&(o.userData.nomerge||o.userData.sky)) return; if(o.isMesh&&o.geometry&&/Plane/.test(o.geometry.type||'')) return;
     o.updateMatrixWorld(true);
@@ -5487,7 +5487,7 @@ function udxEnvCollect(W,n0){ UDX_ENV=[]; const del=S.envDel||{}, ents=[], add=(
     const b=new THREE.Box3().setFromObject(o); if(b.isEmpty()) return; const s=b.getSize(new THREE.Vector3()); if(Math.max(s.x,s.z)>160||s.y<.15) return;   /* 26/11 21:11: trước 40 m → dãy nhà trường/xưởng dài không chọn được */
     const c=b.getCenter(new THREE.Vector3()); add(+c.x.toFixed(2),+c.z.toFixed(2),b,{o}); });
   const Z=new THREE.Matrix4().makeScale(0,0,0);
-  ents.forEach(e=>{ e.id=(surrOf()||'s')+'@'+(Math.round(e.x*2)/2)+','+(Math.round(e.z*2)/2); e.kind=e.parts.some(p=>p.i!==undefined)?'Cây / bụi':udxEnvKind(e.box);
+  ents.forEach(e=>{ e.id=scope+'@'+(Math.round(e.x*2)/2)+','+(Math.round(e.z*2)/2); e.kind=e.parts.some(p=>p.i!==undefined)?'Cây / bụi':udxEnvKind(e.box);
     if(del[e.id]) e.parts.forEach(p=>{ if(p.i!==undefined){ p.o.setMatrixAt(p.i,Z); p.o.instanceMatrix.needsUpdate=true; } else if(p.o.parent) p.o.parent.remove(p.o); });
     else UDX_ENV.push(e); }); }
 buildSurround=(function(_b){ return function(W,night){ const n0=W.children.length; const r=_b(W,night); try{ udxEnvCollect(W,n0); }catch(e){ console.warn('udxEnv',e); } return r; }; })(buildSurround);
@@ -5596,7 +5596,8 @@ const VT={
   other:{n:'Vật cản khác',c:'#f59f00',h:1.5,geo:'poly'}};
 const VSOLID={building:1,tree:1,fence:1,wall:1,stair:1,other:1};
 const VSTAT={none:['Chưa xác minh kích thước','#c92a2a'],single:['Đã căn 1 cặp – chưa kiểm chứng chéo','#e67700'],conflict:['Các số đo lệch nhau – cần kiểm tra','#c92a2a'],verified:['Đã xác minh kích thước','#2b8a3e']};
-const vOn=()=>!!(S.venue&&S.venue.on&&S.venue.img&&VEN.proc);
+const vOn=()=>!!(S.venue&&S.venue.on&&S.venue.img&&VEN.proc&&VEN.imgKey===S.venue.img.key);
+const vBeachView=()=>!!(vOn()&&S.venue.kind!=='plan'&&S.venue.view==='beach3d'&&!VEN.capMode);
 const vObj=id=>S.venue&&S.venue.objs.find(o=>o.id===id);
 function vNewId(){ const d=new Date(), p=n=>String(n).padStart(2,'0'); return 'DD-'+String(d.getFullYear()).slice(2)+p(d.getMonth()+1)+p(d.getDate())+'-'+Math.random().toString(36).slice(2,6).toUpperCase(); }
 
@@ -5617,7 +5618,9 @@ async function vEnsureImage(){ const v=S.venue; if(!v||!v.img) return false; if(
   VEN.loadingKey=v.img.key; const pr=(async()=>{ try{ let s=''; if(VEN.mem&&VEN.mem[v.img.key]) s=VEN.mem[v.img.key];
       else { if(!DBX||!v.img.chunks) return false; for(let i=0;i<v.img.chunks;i++){ /* kho có thể chưa sẵn sàng ngay lúc mở trang → chờ tối đa 2,5 s rồi thử lại sau 0,7 s */ const sn=await Promise.race([DBX.collection('modelfiles').doc(v.img.key+'_'+i).get(),new Promise(r=>setTimeout(()=>r(null),2500))]); if(!sn||!sn.exists) return false; s+=sn.data().d; } }
       const im=await vLoadImage(s); const c=document.createElement('canvas'); c.width=im.naturalWidth; c.height=im.naturalHeight; c.getContext('2d').drawImage(im,0,0);
-      if(!S.venue||S.venue.img.key!==v.img.key) return false; VEN.img=c; VEN.url=s; VEN.imgKey=v.img.key; vProcess(); invalidateEnv(); return true; }
+      if(!S.venue||S.venue.img.key!==v.img.key) return false; VEN.img=c; VEN.url=s; VEN.imgKey=v.img.key; vProcess(); invalidateEnv();
+      if(R&&S.cam==='3d'&&vBeachView()) camPreset('3d');
+      return true; }
     catch(e){ console.warn('venue img',e); return false; } })();
   /* gán trước rồi mới gỡ (nhánh trả về ngay khi kho chưa sẵn sàng không được để lại cờ 'đang tải' vĩnh viễn) */ VEN.loading=pr; pr.finally(()=>{ if(VEN.loading===pr) VEN.loading=null; }); return pr; }
 /* ma trận 3×3 (DLT 4 điểm) */
@@ -5800,7 +5803,7 @@ function vBuildObj(W,o,mode){ const t=VT[o.t]; if(!t) return; const P=vObjPolyBa
 /* chế độ hiển thị 3D: 'edit' (3D + đạo cụ: vật đề xuất tháo dỡ hiện mờ đỏ), 'design' (phối cảnh thiết kế: bỏ vật đề xuất tháo dỡ),
    'exist' (hiện trạng: mọi vật thật kể cả đang ẩn, không đạo cụ) */
 function vMode(){ const v=S.venue; if(!v) return 'edit'; if(VEN.capMode) return VEN.capMode; return v.view==='3d'?'exist':(v.ghost===false?'design':'edit'); }
-function vBuildAll(W){ if(!vOn()) return; const mode=vMode(); S.venue.objs.forEach(o=>{ if(mode!=='exist'&&o.hid) return; if(mode==='design'&&o.rm) return; try{ vBuildObj(W,o,mode); }catch(e){ console.warn('venue obj',o.id,e); } }); }
+function vBuildAll(W){ if(!vOn()||vBeachView()) return; const mode=vMode(); S.venue.objs.forEach(o=>{ if(mode!=='exist'&&o.hid) return; if(mode==='design'&&o.rm) return; try{ vBuildObj(W,o,mode); }catch(e){ console.warn('venue obj',o.id,e); } }); }
 buildPlaced=(function(_b){ return function(W,reuse){ try{ vBuildAll(W); }catch(e){ console.warn('venue',e); }
   /* đối tượng dùng lại giữa các lần dựng (bộ đệm) – trả lại trạng thái hiện nếu lần trước bị ẩn vì chế độ "hiện trạng" */
   const unh=o=>{ if(o.userData&&o.userData.__vh){ const u=o.userData; let h=false; if(u.iid!==undefined){ const it=S.items.find(i=>i.id===u.iid), q=it&&it.place&&it.place.inst&&it.place.inst[u.k]; h=!!(q&&q.hid); } o.visible=!h; delete u.__vh; } };
@@ -5810,16 +5813,139 @@ buildPlaced=(function(_b){ return function(W,reuse){ try{ vBuildAll(W); }catch(e
   return r; }; })(buildPlaced);
 /* nền: ảnh đã dọn (đúng tỷ lệ mét) thay mặt sân; xung quanh: bầu trời + mặt đất trung tính (KHÔNG mọc cây/nhà tự tạo đè lên địa điểm thật) */
 function vAvgBorder(){ const P=VEN.clean||VEN.proc; const c=document.createElement('canvas'); c.width=c.height=16; const x=c.getContext('2d'); x.drawImage(P,0,0,16,16); const d=x.getImageData(0,0,16,16).data; let r=0,g=0,b=0,n=0; for(let i=0;i<16;i++) for(const [px,py] of [[i,0],[i,15],[0,i],[15,i]]){ const k=(py*16+px)*4; r+=d[k]; g+=d[k+1]; b+=d[k+2]; n++; } return new THREE.Color(`rgb(${r/n|0},${g/n|0},${b/n|0})`); }
-buildSurround=(function(_s){ return function(W,night){ if(!vOn()) return _s.apply(this,arguments); UDX_ENV=[]; R.hdrNow=null; const big=Math.max(S.site.w,S.site.d,VEN.proc.width*vMpp());
+buildSurround=(function(_s){ return function(W,night){ if(vBeachView()) return vBeachSurround(W,night); if(!vOn()) return _s.apply(this,arguments); UDX_ENV=[]; R.hdrNow=null; const big=Math.max(S.site.w,S.site.d,VEN.proc.width*vMpp());
   R.scene.background=new THREE.Color(night?0x060914:0xbfe0f5); R.scene.fog=new THREE.Fog(night?0x0b1226:0xdfe9f2,big*2.5,big*9); try{ addSky(W,night); }catch(e){}
   const col=vAvgBorder(); if(night) col.multiplyScalar(.25); const og=new THREE.Mesh(new THREE.PlaneGeometry(2400,2400),new THREE.MeshStandardMaterial({color:col,roughness:1})); og.rotation.x=-PI/2; og.position.y=-.06; og.receiveShadow=true; Object.assign(og.userData,{noshadow:true,nomerge:true}); W.add(og); }; })(buildSurround);
-buildGround=(function(_g){ return function(W,night){ if(!vOn()) return _g.apply(this,arguments); const m=vMpp(), o=vOrigin(), Wp=VEN.proc.width, Hp=VEN.proc.height;
+buildGround=(function(_g){ return function(W,night){ if(vBeachView()) return vBeachGround(W,night); if(!vOn()) return _g.apply(this,arguments); const m=vMpp(), o=vOrigin(), Wp=VEN.proc.width, Hp=VEN.proc.height;
   const g=new THREE.Mesh(new THREE.PlaneGeometry(Wp*m,Hp*m),new THREE.MeshStandardMaterial({map:vTexOf('clean'),roughness:.95,color:night?0x5a6070:0xffffff})); g.rotation.x=-PI/2; g.position.set((Wp/2-o[0])*m,0,(Hp/2-o[1])*m); g.receiveShadow=true; g.userData.nomerge=true; W.add(g); R.ground=g;
   const B=vBndM(); if(B){ const pts=[]; B.forEach((p,i)=>{ const q=B[(i+1)%B.length]; pts.push(p[0],.05,p[1],q[0],.05,q[1]); }); const lg=new THREE.BufferGeometry(); lg.setAttribute('position',new THREE.Float32BufferAttribute(pts,3)); W.add(new THREE.LineSegments(lg,new THREE.LineBasicMaterial({color:0xff7a45}))); } }; })(buildGround);
 /* đổi địa điểm (ảnh / tỷ lệ / vùng / chuyển dự án) → dựng lại nền */
-buildInner=(function(_b){ return function(){ const v=S.venue, k=v&&v.on?[v.id,v.img&&v.img.key,VEN.ver,vMpp().toFixed(6),JSON.stringify(v.bnd),VEN.cleanSig||'',!!VEN.proc].join('|'):'off';
+buildInner=(function(_b){ return function(){ const v=S.venue, k=v&&v.on?[v.id,v.img&&v.img.key,VEN.ver,vMpp().toFixed(6),JSON.stringify(v.bnd),VEN.cleanSig||'',!!VEN.proc,vBeachView()].join('|'):'off';
   if(k!==VEN.key){ VEN.key=k; ENVC=null; } if(v&&v.on&&v.img&&!VEN.proc){ vEnsureImage(); } return _b.apply(this,arguments); }; })(buildInner);
 function vRefresh(full){ vClean(); VEN.cleanSig=JSON.stringify((S.venue&&S.venue.objs||[]).filter(o=>VSOLID[o.t]).map(o=>[o.id,o.t,o.c,o.r,o.pts])); VEN.ver++; save(); scheduleBuild(full!==false?undefined:true); }
+
+/* Ảnh chụp ngang chỉ cung cấp mẫu vân. Hình học bãi biển dùng hệ mét của sân hiện tại. */
+function vBeachSand(source){
+  const preview=document.createElement('canvas');
+  const scale=Math.min(1,512/Math.max(source.width,source.height));
+  const w=preview.width=Math.round(source.width*scale), h=preview.height=Math.round(source.height*scale);
+  const ctx=preview.getContext('2d'); ctx.drawImage(source,0,0,w,h);
+  const pixels=ctx.getImageData(0,0,w,h).data, size=Math.floor(Math.min(w,h)*.14);
+  if(size<8) return null;
+  let best=null, score=0;
+  for(let y=Math.floor(h*.52);y+size<=h;y+=Math.floor(size/4)){
+    for(let x=0;x+size<=w;x+=Math.floor(size/4)){
+      let sand=0, light=0, count=0;
+      for(let py=y;py<y+size;py+=3) for(let px=x;px<x+size;px+=3){
+        const i=(py*w+px)*4, r=pixels[i], g=pixels[i+1], b=pixels[i+2];
+        if(r>135&&r>=g&&g>b+7&&r-b<92){ sand++; light+=r+g+b; }
+        count++;
+      }
+      if(sand/count<.96) continue;
+      const quality=sand/count+(light/sand/765)*.12+(y/h)*.08;
+      if(quality>score){ score=quality; best=[x,y]; }
+    }
+  }
+  if(!best) return null;
+  const tile=document.createElement('canvas'); tile.width=tile.height=256;
+  const out=tile.getContext('2d'), ratioX=source.width/w, ratioY=source.height/h;
+  for(const flipX of [false,true]) for(const flipY of [false,true]){
+    out.setTransform(flipX?-1:1,0,0,flipY?-1:1,flipX?256:0,flipY?256:0);
+    out.drawImage(source,best[0]*ratioX,best[1]*ratioY,size*ratioX,size*ratioY,0,0,128,128);
+  }
+  /* Loại vệt sáng tối lớn trước khi lặp vân, giữ màu trung bình và hạt cát từ ảnh. */
+  const blur=document.createElement('canvas'); blur.width=blur.height=16;
+  const small=blur.getContext('2d'); small.drawImage(tile,0,0,16,16);
+  const mean=small.getImageData(0,0,16,16).data, avg=[0,0,0];
+  for(let i=0;i<mean.length;i+=4) for(let ch=0;ch<3;ch++) avg[ch]+=mean[i+ch]/256;
+  const sharp=out.getImageData(0,0,256,256), r=rnd2(208);
+  out.setTransform(1,0,0,1,0,0); out.drawImage(blur,0,0,256,256);
+  const soft=out.getImageData(0,0,256,256).data;
+  for(let i=0;i<soft.length;i+=4){
+    const grain=(r()-.5)*13;
+    for(let ch=0;ch<3;ch++) sharp.data[i+ch]=avg[ch]+(sharp.data[i+ch]-soft[i+ch])*1.65+grain;
+  }
+  out.putImageData(sharp,0,0);
+  const tex=vTex(tile); tex.wrapS=tex.wrapT=THREE.RepeatWrapping; return tex;
+}
+function vBeachShore(z){
+  const {w,d}=S.site;
+  return -w/2-8+Math.min(3,5*Math.sin(z/42)+3*Math.sin(z/90)+2*Math.sin((z+d/2)/23));
+}
+/* Các dải nối liên tục theo đường bờ. Mỗi dải có khoảng cao và UV riêng từ mép nước ra xa. */
+function vBeachStrip(cols,sand){
+  const pos=[], uv=[], idx=[];
+  for(let row=0;row<=270;row++){
+    const z=row===0?-2400:row===270?2400:(row-135)*6, shore=vBeachShore(z);
+    cols.forEach(([offset,y,u],i)=>{
+      const x=shore+offset;
+      pos.push(x,y,z); uv.push(sand?(x*.81+z*.59)/3:u,sand?(z*.81-x*.59)/3:z/41);
+      if(row&&i){ const b=row*cols.length+i; idx.push(b-cols.length-1,b-1,b-cols.length,b-cols.length,b-1,b); }
+    });
+  }
+  const g=new THREE.BufferGeometry();
+  g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
+  g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
+  g.setIndex(idx); g.computeVertexNormals(); return g;
+}
+function vBeachGround(W,night){
+  const map=vBeachSand(VEN.img)||groundTex('beach');
+  const mat=new THREE.MeshStandardMaterial({map,roughness:.94,bumpMap:map,bumpScale:.05,envMapIntensity:.35,
+    color:night?LIN('#b8ac96'):LIN('#dfbc95')});
+  const columns=[[-1,-.13],[2,-.09],[5,0],[S.site.w+40,0],[2200,0]];
+  const ground=new THREE.Mesh(vBeachStrip(columns,true),mat);
+  Object.assign(ground.userData,{noshadow:true,nomerge:true,beachSand:true}); W.add(ground); R.ground=ground;
+}
+function vBeachWater(night){
+  const c=document.createElement('canvas'); c.width=512; c.height=1024; const ctx=c.getContext('2d');
+  const fill=ctx.createLinearGradient(0,0,c.width,0);
+  const colors=night?['#071832','#0a2d4c','#1c5867','#547582','#8c8b78']:['#116493','#087d99','#39a6af','#78b9b4','#c9c2a0'];
+  [0,.49,.73,.9,1].forEach((p,i)=>fill.addColorStop(p,colors[i]));
+  ctx.fillStyle=fill; ctx.fillRect(0,0,c.width,c.height);
+  const r=rnd2(523);
+  for(let i=0;i<5300;i++){
+    const x=186+r()*(512-186), y=r()*1024, len=3+r()*24;
+    ctx.strokeStyle=r()<.76?'rgba(230,250,255,.105)':'rgba(2,43,66,.16)';
+    ctx.lineWidth=.6+r()*1.5; ctx.beginPath(); ctx.moveTo(x,y);
+    ctx.quadraticCurveTo(x-2,y+len*.45,x+r()*3,y+len); ctx.stroke();
+  }
+  const wave=(x,y)=>x+9*Math.sin(y*PI/256+x)+4*Math.sin(y*PI/64+x*.8)+1.8*Math.sin(y*PI/16);
+  for(const [x,width,opacity] of [[369,6,.27],[415,7,.52],[453,11,.69],[491,11,.9]]){
+    ctx.beginPath();
+    for(let y=0;y<=1024;y+=2){ const u=wave(x,y); if(y) ctx.lineTo(u,y); else ctx.moveTo(u,y); }
+    ctx.strokeStyle='rgba(240,250,245,'+opacity*.38+')'; ctx.lineWidth=width*2.1; ctx.stroke();
+    ctx.strokeStyle='rgba(249,255,251,'+opacity+')'; ctx.lineWidth=width*.55; ctx.stroke();
+    for(let i=0;i<430;i++){
+      const y=r()*1024, u=wave(x,y)+(r()-.6)*width*3, a=(.1+r()*.5)*opacity;
+      ctx.fillStyle='rgba(247,255,253,'+a+')'; ctx.fillRect(u,y,r()*2+.4,r()*7+.5);
+    }
+  }
+  const tex=vTex(c); tex.wrapT=THREE.RepeatWrapping;
+  const cols=[[-2600,-.11,0],[-76,-.11,.34],[-31,-.11,.58],[-12,-.11,.74],[-6,-.11,.86],[.55,-.11,1]];
+  const sea=new THREE.Mesh(vBeachStrip(cols,false),new THREE.MeshBasicMaterial({map:tex,toneMapped:false}));
+  Object.assign(sea.userData,{noshadow:true,nomerge:true,beachSea:true});
+  return sea;
+}
+function vBeachSurround(W,night){
+  const {w,d}=S.site, n0=W.children.length, rng=rnd2(182);
+  R.hdrNow=null;
+  R.scene.background=new THREE.Color(night?0x0a1833:0xbddcf2);
+  R.scene.fog=new THREE.Fog(night?0x0a1833:0x93bfdc,Math.max(170,d*2.8),630+Math.max(w,d));
+  addSky(W,night,true);
+  const sea=vBeachWater(night); W.add(sea);
+  R.anim.push(t=>{ sea.material.map.offset.y=(t*.016)%1; });
+  const pk=palmKit(), count=Math.min(17,Math.max(9,Math.round(d/6)+7));
+  for(let i=0;i<count;i++){
+    const z=d*.44-i*(d+55)/(count-1)+(rng()-.5)*4;
+    const x=w/2+2+rng()*7+(i%3===1?7:0)-Math.max(0,-z-d/2)*.55;
+    palmTree(W,pk,x,z,6.1+rng()*4.8,320+i,{fronds:15,rot:PI*.87+rng()*1.4});
+  }
+  for(let i=0;i<7;i++){
+    const x=w/2-4-i*3.4+rng()*7, z=-d/2-22-i*9-rng()*5;
+    palmTree(W,pk,x,z,7+rng()*3.8,635+i,{fronds:13});
+  }
+  udxEnvCollect(W,n0,'venue-beach:'+S.venue.id);
+}
 
 /* ---------- trình chỉnh 2D (toàn màn hình) ---------- */
 var VED=null;
@@ -5895,6 +6021,7 @@ function vEdSide(){ if(!VED) return; const v=S.venue, el=VED.el.querySelector('#
     if(v){ h+=`<div class="ved-note">${esc(v.img.file||'')} · ${v.img.origW}×${v.img.origH} px gốc → ${VEN.proc?VEN.proc.width+'×'+VEN.proc.height:''} px sau xử lý</div>
       <div class="row">Tên địa điểm <input id="vName" value="${esc(v.name)}" style="flex:1"></div>
       <div class="row">Loại ảnh <select id="vKind"><option value="photo" ${v.kind!=='plan'?'selected':''}>Ảnh chụp thật (vệ tinh / drone / hiện trường)</option><option value="plan" ${v.kind==='plan'?'selected':''}>Bản vẽ mặt bằng 2D</option></select></div>
+      ${v.kind!=='plan'?'<div class="ved-note">Ảnh bãi biển chụp ngang: ở bước 5, chọn <b>Dựng phối cảnh bãi biển</b>.</div>':''}
       <div class="row">Nguồn ảnh <select id="vLic">${VLIC.map(([k,l])=>`<option value="${k}" ${v.lic.src===k?'selected':''}>${l}</option>`).join('')}</select></div>
       ${v.lic.src==='google'?'<div class="ved-note ved-warn">⚠ Ảnh Google Maps/Earth: chỉ dùng thử nội bộ, giữ nguyên ghi chú bản quyền. Không dùng làm phối cảnh gửi khách khi chưa có giấy phép phù hợp.</div>':''}
       <h3>Xoay ảnh</h3><div class="row"><input type="range" id="vRot" min="-180" max="180" step="0.5" value="${v.rot||0}" style="flex:1"><input type="number" id="vRotN" step="0.5" value="${v.rot||0}">°<button data-vact="rot-90">⟲90</button><button data-vact="rot90">⟳90</button></div>
@@ -5919,7 +6046,8 @@ function vEdSide(){ if(!VED) return; const v=S.venue, el=VED.el.querySelector('#
     <div class="ved-note">🙈 = ẩn trong phối cảnh (vật vẫn còn ngoài thực tế, vẫn tính cảnh báo). ⚠ = đề xuất tháo dỡ / di dời (phối cảnh thiết kế bỏ vật này, mặt bằng 2D vẽ nét đứt đỏ). ~ = chiều cao tham khảo.</div>`; }
   else if(VED.step==='out'){ const pend=v.objs.filter(o=>o.src==='auto'&&!o.ok).length, est=v.objs.filter(o=>VT[o.t].h&&o.hs!=='user').length;
     h+=`<h3>Dựng 3D</h3><div class="ved-note">Mỗi vùng thành một đối tượng 3D riêng (chọn, kéo, xoay, đổi cỡ, đổi màu, ẩn, xoá, nhân bản). Mái nhà lấy vân từ ảnh đúng chỗ; nền đất dưới nhà / cây được dọn để xoá cây thì thấy mặt đất.</div>
-    <div class="row"><button class="btn pri" data-vact="build">🧱 Dựng 3D & mở phối cảnh</button></div>
+    <div class="row"><button class="btn pri" data-vact="build">🧱 Dựng 3D từ mặt bằng</button>${v.kind!=='plan'?'<button class="btn" data-vact="beach">🌊 Dựng phối cảnh bãi biển</button>':''}</div>
+    ${v.kind!=='plan'?'<div class="ved-note">Ảnh bãi biển chụp ngang: dùng ảnh làm nguồn vân cát, dựng bờ biển và hàng dừa ước tính quanh bố trí hiện tại.</div>':''}
     ${pend?`<div class="ved-note ved-warn">Còn ${pend} đề xuất tự động chưa duyệt – vẫn được dựng, nhưng hãy kiểm tra.</div>`:''}${est?`<div class="ved-note ved-warn">${est} đối tượng đang dùng chiều cao tham khảo.</div>`:''}${vCal().status!=='verified'?`<div class="ved-note ved-warn">Tỷ lệ: ${VSTAT[vCal().status][0]}.</div>`:''}
     <h3>Xuất ảnh 2D</h3><div class="row"><button data-vact="png-photo">⇩ Ảnh gốc + vùng (4K)</button><button data-vact="png-plan">⇩ Mặt bằng 2D (4K)</button><button data-vact="png-planp">⇩ Mặt bằng + đạo cụ (4K)</button></div>
     <h3>Dữ liệu</h3><div class="ved-note">Mã địa điểm <b>${v.id}</b> · tạo ${new Date(v.created).toLocaleString('vi-VN')} · ảnh ${v.img.chunks?`đã lưu trong kho (${v.img.chunks} khối)`:'<span class="ved-warn">CHƯA lưu vào kho (chỉ trong phiên này)</span>'}</div><div class="row"><button data-vact="delvenue">🗑 Xoá địa điểm khỏi dự án</button></div>`; }
@@ -5983,7 +6111,7 @@ function vEdBind(){ const cv=VED.cv;
     if(t.classList.contains('it')&&!e.target.closest('input,select,button')){ const id=t.dataset.vid; if(e.shiftKey) VED.sel.has(id)?VED.sel.delete(id):VED.sel.add(id); else VED.sel=new Set([id]); vEdSide(); vEdDraw(); } });
   VED.el.addEventListener('change',e=>{ const t=e.target, v=S.venue; if(!v&&t.id!=='vFile') return;
     if(t.id==='vFile'&&t.files[0]) return vFileIn(t.files[0]);
-    if(t.id==='vKind'){ v.kind=t.value; if(v.kind==='plan'&&v.lic.src==='user') v.lic.src='plan'; return vCommit(); }
+    if(t.id==='vKind'){ v.kind=t.value; if(v.kind==='plan'){ if(v.lic.src==='user') v.lic.src='plan'; if(v.view==='beach3d') v.view='3dp'; } return vCommit(); }
     if(t.id==='vName'){ v.name=t.value.trim()||v.name; return vCommit(); } if(t.id==='vLic'){ v.lic.src=t.value; return vCommit(); }
     if(t.id==='vRot'||t.id==='vRotN'){ v.rot=+t.value||0; vProcess(); vEdFit(); return vCommit(); }
     if(t.id==='vPW'||t.id==='vPL'){ if(v.persp){ v.persp[t.id==='vPW'?'W':'L']=+t.value||0; vProcess(); vEdFit(); vCommit(); } return; }
@@ -6020,7 +6148,10 @@ async function vEdAct(a){ const v=S.venue; if(a==='close') return vCloseEditor()
   if(a==='selrm'){ const h=sel.every(o=>o.rm)?0:1; sel.forEach(o=>o.rm=h); return vCommit(); }
   if(a==='selgroup'){ const g=sel.every(o=>o.g&&o.g===sel[0].g)?null:'g'+uid(); sel.forEach(o=>{ if(g) o.g=g; else delete o.g; }); udxToast(g?`Đã nhóm ${sel.length} đối tượng – di chuyển cùng nhau`:'Đã bỏ nhóm'); return vCommit(); }
   if(a==='seldup'){ const off=2/vMpp(), nw=sel.map(o=>{ const c=clone(o); c.id='v'+uid(); delete c.g; if(c.t==='tree') c.c=[c.c[0]+off,c.c[1]+off]; else c.pts=c.pts.map(p=>[p[0]+off,p[1]+off]); return c; }); v.objs.push(...nw); VED.sel=new Set(nw.map(o=>o.id)); return vCommit(); }
-  if(a==='build'){ v.on=true; vFitSite(); if(!v.objs.length&&VEN.proc){ /* chưa tách đối tượng → tự nhận diện (đề xuất) để cây / nhà xoá được */ const r=vDetect(); vApplyDetect(r,true); VEN.lastDet=r.stats; } if(v.kind==='plan'&&!v.fxCleared){ /* bản vẽ đã có đủ bố trí → bỏ cổng, khu tập kết, lều mặc định của ứng dụng (khôi phục được bằng Hoàn tác) */ S.fx=S.fx||{}; ['gate','zone','medic','coord'].forEach(k=>{ S.fx[k]={...(S.fx[k]||{}),del:true}; }); v.fxCleared=1; udxToast('Đã bỏ cổng, khu tập kết, lều mặc định – bố trí lấy theo bản vẽ'); } vCloseEditor(true); S.tab='site'; if(v.view==='photo'||v.view==='2d'||v.view==='2dp'||v.view==='cmp') v.view='3dp'; vRefresh(); render(); setTimeout(()=>{ try{ camPreset('3d'); }catch(e){} vViewBar(); },120); return; }
+  if(a==='beach'&&v.kind!=='plan'){
+    vCloseEditor(true); S.tab='site'; v.on=true; vSetView('beach3d'); render(); return;
+  }
+  if(a==='build'){ v.on=true; vFitSite(); if(!v.objs.length&&VEN.proc){ /* chưa tách đối tượng → tự nhận diện (đề xuất) để cây / nhà xoá được */ const r=vDetect(); vApplyDetect(r,true); VEN.lastDet=r.stats; } if(v.kind==='plan'&&!v.fxCleared){ /* bản vẽ đã có đủ bố trí → bỏ cổng, khu tập kết, lều mặc định của ứng dụng (khôi phục được bằng Hoàn tác) */ S.fx=S.fx||{}; ['gate','zone','medic','coord'].forEach(k=>{ S.fx[k]={...(S.fx[k]||{}),del:true}; }); v.fxCleared=1; udxToast('Đã bỏ cổng, khu tập kết, lều mặc định – bố trí lấy theo bản vẽ'); } vCloseEditor(true); S.tab='site'; if(v.view!=='3d') v.view='3dp'; vRefresh(); render(); setTimeout(()=>{ try{ camPreset('3d'); }catch(e){} vViewBar(); },120); return; }
   if(a==='png-photo'||a==='png-plan'||a==='png-planp') return vExportPNG(a.slice(4));
   if(a==='delvenue'){ if(!(await askModal('Xoá địa điểm khỏi dự án? Ảnh, ranh giới và mọi đối tượng địa điểm bị xoá (có thể Hoàn tác).','Xoá địa điểm'))) return; Object.keys(S.fx||{}).forEach(k=>{ if(k.startsWith('v:')) delete S.fx[k]; }); S.venue=null; VEN.proc=null; vCloseEditor(true); save(); scheduleBuild(); render(); vViewBar(); } }
 
@@ -6031,10 +6162,12 @@ function vViewBar(){ vCss(); const host=document.getElementById('vpwrap')||docum
   if(!on){ if(bar) bar.remove(); if(ov) ov.remove(); return; }
   if(getComputedStyle(host).position==='static') host.style.position='relative';
   if(!bar){ bar=document.createElement('div'); bar.id='vBar'; bar.className='vbar'; host.appendChild(bar); bar.addEventListener('click',e=>{ const b=e.target.closest('[data-vview]'); if(b){ vSetView(b.dataset.vview); return; } if(e.target.closest('[data-vact="edit"]')) vOpenEditor('obj'); if(e.target.closest('[data-vact="ghost"]')){ S.venue.ghost=S.venue.ghost===false; save(); scheduleBuild(true); vViewBar(); } }); }
-  const v=S.venue; bar.innerHTML=`<span>📍 ${esc(v.name)}</span>${VVIEWS.map(([k,l])=>`<button data-vview="${k}" class="${v.view===k?'on':''}">${l}</button>`).join('')}${v.view==='3dp'?`<button data-act="x" data-vact="ghost" class="${v.ghost!==false?'on':''}" title="Hiện vật đề xuất tháo dỡ dạng mờ đỏ (tắt = phối cảnh thiết kế đã bỏ các vật đó)">⚠ vật tháo dỡ</button>`:''}<button data-vact="edit">✎ Sửa 2D</button>`;
+  const v=S.venue; bar.innerHTML=`<span>📍 ${esc(v.name)}</span>${(v.kind==='plan'?VVIEWS:[...VVIEWS,['beach3d','🌊 Bãi biển']]).map(([k,l])=>`<button data-vview="${k}" class="${v.view===k?'on':''}">${l}</button>`).join('')}${v.view==='3dp'?`<button data-act="x" data-vact="ghost" class="${v.ghost!==false?'on':''}" title="Hiện vật đề xuất tháo dỡ dạng mờ đỏ (tắt = phối cảnh thiết kế đã bỏ các vật đó)">⚠ vật tháo dỡ</button>`:''}<button data-vact="edit">✎ Sửa 2D</button>${v.view==='beach3d'?'<small title="Kích thước và vị trí cảnh quan là ước tính">Cảnh minh họa</small>':''}`;
   const flat=['photo','2d','2dp','cmp'].includes(v.view);
   if(flat){ if(!ov){ ov=document.createElement('div'); ov.id='vOv'; ov.innerHTML='<canvas></canvas>'; host.appendChild(ov); } vDrawOverlay(); } else if(ov) ov.remove(); }
-function vSetView(k){ const v=S.venue; if(!v) return; v.view=k; save(); if((k==='3d'||k==='3dp')&&S.view2d==='2d'){ try{ setView2d('3d'); }catch(e){} }   /* đang ở chế độ chỉ 2D của ứng dụng → bấm 3D phải ra 3D */ if(k==='cmp') VEN.cmp=null; scheduleBuild(true); setTimeout(()=>{ vViewBar(); if(k==='cmp') vCompare(); },80); }
+function vSetView(k){ const v=S.venue; if(!v) return; const wasBeach=v.view==='beach3d'; v.view=k; save();
+  if($('#vpwrap')&&(k==='beach3d'||((k==='3d'||k==='3dp')&&S.view2d==='2d'))) setView2d('3d');
+  if(R&&(k==='beach3d'||wasBeach)){ R.sel=null; camPreset('3d'); }   /* đang ở chế độ chỉ 2D của ứng dụng → bấm 3D phải ra 3D */ if(k==='cmp') VEN.cmp=null; scheduleBuild(true); setTimeout(()=>{ vViewBar(); if(k==='cmp') vCompare(); },80); }
 /* vẽ 2D: ảnh gốc / mặt bằng / mặt bằng + đạo cụ, dùng chung cho màn hình và file 4K */
 function vPlanDraw(cv,mode,opt){ opt=opt||{}; const x=cv.getContext('2d'), W=cv.width, H=cv.height, v=S.venue, P=VEN.proc, m=vMpp(); if(!P) return false;
   const B=vBndM(); let x0,x1,z0,z1; if(mode==='photo'){ const o=vOrigin(); x0=-o[0]*m; z0=-o[1]*m; x1=(P.width-o[0])*m; z1=(P.height-o[1])*m; } else { const pts=B||[[-P.width*m/2,-P.height*m/2],[P.width*m/2,P.height*m/2]]; x0=Math.min(...pts.map(p=>p[0]))-6; x1=Math.max(...pts.map(p=>p[0]))+6; z0=Math.min(...pts.map(p=>p[1]))-6; z1=Math.max(...pts.map(p=>p[1]))+8; }
@@ -6082,7 +6215,7 @@ document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closes
   if(a==='venueopen') return vOpenEditor(v?'obj':'img');
   if(!v) return;
   if(a==='venuedetect'){ if(!VEN.proc){ udxToast('Ảnh địa điểm đang tải, thử lại sau giây lát'); return; } const r=vDetect(); const n=vApplyDetect(r,true); VEN.lastDet=r.stats; v.on=true; vRefresh(); render(); udxToast(n?`Đã tách ${n} đối tượng (đề xuất): bấm vào cây / nhà để chọn → 🗑 Xoá`:'Không nhận ra đối tượng nào – mở ✎ Sửa địa điểm để vẽ tay'); return; }
-  if(a==='venuetoggle'){ v.on=!v.on; if(v.on) vFitSite(); save(); scheduleBuild(); render(); return; }
+  if(a==='venuetoggle'){ v.on=!v.on; if(v.on&&v.view!=='beach3d') vFitSite(); save(); scheduleBuild(); render(); return; }
   if(a==='venueunhide'){ v.objs.forEach(o=>delete o.hid); save(); scheduleBuild(true); render(); return; }
   if(a==='venuepng') return vExportPNG(b.dataset.m);
   if(a==='venuecmp') return vExportCompare();
@@ -6114,7 +6247,7 @@ function vInPoly(p,P){ let c=false; for(let i=0,j=P.length-1;i<P.length;j=i++){ 
 function vSegX(a,b,c,d){ const o=(p,q,r)=>Math.sign((q[0]-p[0])*(r[1]-p[1])-(q[1]-p[1])*(r[0]-p[0])); return o(a,b,c)!==o(a,b,d)&&o(c,d,a)!==o(c,d,b); }
 function vPolyHit(A,B){ for(let i=0;i<A.length;i++) for(let j=0;j<B.length;j++) if(vSegX(A[i],A[(i+1)%A.length],B[j],B[(j+1)%B.length])) return true; return vInPoly(A[0],B)||vInPoly(B[0],A); }
 function vPolyDist(A,B){ if(vPolyHit(A,B)) return 0; let d=1e9; A.forEach(p=>{ for(let j=0;j<B.length;j++) d=Math.min(d,vSegDist(p,B[j],B[(j+1)%B.length])); }); B.forEach(p=>{ for(let j=0;j<A.length;j++) d=Math.min(d,vSegDist(p,A[j],A[(j+1)%A.length])); }); return d; }
-function vLayout(){ if(!vOn()) return null; let items=[]; try{ items=plan2dCollect(); }catch(e){ items=plan2dCollectData(); } items=items.filter(i=>!(i.ref&&i.ref.fx&&String(i.ref.fx).startsWith('v:')));
+function vLayout(){ if(!vOn()||vBeachView()) return null; let items=[]; try{ items=plan2dCollect(); }catch(e){ items=plan2dCollectData(); } items=items.filter(i=>!(i.ref&&i.ref.fx&&String(i.ref.fx).startsWith('v:')));
   const obb=i=>{ const c=Math.cos(i.ry||0), s=Math.sin(i.ry||0); return [[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,b])=>{ const lx=a*i.w/2, lz=b*i.d/2; return [i.cx+lx*c+lz*s,i.cz-lx*s+lz*c]; }); };
   const props=items.filter(i=>i.kind==='prop'||i.kind==='st'||(i.kind==='fx'&&i.ref.fx!=='zone')).map(i=>({...i,P:obb(i)}));
   const V=S.venue.objs.filter(o=>!o.rm).map(o=>({o,P:vObjPoly(o)})), B=vBndM(), out={over:[],near:[],outB:[],road:[],props};
@@ -6126,7 +6259,7 @@ function vLayout(){ if(!vOn()) return null; let items=[]; try{ items=plan2dColle
     if(B&&p.P.some(q=>!vInPoly(q,B))) out.outB.push(`<b>${esc(p.name)}</b> ra ngoài ranh giới địa điểm`); });
   if(B){ const A=vPolyArea(B), occ=V.filter(x=>VSOLID[x.o.t]&&x.o.t!=='fence'&&x.o.t!=='wall').reduce((a,x)=>a+vPolyArea(x.P),0), pa=props.reduce((a,p)=>a+p.w*p.d,0); out.area={A,occ,free:Math.max(0,A-occ),props:pa}; }
   return out; }
-warnings=(function(_w){ return function(){ const W=_w.apply(this,arguments); try{ if(!S.venue||!S.venue.on) return W; const c=vCal();
+warnings=(function(_w){ return function(){ const W=_w.apply(this,arguments); try{ if(!S.venue||!S.venue.on||vBeachView()) return W; const c=vCal();
     if(c.status!=='verified') W.push(`Địa điểm <b>${esc(S.venue.name)}</b>: ${VSTAT[c.status][0]}${c.err!=null?` (sai số ${c.err.toFixed(1)}%)`:''} – kích thước, khoảng cách dưới đây là ${c.status==='none'?'ƯỚC TÍNH':'theo số đo chưa kiểm chứng chéo'}.`);
     const L=vLayout(); if(!L) return W; const cap=(a,t)=>{ if(a.length) W.push(t+' '+a.slice(0,8).join('; ')+(a.length>8?` … (+${a.length-8})`:'')); };
     cap(L.over,`Đạo cụ đè lên nhà / cây / vật thật (${L.over.length}):`); cap(L.outB,`Ra ngoài ranh giới (${L.outB.length}):`); cap(L.near,`Quá sát vật thật (${L.near.length}):`); cap(L.road,`Chắn đường đi / bồn hoa (${L.road.length}):`);
@@ -8353,7 +8486,9 @@ function camUpdate(){
 function camPreset(k){
   S.cam=k; saveUI(); if(!R) return; /* PERF B: góc nhìn là trạng thái giao diện, không lưu dự án, không dựng lại cảnh */
   const m=Math.max(S.site.w,S.site.d);
-  if(k==='3d') Object.assign(orbit,{theta:0.55,phi:0.95,r:m*1.15,tx:0,tz:0});
+  if(k==='3d') Object.assign(orbit,vBeachView()
+    ?{theta:.53,phi:1.21,r:m*1.15,tx:-S.site.w*.05,tz:-S.site.d*.11}
+    :{theta:.55,phi:.95,r:m*1.15,tx:0,tz:0});
   if(k==='top') Object.assign(orbit,{theta:0,phi:0.02,r:m*1.25,tx:0,tz:0});
   if(k==='front'){ const night=S.mode==='night'; Object.assign(orbit,{theta:0,phi:1.2,r:night?Math.max(S.stage.w*1.6,25):m*0.85,tx:0,tz:night?-S.site.d/2+S.stage.d:0}); }
   camUpdate();
@@ -8396,16 +8531,17 @@ function flushGrave(){
     if(o.geometry&&!live.has(o.geometry)) o.geometry.dispose(); if(o.material){ (Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{ TEXK.forEach(k=>{ const t=m[k]; if(t&&!live.has(t)&&!(t.userData&&t.userData.keep)) t.dispose(); }); if(!live.has(m)) m.dispose(); }); } }); }
 }
 /* ===================== HÌNH ẢNH ĐẸP: TRỜI, BIỂN, CÂY, BÓNG ĐỔ ===================== */
-function skyTex(night){
+function skyTex(night,beach){
   const c=document.createElement('canvas'); c.width=2048; c.height=1024; const x=c.getContext('2d');
   const g=x.createLinearGradient(0,0,0,1024);
   if(night){ g.addColorStop(0,'#02040b'); g.addColorStop(.45,'#0b1430'); g.addColorStop(.5,'#1a2240'); g.addColorStop(.52,'#07090f'); g.addColorStop(1,'#030406'); }
+  else if(beach){ g.addColorStop(0,'#1857a4'); g.addColorStop(.33,'#438cc9'); g.addColorStop(.46,'#70abd9'); g.addColorStop(.50,'#93bfdc'); g.addColorStop(1,'#93bfdc'); }
   else { g.addColorStop(0,'#2a64b8'); g.addColorStop(.3,'#5d97dc'); g.addColorStop(.47,'#b9d6f0'); g.addColorStop(.5,'#e3eef7'); g.addColorStop(.52,'#c9cfd3'); g.addColorStop(1,'#a9b0b4'); }
   x.fillStyle=g; x.fillRect(0,0,2048,1024);
   const r=rnd2(42);
   if(night){ for(let i=0;i<900;i++){ x.fillStyle=`rgba(255,255,255,${.3+r()*.7})`; const s=r()*1.6+.3; x.fillRect(r()*2048,r()*470,s,s); } }
   else {
-    for(let i=0;i<85;i++){ const cx=r()*2048, cy=90+Math.pow(r(),.7)*380, sc=.5+r()*1.4*(cy/470);
+    for(let i=0;i<(beach?29:85);i++){ const cx=r()*2048, cy=90+Math.pow(r(),.7)*(beach?410:380), sc=.5+r()*1.4*(cy/470);
       const n=8+Math.floor(r()*10);
       for(let k=0;k<n;k++){ const px=cx+(r()-.5)*160*sc, py=cy+(r()-.6)*36*sc, rad=(18+r()*42)*sc;
         const gr=x.createRadialGradient(px,py,0,px,py,rad); gr.addColorStop(0,'rgba(255,255,255,.75)'); gr.addColorStop(.6,'rgba(255,255,255,.35)'); gr.addColorStop(1,'rgba(255,255,255,0)');
@@ -8413,8 +8549,8 @@ function skyTex(night){
         const sh=x.createRadialGradient(px,py+rad*.35,0,px,py+rad*.35,rad*.8); sh.addColorStop(0,'rgba(150,165,190,.18)'); sh.addColorStop(1,'rgba(150,165,190,0)'); x.fillStyle=sh; x.beginPath(); x.ellipse(px,py+rad*.35,rad*.8,rad*.4,0,0,PI*2); x.fill(); } } }
   const t=new THREE.CanvasTexture(c); t.encoding=THREE.sRGBEncoding; return t;
 }
-function addSky(W,night){
-  const m=new THREE.MeshBasicMaterial({map:skyTex(night),side:THREE.BackSide,fog:false,depthWrite:false});
+function addSky(W,night,beach=false){
+  const m=new THREE.MeshBasicMaterial({map:skyTex(night,beach),side:THREE.BackSide,fog:false,depthWrite:false,toneMapped:!beach});
   const s=new THREE.Mesh(new THREE.SphereGeometry(1400,48,24),m); s.userData.sky=true; s.userData.noshadow=true; s.renderOrder=-10; W.add(s); return s;
 }
 function seaTex(night){
@@ -9327,20 +9463,20 @@ function buildInner(){
   PROTO_USED=new Set();
   const reuse={env:false,grp:false,items:0,built:0};
   clearWorld();
-  const night=S.mode==='night', {w,d}=S.site, W=R.world;
+  const night=S.mode==='night', {w,d}=S.site, W=R.world, beach=vBeachView();
   R.hemi.intensity=night?0.35:0.55; R.sun.intensity=night?0.12:1.25; R.scene.environment=night?R.envNight:R.envDay;
   /* PERF: cảnh xung quanh + mặt sân dùng lại nếu không đổi kích thước/cảnh/mặt sân/giờ */
   const ek=JSON.stringify([w,d,night?'n':(S.site.hour??15.5)>=16.5?'eve':'day',surrOf(),gndOf(),night,raOn(),ENVV,liteOn(),plainOn(),S.site.pano?S.site.pano.key+'@'+(+S.site.pano.yaw||0):'']);
-  if(ENVC&&ENVC.key===ek){ reuse.env=true; ENVC.objs.forEach(o=>W.add(o)); R.anim.push(...ENVC.anim); R.scene.background=ENVC.bg; R.scene.fog=ENVC.fog; R.hdrNow=ENVC.hdr; R.ground=ENVC.ground; R.outer=ENVC.outer; }
+  if(ENVC&&ENVC.key===ek){ reuse.env=true; ENVC.objs.forEach(o=>W.add(o)); R.anim.push(...ENVC.anim); R.scene.background=ENVC.bg; R.scene.fog=ENVC.fog; R.hdrNow=ENVC.hdr; R.ground=ENVC.ground; R.outer=ENVC.outer; UDX_ENV=ENVC.pickables; }
   else { const n0=W.children.length; R.outer=null; buildSurround(W,night); if(liteOn()) hideFar(W.children.slice(n0)); try{ mergeStatic(W,W.children.slice(n0)); }catch(e){ console.warn('merge',e); } buildGround(W,night);
-    ENVC={key:ek,objs:W.children.slice(n0),anim:R.anim.slice(),bg:R.scene.background,fog:R.scene.fog,hdr:R.hdrNow,ground:R.ground,outer:R.outer}; }
+    ENVC={key:ek,objs:W.children.slice(n0),anim:R.anim.slice(),bg:R.scene.background,fog:R.scene.fog,hdr:R.hdrNow,ground:R.ground,outer:R.outer,pickables:UDX_ENV}; }
   if(R.hdrNow){ R.scene.environment=R.hdrNow.env; R.hemi.intensity=R.hdrNow.lite?(night?0.2:0.3):(night?0.08:0.12); }
   /* PERF B: nhóm lưới + cổng + khu tập kết/trạm game (ngày) hoặc sân khấu/bàn tiệc (gala) dùng lại nếu dữ liệu liên quan không đổi.
      Đạo cụ đặt tự do không thuộc nhóm này. */
   if(!night) ensurePositions();
   const selG=R.sel&&(R.sel.fx||R.sel.st||(R.sel.id&&S.items.some(i=>i.id===R.sel.id&&!i.place)))?R.sel:null;
   const p0={...S.project}; NOSCENE_PROJ.forEach(k=>delete p0[k]);
-  const gk=JSON.stringify([night,w,d,p0,S.stage,S.seat,S.teams,S.games,S.positions,S.fx,S.showGrid,!!S.showNames,!!S.selAll,selG,MODV,
+  const gk=JSON.stringify([night,beach,w,d,p0,S.stage,S.seat,S.teams,S.games,S.positions,S.fx,S.showGrid,!!S.showNames,!!S.selAll,selG,MODV,
     S.items.filter(i=>!i.place).map(i=>{ const o={...i}; NOSCENE_ITEM.forEach(k=>delete o[k]); return o; })]);
   if(GRPC&&GRPC.key===gk){ reuse.grp=true; GRPC.objs.forEach(o=>W.add(o)); R.stations.push(...GRPC.st); R.props.push(...GRPC.pr); R.beams.push(...GRPC.bm); R.anim.push(...GRPC.an); }
   else {
@@ -9352,6 +9488,9 @@ function buildInner(){
     fxWrap(W,'gate',g=>gate(g,0,d/2-0.5,night));
     if(night) buildNight(W); else buildDay(W);
     const dim=label(`${w} × ${d} m`,'#ffffff','rgba(255,122,69,.9)',0.9); dim.position.set(-w/2+4,0.5,d/2+2); W.add(dim);
+    if(beach) W.children.slice(n0).forEach(group=>group.traverse(o=>{
+      if(o.isSprite||o.isLineSegments) o.visible=false;
+    }));
     GRPC={key:gk,objs:W.children.slice(n0),st:R.stations.slice(st0),pr:R.props.slice(pr0),bm:R.beams.slice(bm0),an:R.anim.slice(an0)};
   }
   buildPlaced(W,reuse); refreshSel(); /* PERF đo 25/11: gọi syncOuter hai lần mỗi lần dựng (trước và sau khi đặt lại nắng) làm đo ánh sáng
@@ -9512,7 +9651,7 @@ function buildDay(W){
   const zw=Math.min(w-6,26), zd=8, zz=d/2-6;
   const T=teamCount();
   fxWrap(W,'zone',Z=>{
-    const pad=new THREE.Mesh(new THREE.BoxGeometry(zw,0.06,zd),mat(0xffb347,{transparent:true,opacity:.35})); pad.position.set(0,0.03,zz); Z.add(pad);
+    const pad=new THREE.Mesh(new THREE.BoxGeometry(zw,0.06,zd),mat(0xffb347,{transparent:true,depthWrite:!vBeachView(),opacity:vBeachView()?0:.35})); pad.position.set(0,0.03,zz); Z.add(pad);
     Z.add(box(4,0.5,2.5,mat(0x333a55),0,0.25,zz-zd/2+1.5));
     Z.add(box(0.6,1.4,0.6,mat(0x111111),-2.6,0.7,zz-zd/2+1.5)); Z.add(box(0.6,1.4,0.6,mat(0x111111),2.6,0.7,zz-zd/2+1.5));
     const l=label('Khu tập kết · khởi động','#fff','rgba(255,179,71,.92)',0.85); l.position.set(0,3,zz); Z.add(l);
@@ -9526,13 +9665,13 @@ function buildDay(W){
   const usedSt=new Set();
   [...stationGames(),...finalGames()].forEach((g,i)=>{
     const p=S.positions[g.id], ok0=gOk(g), stIt=S.items.filter(it=>(it.src===g.id||it.area===g.name)&&!it.place);
-    const sk=JSON.stringify([p.x,p.z,ok0,i,teamCount(),S.project.pax,!!S.selAll,!!S.showNames,R.sel&&(R.sel.st===g.id||(R.sel.id&&stIt.some(it=>it.id===R.sel.id)))?R.sel:0,
+    const sk=JSON.stringify([vBeachView(),p.x,p.z,ok0,i,teamCount(),S.project.pax,!!S.selAll,!!S.showNames,R.sel&&(R.sel.st===g.id||(R.sel.id&&stIt.some(it=>it.id===R.sel.id)))?R.sel:0,
       stIt.map(it=>{ const o={...it}; NOSCENE_ITEM.forEach(k=>delete o[k]); return [o,MODV[modelOf(it)]||0]; })]);
     usedSt.add(g.id); const hit=STC.get(g.id);
     if(hit&&hit.key===sk){ W.add(hit.grp); R.stations.push(hit.grp); hit.grp.traverse(o=>{ if(o.userData&&o.userData.iid!==undefined) R.props.push(o); }); return; }
     const grp=new THREE.Group(); grp.position.set(p.x,0,p.z); grp.userData.gid=g.id; STC.set(g.id,{key:sk,grp});
     const col=CATS[g.cat].c, ok=ok0;
-    const area=new THREE.Mesh(new THREE.BoxGeometry(g.area[0],0.08,g.area[1]),mat(col,{transparent:true,opacity:ok?0.45:0.2})); area.position.y=0.04; area.userData.gid=g.id; grp.add(area);
+    const area=new THREE.Mesh(new THREE.BoxGeometry(g.area[0],0.08,g.area[1]),mat(col,{transparent:true,depthWrite:!vBeachView(),opacity:vBeachView()?0:(ok?0.45:0.2)})); area.position.y=0.04; area.userData.gid=g.id; grp.add(area);
     const e=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(g.area[0],0.1,g.area[1])),new THREE.LineBasicMaterial({color:ok?col:0xff5d6c})); e.position.y=0.05; grp.add(e);
     flag(grp,-g.area[0]/2+0.6,-g.area[1]/2+0.6,col,3.2);
     // vạch xuất phát / chướng ngại minh hoạ
@@ -9865,7 +10004,7 @@ function udxPanoApply(W,night){ const p=S.site&&S.site.pano; if(!p||!p.key||plai
   const s=new THREE.Mesh(geo,m); s.rotation.y=(+p.yaw||0)*Math.PI/180; s.position.y=-(+p.drop||0); s.renderOrder=-11; Object.assign(s.userData,{sky:true,noshadow:true,nomerge:true,pano:true}); s.visible=ready; W.add(s);
   if(R&&R.scene.fog){ R.scene.fog=R.scene.fog.clone(); R.scene.fog.near*=1.6; R.scene.fog.far*=1.6; }
   return s; }
-buildSurround=(function(_b){ return function(W,night){ const r=_b.apply(this,arguments); try{ udxPanoApply(W,night); }catch(e){ console.warn('pano',e); } return r; }; })(buildSurround);
+buildSurround=(function(_b){ return function(W,night){ const r=_b.apply(this,arguments); try{ if(!vBeachView()) udxPanoApply(W,night); }catch(e){ console.warn('pano',e); } return r; }; })(buildSurround);
 async function udxPanoFromFile(f){
   if(!f||!/^image\//.test(f.type||'image/')) { udxToast('Chọn tệp ảnh (JPG / PNG / WebP)'); return false; }
   const url=URL.createObjectURL(f); const im=await new Promise((res,rej)=>{ const i=new Image(); i.onload=()=>res(i); i.onerror=rej; i.src=url; }).catch(()=>null); URL.revokeObjectURL(url);

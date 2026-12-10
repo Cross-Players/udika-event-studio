@@ -1,5 +1,10 @@
 # CHANGELOG – UDIKA Event Studio
 
+## 2026.12.10-1630 – Phối cảnh bãi biển từ ảnh chụp ngang
+
+- **Dựng phối cảnh bãi biển** ở bước 5 của trình nhập ảnh địa điểm dùng vân cát từ ảnh và dựng biển, sóng, hàng dừa 3D quanh bố trí hiện tại. Vị trí cảnh quan là ước tính.
+- Thêm kiểm thử t60 cho thao tác nhập ảnh, chuyển chế độ xem và mở lại dự án. Bài t54 chọn hết văn bản bằng phím tắt phù hợp trên macOS, Windows và Linux.
+
 ## 2026.12.09-1400 – Đợt 35: bảng chọn vật gọn (anh phản ánh 13:42)
 - Bấm vào vật trước đây mở luôn cả bảng chỉnh (~290 px, che gần nửa khung 3D). Nay **mặc định chỉ 1 dòng**: tên + nút nhanh (⟲ 45°, 3D, nhân bản, Studio, ẩn, khoá, xoá, ✕). Vẫn hiện dòng thao tác chọn nhiều và dòng backdrop.
 - Nút **⚙ Chỉnh ▾** mở đủ (tên, mã đối tượng, kích thước, xoay / nghiêng / nâng, màu, ⚙ chọn nhiều); **⚙ Thu gọn ▴** về 1 dòng. Lựa chọn được nhớ (`S.selFull`). Không bỏ chức năng nào.
