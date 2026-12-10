@@ -54,3 +54,11 @@ Các bước bắt buộc:
 - Khi dựng mẫu: dùng đúng hàm vật liệu `VINYL` (bạt PVC), `PLASTIC`, `RUBBER`, `METALP` theo `docs/00-QUY-TAC-DUNG-MO-HINH.md` mục 8b. Bạt PVC = bán bóng + vân dệt chéo (lớp `udxMatFor` trong `buildModel`), không bóng như nhựa, không mờ như giấy.
 - Ánh sáng / mặt sân / bóng tiếp đất / ảnh chụp cộng dồn nằm ở khối ĐỢT 38 cuối `index.html` (`UDX38_OK`, chỉ chạy với three r128 thật; kiểm thử dùng three giả thì bỏ qua).
 
+
+## Đợt 39 (10/12 22:12–23:40) – thư viện đạo cụ THAM SỐ, dựng theo sản phẩm thật
+- Mẫu mới = **họ tham số** `udxFam(id,{ps,b})` + **bộ thông số theo sản phẩm thật** `defParam(key,fam,tên,kw,preset,{ref,dims})`. Thông số: num (min/max chặn), col (màu từng phần), sel, logo. Không dựng lại khối cố định cho từng biến thể.
+- Món đã đặt chỉnh 📐 Thông số → `it.pp` (đã chặn giới hạn, bỏ giá trị trùng mặc định) → mã phái sinh `key~băm` (alias, ẩn khỏi kho); `udxPPEnsure` đăng ký lại khi mở dự án. Logo người dùng lưu trên món `it.lg` (ảnh ≤ 384 px), dán lên ô logo của họ. Bảng đổi màu cũ ẩn với mẫu tham số.
+- Hình khối 3D thật (udxVarTube/udxPuffBar/udxCourse), KHÔNG chiếu ảnh 2D thành vật thể. Chữ/hoạ tiết in của NSX không dựng (KD-006); mẫu nhân vật bản quyền bỏ qua (KD-019).
+- Mẫu mới trạng thái `PENDING_REVIEW` (Chờ duyệt, chỉ hiện ở ⚙ Đầy đủ) tới khi anh duyệt; kích thước `verified` = số trên trang NSX, còn lại `estimated`. Ảnh NSX chỉ để tham chiếu – không chép vào repo, chỉ lưu link (`audit/dot39-thu-vien-1012/khao-sat-dao-cu-NSX-1012.xlsx`).
+- Quạt thổi trong mẫu mới: `udxBlowerAt` (quạt vàng theo ảnh anh); quạt cam cũ `blower()` giữ nguyên cho mẫu cũ.
+- Đồ kín khí: `A.own(id, lý do, [vị trí van])` bắt buộc có vị trí van. Kiểm thử: t68.

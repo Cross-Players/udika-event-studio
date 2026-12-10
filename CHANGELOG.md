@@ -1,5 +1,11 @@
 # CHANGELOG – UDIKA Event Studio
 
+## 2026.12.10-2340 – Đợt 39: thư viện đạo cụ tham số, dựng theo sản phẩm thật (anh yêu cầu 22:12 – 22:30)
+- **Khảo sát 17 web nhà sản xuất** (Channal, Chinee, Aoqi, Kuoye, Tonle, Rainbow, Barry, Ruichen, Hongli, Ace, Minye, XiangHe, Winway, Asia, WL, YG, Qimoquan) + Facebook Thùy Linh qua Chrome của anh: **706 mẫu** (tên, mã, link, kích thước theo web hoặc ghi "web không ghi"), bỏ mẫu in nhân vật bản quyền. Spring Amusement không vào được (trang lỗi); link Qimoquan anh gửi báo lỗi hệ thống, trang 1 vào được. Bảng `audit/dot39-thu-vien-1012/khao-sat-dao-cu-NSX-1012.xlsx`.
+- **Mẫu tham số** (đề xuất của anh 22:29): 10 họ – cổng hơi chân choãi / đế hộp, cổng 2 lớp chữ A, xe tăng hơi, vòng hơi nhiều khúc, đường chạy nhiều làn (dây chun / đua ngựa), hà mã đớp bóng, đấu trường (đấu gậy / sumo), ống cưỡi đua, thảm kéo, curling. Bấm đạo cụ → 📐 Thông số: rộng, cao, đường kính thân, độ choãi, số làn / nhánh / khúc, màu từng phần, hoa văn caro / sọc, gắn logo. Dựng lại hình, ống vẫn tròn, không kéo méo; giá trị bị chặn trong khoảng hợp lý; ↺ Về mẫu gốc.
+- **20 mẫu thử** (Chờ duyệt): 12 theo ảnh anh gửi (5 cổng Thùy Linh, 4 xe tăng hơi, vòng cầu vồng 14 khúc, liên hoàn đỏ – vàng 2 module, quạt thổi vàng) + 8 theo trang nhà sản xuất có kích thước (chạy dây chun 2 làn 10,6 × 3,3 × 2,4 m, đua ngựa 4 làn 10 × 5 × 2,5 m, hà mã đớp bóng 9 × 9 × 1,8 m, đấu gậy 6 × 6 × 1,5 m, võ đài sumo 4,45 × 4,55 m, ống cưỡi 2,8 × 0,5 m, thảm bay 2,6 × 2 m, curling 8,5 × 2 × 0,2 m). Tờ so sánh ảnh – 3D cùng góc + 6 góc ở `audit/dot39-thu-vien-1012/`.
+- Mẫu cũ không đổi; chưa ẩn mẫu cũ sai (chờ anh xem đợt so sánh toàn kho). Kiểm thử mới t68 (13 mục) vào cổng. KD-035.
+
 ## 2026.12.10-2220 – Đợt 38: nhìn thật hơn, đúng chất liệu (anh yêu cầu 21:36 – 22:03)
 - So cùng kiểu bố trí với ảnh phối cảnh anh gửi: UDIKA "ảo" chủ yếu do ánh sáng và nền (cỏ xanh chói phẳng, bóng ngắn nhạt, đồ không có bóng tiếp đất, bạt PVC mờ như giấy, nền xám) – KD-034.
 - **Nắng chiều thấp hơn**: bóng dài, đậm, ánh sáng trời dịu hơn nên khối rõ (ban ngày, không áp khi đang dùng trời HDRI có hướng nắng riêng, không áp trong hội trường).

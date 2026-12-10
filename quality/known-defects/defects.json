@@ -381,5 +381,15 @@
   ],
   "quy_tac": "nắng chiều thấp, bóng dài đậm; cỏ / cát màu tự nhiên + lớp loang chống lặp ô; bóng tiếp đất dưới đạo cụ cao ≥ 35 cm; bạt PVC bán bóng (độ nhám 0,56) có vân dệt chéo ~3,5 mm + sần ~1,2 cm + gợn căng ~30 cm theo kích thước thật; nhựa / cao su / kim loại giữ đúng chất liệu đã khai báo; ảnh in giữ đúng màu tệp; bối cảnh gọn có trời + mặt sân tới chân trời; ảnh chụp cộng dồn nhiều lượt. Dựng mẫu mới theo docs mục 8b.",
   "test": "t67"
+ },
+ {
+  "id": "KD-035",
+  "ten": "Đạo cụ trong kho không khớp sản phẩm thật (không có xe tăng hơi, vòng hơi cầu vồng, liên hoàn đỏ – vàng, cổng hơi Thùy Linh sai dáng; quạt thổi cam tự vẽ) và mỗi mẫu là khối cố định – muốn to/nhỏ phải kéo giãn làm méo ống",
+  "vi_du": [
+   "10/12 22:12 anh: \"những đạo cụ bạn tự tìm và so sánh với thực tế để bỏ những đạo cụ bị sai\"; 22:12 \"kể cả các nhà phao hơi liên hoàn kiểm tra phải đúng với thực tế không được tạo sai\"",
+   "10/12 22:15–22:24 anh gửi ảnh xe tăng hơi, liên hoàn đỏ vàng, vòng tròn hơi, catalog cổng hơi Thùy Linh, quạt thổi vàng; 22:27 bản nhiệm vụ thư viện 3D; 22:29 đề xuất mô hình 3D tham số"
+  ],
+  "quy_tac": "Mẫu mới dựng theo ảnh thật (ảnh anh gửi hoặc trang sản phẩm nhà sản xuất xem qua Chrome), hình khối 3D thật – không chiếu ảnh 2D; mỗi họ đạo cụ là 1 khuôn tham số (UDX_FAM) với thông số kích thước / màu từng phần / hoa văn / ô logo, mẫu trong kho = bộ thông số theo sản phẩm thật (defParam), ghi rõ nguồn và kích thước theo web NSX hay ước tính; món đã đặt chỉnh thông số lưu it.pp → mã phái sinh, không kéo méo; mẫu mới vào Chờ duyệt (PENDING_REVIEW) tới khi anh duyệt; không in chữ/logo NSX (KD-006), bỏ mẫu nhân vật bản quyền (KD-019).",
+  "test": "t68"
  }
 ]
