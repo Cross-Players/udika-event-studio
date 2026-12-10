@@ -1,44 +1,67 @@
 #!/usr/bin/env python3
-"""Đóng gói UDIKA Event Studio để triển khai: tách JavaScript ứng dụng khỏi index.html thành app.<hash>.js.
+"""Đóng gói UDIKA Event Studio thành bản web tĩnh có JavaScript cache dài hạn."""
 
-Lý do: index.html phải trả về với no-cache (để luôn thấy bản mới), còn app.<hash>.js có tên đổi theo nội dung
-nên cho trình duyệt giữ cache dài hạn (immutable). Lần mở sau chỉ tải lại ~10 KB HTML thay vì ~300 KB.
+import argparse
+import hashlib
+from pathlib import Path
+import re
+import shutil
 
-Chạy:  python3 tools/build.py            → tạo thư mục dist/
-Thứ tự tải giữ nguyên: three.min.js (đồng bộ, trong <head>) chạy trước, app.<hash>.js ở đúng vị trí script cũ.
-"""
-import hashlib, os, re, shutil, sys
-ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-src=open(os.path.join(ROOT,'index.html'),encoding='utf-8').read()
-m=list(re.finditer(r'<script>(.*?)</script>',src,re.S))
-# thẻ nhỏ là CDN dự phòng cho three.js (giữ nguyên trong HTML); thẻ lớn nhất là mã ứng dụng
-m=[max(m,key=lambda x:len(x.group(1)))] if m else []
-if not m or len(m[0].group(1))<100000: sys.exit('Không tìm thấy thẻ <script> chứa mã ứng dụng')
-js=m[0].group(1); h=hashlib.sha256(js.encode()).hexdigest()[:10]; name=f'app.{h}.js'
-out=os.path.join(ROOT,'dist'); shutil.rmtree(out,ignore_errors=True); os.makedirs(out)
-html=src[:m[0].start()]+f'<script src="{name}"></script>'+src[m[0].end():]
-html=html.replace('<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>',
-  f'<link rel="preload" href="{name}" as="script">\n<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>',1)
-# Tự lưu thư viện trên máy chủ mình (khuyên dùng khi bán): đặt three.min.js r128 vào vendor/three.min.js cạnh index.html.
-# Khi đó trang tải bản trên máy chủ trước, CDN chỉ còn là dự phòng.
-if os.path.exists(os.path.join(ROOT,'vendor','three.min.js')):
-  shutil.copytree(os.path.join(ROOT,'vendor'),os.path.join(out,'vendor'))
-  html=html.replace('<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>',
-    '<script src="vendor/three.min.js"></script>\n<script>window.THREE||document.write(\'<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"><\\/script>\');</script>',1)
-  print('Dùng vendor/three.min.js trên máy chủ, CDN làm dự phòng')
-open(os.path.join(out,'index.html'),'w',encoding='utf-8').write(html)
-open(os.path.join(out,name),'w',encoding='utf-8').write(js)
-for f in ['udika-data.json']:
-  if os.path.exists(os.path.join(ROOT,f)): shutil.copy(os.path.join(ROOT,f),out)
-if os.path.isdir(os.path.join(ROOT,'thumbs')): shutil.copytree(os.path.join(ROOT,'thumbs'),os.path.join(out,'thumbs'))
-open(os.path.join(out,'_headers'),'w').write(f"""# Netlify/Cloudflare Pages. Với nginx xem docs/07 mục 9.
+
+ROOT = Path(__file__).resolve().parents[1]
+STATIC_DIRS = ("assets", "vendor", "thumbs")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--out", type=Path, default=ROOT / "dist", help="Thư mục đầu ra (mặc định: dist/)")
+    out = parser.parse_args().out.resolve()
+    if out == ROOT or out in ROOT.parents or any(
+        out == ROOT / name or ROOT / name in out.parents for name in STATIC_DIRS
+    ):
+        parser.error("Thư mục đầu ra phải tách khỏi thư mục mã nguồn và tài nguyên")
+
+    source = (ROOT / "index.html").read_text(encoding="utf-8")
+    # Thẻ script ứng dụng dài hơn các thẻ tải Three.js dự phòng.
+    script = max(re.finditer(r"<script>(.*?)</script>", source, re.S), key=lambda m: len(m[1]), default=None)
+    if script is None or len(script[1]) < 100_000:
+        parser.error("Không tìm thấy thẻ <script> chứa mã ứng dụng")
+
+    js = script[1].encode("utf-8")
+    digest = hashlib.sha256(js).hexdigest()[:10]
+    name = f"app.{digest}.js"
+    html = source[:script.start()] + f'<script src="{name}"></script>' + source[script.end():]
+    html = html.replace("</head>", f'<link rel="preload" href="{name}" as="script">\n</head>', 1)
+
+    out.mkdir(parents=True, exist_ok=True)
+    for directory in STATIC_DIRS:
+        origin = ROOT / directory
+        if origin.is_dir():
+            shutil.copytree(origin, out / directory, dirs_exist_ok=True)
+    for filename in ("udika-data.json", "THIRD_PARTY_NOTICES.md"):
+        origin = ROOT / filename
+        if origin.is_file():
+            shutil.copy2(origin, out / filename)
+
+    (out / name).write_bytes(js)
+    (out / "_headers").write_text(f"""# Netlify/Cloudflare Pages
+/
+  Cache-Control: no-cache
 /index.html
   Cache-Control: no-cache
-/app.*.js
+/udika-data.json
+  Cache-Control: no-cache
+/{name}
   Cache-Control: public, max-age=31536000, immutable
 /vendor/*
   Cache-Control: public, max-age=2592000
 /thumbs/*
   Cache-Control: public, max-age=604800
-""")
-print('dist/index.html', len(html.encode())//1024, 'KB ·', name, len(js.encode())//1024, 'KB')
+""", encoding="utf-8")
+    # Ghi HTML sau khi tệp JavaScript mà nó tham chiếu đã có sẵn.
+    (out / "index.html").write_text(html, encoding="utf-8")
+    print(f"{out / 'index.html'} ({len(html.encode()) // 1024} KB) · {name} ({len(js) // 1024} KB)")
+
+
+if __name__ == "__main__":
+    main()

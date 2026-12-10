@@ -6,7 +6,11 @@ Phần mềm dựng mặt bằng sự kiện / team building 3D chạy trên tr�
 - Mở trực tiếp `index.html` bằng Chrome/Edge, hoặc
 - Đưa lên bất kỳ web tĩnh nào: GitHub Pages (Settings → Pages → Deploy from branch `main`, thư mục `/`), Netlify, Vercel, Nginx…
 
-Cần Internet khi chạy vì thư viện được tải từ CDN:
+### Đóng gói để phát hành
+
+Chạy `python3 tools/build.py` và đưa nội dung `dist/` lên máy chủ web. Bản đóng gói giữ tài nguyên 3D, Three.js và dữ liệu mẫu cạnh HTML. JavaScript ứng dụng có tên theo nội dung để trình duyệt lưu cache dài hạn. [Cấu hình cache khi triển khai](HUONG-DAN-TRIEN-KHAI.md#đóng-gói-bản-web-và-cache)
+
+Một số tính năng cần Internet để tải tài nguyên từ CDN:
 - `cdn.jsdelivr.net` – Three.js r128 + examples (GLTFLoader, GLTFExporter, SSAO…), cây EZ-Tree, HDRI/vân Poly Haven (CC0)
 - `cdnjs.cloudflare.com`, `fonts.googleapis.com`
 
@@ -60,7 +64,7 @@ docs/09-them-dao-cu-kho-3d.md       ← cách thêm / sửa đạo cụ trong Kh
 docs/10-kiem-dinh-kho-3d.md        ← kiểm định kho 3D đợt 1 (25/11): lỗi tìm thấy, mẫu đã sửa, việc còn lại
 THIRD_PARTY_NOTICES.md              ← giấy phép thư viện bên thứ ba (giữ kèm khi bán)
 changes/index-perf.diff             ← phần mã đã sửa so với bản đang chạy (để duyệt)
-tools/build.py                      ← đóng gói dist/ (tách app.<hash>.js; dùng vendor/three.min.js nếu có)
+tools/build.py                      ← đóng gói dist/ (tách app.<hash>.js, kèm assets/ và vendor/)
 udika-data.json                     ← dữ liệu dự án xuất từ link (tự nạp khi chạy qua http)
 tests/                              ← test Playwright (THREE giả + claude giả)
 ```

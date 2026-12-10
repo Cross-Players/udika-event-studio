@@ -9,6 +9,21 @@
 - **three.js:** nên đặt bản r128 chính thức vào `web/vendor/three-r128.min.js` (xem `web/vendor/DAT-THREE-JS-VAO-DAY.txt`) để không phụ thuộc CDN khi bán cho khách; thiếu tệp thì tự dùng CDN (cdnjs → jsdelivr → unpkg). Không cần Node/PHP/cơ sở dữ liệu.
 - Thư mục `nguon-va-kiem-dinh/` chỉ để phát triển và kiểm định, **không đưa lên web**.
 
+### Đóng gói bản web và cache
+
+Chạy `python3 tools/build.py` từ thư mục mã nguồn. `dist/` chứa HTML, JavaScript có tên theo SHA-256, tài nguyên 3D, Three.js và dữ liệu mẫu. Dùng `--out /đường/dẫn` để đóng gói vào thư mục thử riêng. Đưa tệp `app.<hash>.js` và các tài nguyên lên máy chủ trước khi thay `index.html`. Giữ tệp JavaScript của bản trước trong giai đoạn chuyển phiên bản.
+
+Netlify và Cloudflare Pages dùng `dist/_headers`. Với Nginx, giữ chính sách kiểm tra lại cho HTML và thêm cấu hình cho JavaScript theo nội dung vào khối `server` của Studio.
+
+```nginx
+location ~ "^/app\.[0-9a-f]{10}\.js$" {
+    try_files $uri =404;
+    add_header Cache-Control "public, max-age=31536000, immutable";
+}
+```
+
+Kiểm tra phản hồi HTTPS qua domain chính để xác nhận các header cache sau khi qua proxy hoặc CDN.
+
 ## 2. Các bước triển khai an toàn
 1. **Sao lưu** `index.html` (và `assets/` nếu có) đang chạy trên studio.udika.com.vn.
 2. **Đưa lên địa chỉ thử trước** (staging.udika.com.vn hoặc /test/), gồm `index.html` + `assets/relief/`.

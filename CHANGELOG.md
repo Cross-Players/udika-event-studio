@@ -1,5 +1,10 @@
 # CHANGELOG – UDIKA Event Studio
 
+## 2026.12.10-2100 – Tải lại Studio và xử lý ảnh địa điểm
+
+- Gói web tách JavaScript theo mã băm để trình duyệt dùng lại khi mở Studio. Three.js, tài nguyên 3D và dữ liệu mẫu đi kèm gói triển khai.
+- Ảnh địa điểm chỉ được dọn nền khi có vùng cần xử lý và hình dạng vùng thay đổi.
+
 ## 2026.12.10-2030 – Đợt 36: kiểm tra phương án, bàn giao 1 nút, trình chiếu, xếp bàn tiệc (anh yêu cầu 20:15)
 - **🔎 Kiểm tra phương án + sửa 1 nút** (tab Mặt bằng, trên mục Cảnh báo; số mục cộng vào ô ⚠ trên đầu trang). Xét đạo cụ của chế độ đang xem (ban ngày / gala):
   - đồ hơi cần quạt thổi mà **không có điểm điện** (máy phát / tủ điện / ổ điện) trong tầm dây → ✔ Sửa thêm máy phát điện cạnh cụm đồ hơi (ngoài vùng an toàn, không đè vật khác, mỗi máy một dòng ghi rõ cấp cho đồ hơi nào) + dòng "Dây điện kéo + ổ cắm" vào danh sách hậu cần;

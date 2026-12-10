@@ -47,6 +47,18 @@ with sync_playwright() as p:
         })
     page.wait_for_selector("#vKind")
     baseline = page.evaluate("""() => {
+      const source=VEN.proc;
+      if(VEN.clean!==source) throw new Error('Ảnh chưa có vùng cần dọn phải dùng trực tiếp');
+      const tree={t:'tree',c:[100,100],r:20,name:'Dừa'};
+      S.venue.objs.push(tree); vClean();
+      const cleaned=VEN.clean;
+      if(cleaned===source) throw new Error('Vùng cây phải tạo nền đã dọn riêng');
+      tree.name='Dừa 1'; tree.h=8; vClean();
+      if(VEN.clean!==cleaned) throw new Error('Đổi tên hoặc chiều cao đang xử lý lại nền');
+      tree.r=25; vClean();
+      if(VEN.clean===cleaned) throw new Error('Đổi hình vùng cây phải cập nhật nền');
+      S.venue.objs.pop(); vClean();
+      if(VEN.clean!==source) throw new Error('Xóa vùng cuối cùng phải trả lại nền ảnh');
       const patch=vBeachSand(VEN.img).image;
       const pixel=Array.from(patch.getContext('2d').getImageData(60,60,1,1).data);
       const flat=document.createElement('canvas');
