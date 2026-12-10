@@ -1,4 +1,5 @@
 import sys, os, json
+from datetime import datetime
 T=os.path.dirname(os.path.abspath(__file__))+'/'; R=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CH={'executable_path':os.environ['CHROME']} if os.environ.get('CHROME') else {}
 # 09/12 11:44: "kho đồ đạo cụ ở studio xấu hơn ảnh bên kia" – nhiều ô trống (cổng "We are Family!", vũ trụ, WELCOME…).
@@ -51,7 +52,11 @@ with sync_playwright() as p:
   check('Hẹn chụp lại sau khi chờ (đếm số lần chờ tăng)', d['wait1']>=1 and d['wait2']>d['wait1'], [d['wait1'],d['wait2']])
   check('Chờ quá 16 lần thì dừng chờ, không lặp vô hạn, không lỗi', d['threw'] is None and d['wait3']==16, d)
   check('Không lưu bền (IndexedDB) ảnh rỗng / ảnh hỏng', d['puts']==0 and not d['src'], d)
-  check('Số phiên bản ứng dụng đã nâng (từ 09/12)', str(d['app']).startswith('2026.12.09'), d['app'])
+  try:
+    released = datetime.strptime(d['app'], '%Y.%m.%d-%H%M')
+  except (TypeError, ValueError):
+    released = datetime.min
+  check('Phiên bản ứng dụng từ bản sửa ảnh ô trở đi', released >= datetime(2026, 12, 9, 12, 40), d['app'])
   check('Không lỗi JS', not errs, errs[:2])
   b.close()
 print(f"\nKẾT QUẢ: {'ĐẠT' if not bad else 'LỖI'} ({len(ok)}/{len(ok)+len(bad)})"); sys.exit(1 if bad else 0)
