@@ -1,5 +1,16 @@
 # CHANGELOG – UDIKA Event Studio
 
+## 2026.12.10-2220 – Đợt 38: nhìn thật hơn, đúng chất liệu (anh yêu cầu 21:36 – 22:03)
+- So cùng kiểu bố trí với ảnh phối cảnh anh gửi: UDIKA "ảo" chủ yếu do ánh sáng và nền (cỏ xanh chói phẳng, bóng ngắn nhạt, đồ không có bóng tiếp đất, bạt PVC mờ như giấy, nền xám) – KD-034.
+- **Nắng chiều thấp hơn**: bóng dài, đậm, ánh sáng trời dịu hơn nên khối rõ (ban ngày, không áp khi đang dùng trời HDRI có hướng nắng riêng, không áp trong hội trường).
+- **Mặt cỏ, cỏ sân bóng, cát vẽ lại** màu tự nhiên, nhiều lớp chi tiết (ngọn cỏ, lá khô; hạt cát, gợn gió) + **lớp loang lớn** phủ sân và xung quanh nên không còn lộ ô lặp.
+- **Bối cảnh gọn** (mặc định trên điện thoại / máy yếu): có trời và mặt cỏ / cát chạy tới chân trời thay cho nền xám trơn; vẫn nhẹ.
+- **Bóng tiếp đất** mềm dưới mọi đạo cụ và vật dựng sẵn cao từ 35 cm, tính theo phần chạm đất (cổng hơi có bóng ở 2 chân, không có vệt đen giữa cổng); vật nằm sát đất (gậy, vòng nằm, thảm) không có; đi theo khi kéo; không chặn chuột chọn / đặt đồ.
+- **Chất liệu đúng thực tế** (anh gửi ảnh bạt PVC 22:01, "khi vẽ thì tuân thủ đúng chất liệu" 22:03): bạt PVC bán bóng (độ nhám 0,56) có vân dệt chéo ~3,5 mm (thấy khi nhìn gần), sần lớp phủ ~1,2 cm và gợn căng ~30 cm tính theo kích thước thật, không theo UV nên không bị kéo giãn; chi tiết nhỏ hơn 2 điểm ảnh tự tắt nên nhìn xa không lấp lánh. Nhựa, cao su / xốp, kim loại giữ đúng vật liệu mẫu đã khai báo; vải / cờ / lưới / rèm mờ; ảnh in (backdrop, thiết kế của anh) giữ đúng màu tệp. Áp ngay khi dựng mô hình nên cảnh, ảnh nhỏ trong kho, Studio giống nhau. Quy tắc dựng mẫu mới: `docs/00-QUY-TAC-DUNG-MO-HINH.md` mục 8b.
+- **📷 Ảnh chụp và ảnh bàn giao**: dựng 8 lượt cộng dồn (nắng xê dịch rất nhỏ, lệch dưới 1 điểm ảnh) → cạnh mịn, bóng mềm; máy yếu tự giảm số lượt để không chờ lâu.
+- Không đổi hình khối, kích thước, Asset ID của mẫu nào. Kiểm thử mới t67 (11 mục, three r128 thật) vào cổng.
+- Ảnh trước / sau ở `audit/dot38-nhin-that-1012/`. Chưa thử trên điện thoại thật; tốc độ trên điện thoại thật chưa đo (bóng tiếp đất là 1 lần vẽ cho cả cảnh, shader bạt PVC thêm vài phép tính mỗi điểm ảnh).
+
 ## 2026.12.10-2110 – Đợt 37: gọn, dễ dùng cho mọi người (anh yêu cầu 19:29 – 20:27)
 - **Mở phần mềm = sân trống** (KD-032): lần đầu mở và "+ Dự án mới" mặc định là *Sân trống* – không trạm game, không cổng chào, lều, sân khấu, bàn tiệc hay đạo cụ có sẵn. Mẫu Bãi biển / Sân cỏ / Hội trường vẫn chọn được ở "+ Dự án mới". Cổng chào, khu tập kết, lều nước – y tế, lều điều phối (ban ngày) và sân khấu, bàn tiệc, FOH (gala) đặt lại 1 chạm ở *Mặt bằng › Vật dựng sẵn*.
 - **Hai chế độ giao diện** (nút trên đầu trang, nhớ theo máy): **✏ Vẽ** (mặc định) chỉ còn 3 tab Dự án · Mặt bằng · Kho 3D; **⚙ Đầy đủ** giữ mọi chức năng như trước (Kho game, Danh sách đạo cụ cho hậu cần, quản lý / duyệt mẫu, quyền).

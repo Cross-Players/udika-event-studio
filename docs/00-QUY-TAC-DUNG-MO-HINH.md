@@ -144,6 +144,21 @@ Mẫu còn khác rõ thì không được duyệt: giữ `NEEDS_REWORK` và ghi 
 | Cao su, xốp | Mềm, bo cạnh lớn. Màu mờ. | Bóng loáng như nhựa |
 | Dây thừng, dây dù, dây đai | Có điểm neo hai đầu. Căng thẳng hoặc chùng có độ võng. | Dây lơ lửng không có neo |
 
+### 8b. Vẻ ngoài chất liệu khi dựng (đợt 38 – anh 10/12 22:01–22:03: "nhìn chất liệu bạt PVC để biết độ xù xì… khi vẽ thì tuân thủ đúng chất liệu")
+Ảnh bạt PVC thật anh gửi: mặt **bán bóng (satin)**, có **vân dệt chéo** của lớp sợi polyester dưới lớp PVC, đồ hơi căng có **gợn nhẹ**; không bóng loáng như nhựa, không mờ như giấy.
+
+| Chất liệu | Hàm vật liệu phải dùng khi dựng | Vẻ ngoài khi dựng (lớp `udxMatFor`, đợt 38) |
+|---|---|---|
+| Bạt PVC bơm hơi, bạt PVC in | `VINYL(màu)` | độ nhám 0,56; vân dệt chéo ~3,5 mm (thấy khi nhìn gần ≤ 2 m) + sần lớp phủ ~1,2 cm + gợn căng ~30 cm, tính theo kích thước thật (không theo UV) |
+| Nhựa cứng / dẻo | `PLASTIC(màu)` | giữ nguyên (độ nhám 0,5) |
+| Cao su, xốp, EVA | `RUBBER(màu)` | giữ nguyên (độ nhám 0,88, mờ) |
+| Sắt sơn, inox, nhôm | `METALP(màu)` / `MET` | giữ nguyên |
+| Vải, cờ, lưới, rèm | `mat(màu)` trong mẫu có tên vải / cờ / lưới / rèm | độ nhám ≥ 0,9, ít phản chiếu |
+| Ảnh in (backdrop, bạt in thiết kế của anh) | `MeshBasicMaterial`, `toneMapped:false` | không đụng – giữ đúng màu tệp |
+
+- Mẫu mới: chọn đúng hàm vật liệu theo bảng; **không** dùng `mat()` chung chung cho thân đồ hơi. Mẫu cũ dựng bằng `mat()` (độ nhám 0,6–0,85) trong đồ hơi (có hệ khí `userData.air` hoặc tên có "hơi") được lớp đợt 38 coi là bạt PVC.
+- Không ghi chữ, logo vào chất liệu (KD-006). Không đổi hình khối, kích thước, Asset ID.
+
 ## 9. CHỈNH SỬA ĐỐI TƯỢNG (bắt buộc cho mọi đạo cụ mới)
 Mỗi đạo cụ đặt trên sân phải làm được các thao tác sau:
 - Chọn; kéo; xoay bằng vòng xoay hoặc nhập số; bắt góc 15°.
