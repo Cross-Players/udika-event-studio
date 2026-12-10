@@ -17,15 +17,15 @@ with sync_playwright() as p:
   # 1. nhấp vào tên → ô nhập → Enter lưu
   pg.locator('.libname[data-lname="ud_yellowtunnel"]').first.scroll_into_view_if_needed(); pg.click('.libname[data-lname="ud_yellowtunnel"]'); pg.wait_for_timeout(100)
   has=pg.evaluate("()=>!!document.querySelector('input.libname-edit')")
-  pg.keyboard.press('Control+A'); pg.keyboard.type('Hầm chui hơi màu vàng'); pg.keyboard.press('Enter'); pg.wait_for_timeout(200)
+  pg.keyboard.press('ControlOrMeta+A'); pg.keyboard.type('Hầm chui hơi màu vàng'); pg.keyboard.press('Enter'); pg.wait_for_timeout(200)
   r1=pg.evaluate("()=>({n:M3.ud_yellowtunnel.n, lm:LM.ud_yellowtunnel&&LM.ud_yellowtunnel.name, shown:document.querySelector('.libname[data-lname=\"ud_yellowtunnel\"]').textContent, key:Object.keys(M3).includes('ud_yellowtunnel'), log:(LM.ud_yellowtunnel.renameLog||[]).length})")
   check('1–3. Nhấp vào tên → ô nhập; Enter lưu; tên mới hiện ngay; lưu vào thư viện; Asset ID giữ nguyên', has and r1['n']=='Hầm chui hơi màu vàng' and r1['lm']==r1['n'] and r1['shown']==r1['n'] and r1['key'] and r1['log']==1, r1)
   # Esc huỷ
-  pg.click('.libname[data-lname="dm_tetris"]'); pg.keyboard.press('Control+A'); pg.keyboard.type('XYZ bỏ'); pg.keyboard.press('Escape'); pg.wait_for_timeout(100)
+  pg.click('.libname[data-lname="dm_tetris"]'); pg.keyboard.press('ControlOrMeta+A'); pg.keyboard.type('XYZ bỏ'); pg.keyboard.press('Escape'); pg.wait_for_timeout(100)
   esc_=pg.evaluate("()=>M3.dm_tetris.n")
   check('Esc huỷ, không đổi tên', 'XYZ' not in esc_, esc_)
   # nhấp ra ngoài = lưu
-  pg.click('.libname[data-lname="dm_tetris"]'); pg.keyboard.press('Control+A'); pg.keyboard.type('Bộ xếp hình hơi Tetris'); pg.click('h2'); pg.wait_for_timeout(150)
+  pg.click('.libname[data-lname="dm_tetris"]'); pg.keyboard.press('ControlOrMeta+A'); pg.keyboard.type('Bộ xếp hình hơi Tetris'); pg.click('h2'); pg.wait_for_timeout(150)
   bl=pg.evaluate("()=>M3.dm_tetris.n"); check('Nhấp ra ngoài thì lưu tên hợp lệ', bl=='Bộ xếp hình hơi Tetris', bl)
   def search(q,f=None,sort=None):
     return pg.evaluate("([q,f,s])=>udxSearch(q,{filters:f||[],sort:s||undefined}).slice(0,40).map(x=>x[0])",[q,f,sort])
