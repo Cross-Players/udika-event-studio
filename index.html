@@ -3936,7 +3936,7 @@ function udxCourseCheck(g){ const J=g&&g.userData&&g.userData.udxCourse; if(!J) 
       nhấp đúp chọn riêng 1 chiếc trong nhóm, Shift + nhấp chọn nhiều.
    3) Hiện phiên bản ứng dụng, three.js, mã đối tượng, Asset ID và mã phiên bản mẫu đang dùng.
    4) Gỡ khỏi kho các mẫu trùng (vẫn dựng được trong dự án cũ, không xoá dữ liệu khách). ===== */
-const APP_VERSION='2026.12.10-1630';
+const APP_VERSION='2026.12.10-2030';
 function udxAssetVer(key){ const m=M3[key]; if(!m||!m.b) return '–'; const s=m.b.toString(); let h=2166136261; for(let i=0;i<s.length;i++){ h^=s.charCodeAt(i); h=Math.imul(h,16777619); } return (h>>>0).toString(16).padStart(8,'0').slice(0,6); }
 function udxIsApproved(key){ try{ return !!(LM[key]&&LM[key].approved); }catch(e){ return false; } }
 function udxApplyApprovals(){ try{ LM; }catch(e){ return; }
@@ -10058,6 +10058,563 @@ refreshSel=(function(_r){ return function(){ _r.apply(this,arguments); try{ udxS
 document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('[data-selmore]'); if(!b) return; e.preventDefault(); e.stopImmediatePropagation();
   S.selFull=!S.selFull; saveUI(); udxSelMiniApply(); },true);
 
+/* ===================== ĐỢT 36 (09/12/2026 20:15) – KIỂM TRA PHƯƠNG ÁN · BÀN GIAO 1 NÚT · TRÌNH CHIẾU · XẾP BÀN TIỆC =====================
+   Anh yêu cầu 20:15 (so sánh với WECEO Stage Studio):
+   1) Kiểm tra phương án + sửa 1 nút: đồ hơi thiếu điểm điện cho quạt thổi, thiếu khoảng an toàn quanh đồ hơi, lối đi quá hẹp, đạo cụ vượt ra ngoài sân.
+   2) Bàn giao 1 nút: bộ ảnh gửi khách (.zip + tờ tổng hợp) và link xem 3D trên điện thoại (dữ liệu nằm trong link, không cần máy chủ).
+   3) Chế độ trình chiếu: camera tự bay qua từng trạm game (gala: sân khấu, bàn tiệc, góc nhìn của khách).
+   4) Xếp bàn tiệc theo số khách cho gala: bàn tròn/dài, đường kính, khoảng cách, lối đi giữa, so le, cabaret, hàng VIP, đánh số bàn.
+   Ngưỡng khoảng an toàn / lối đi / dây điện, công suất quạt, kích thước bàn ghế là ƯỚC TÍNH (chỉnh được) – không ghi thành số đo thật.
+   Dự án cũ: xếp bàn kiểu cũ giữ nguyên cho tới khi người dùng bấm "Bật xếp bàn chi tiết". */
+let UDX_VIEW=null, UDX_PC=null, UDX_NOTAB=false, UDX_HAND=null;
+const udxClip=(s,n)=>{ s=String(s??''); return s.length>n?s.slice(0,n-1)+'…':s; };
+const udxDate=s=>{ const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||''); return m?`${m[3]}/${m[2]}/${m[1]}`:String(s||''); };
+const udxF1=v=>(Math.round((+v||0)*10)/10).toLocaleString('vi-VN');
+function udxToast(msg,ms){ let t=document.getElementById('udxToast'); if(!t){ t=document.createElement('div'); t.id='udxToast'; document.body.appendChild(t); }
+  t.hidden=false; t.innerHTML=msg; clearTimeout(t.__t); t.__t=setTimeout(()=>{ t.hidden=true; },ms||3600); }
+(function(){ const st=document.createElement('style'); st.id='udxDot36Css'; st.textContent=`
+.udxpc .pch{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.udxpc .pcst{font-size:12px;padding:2px 9px;border-radius:999px;border:1px solid var(--line);font-weight:600}
+.udxpc .pcst.ok{color:var(--ok)} .udxpc .pcst.bad{color:var(--warn)}
+.udxpc .pch .btn{margin-left:auto}
+.udxpc .pcset{font-size:12px;color:var(--mut);margin:8px 0 2px;display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center}
+.udxpc .pcset label{display:flex;align-items:center;gap:4px}
+.udxpc .pcset input{width:64px;padding:4px 6px}
+.udxpc .pcrow{display:flex;gap:8px;align-items:flex-start;padding:9px 0;border-top:1px solid var(--line)}
+.udxpc .pci{font-size:18px;line-height:1.25;flex:none;width:24px;text-align:center}
+.udxpc .pct{flex:1;min-width:0;font-size:13px;line-height:1.45}
+.udxpc .pct small{display:block;color:var(--mut);font-size:11px;text-transform:uppercase;letter-spacing:.4px;margin-bottom:1px}
+.udxpc .pcb{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end;flex:none;max-width:48%}
+#udxToast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:90;background:#111a3a;color:#fff;border:1px solid var(--acc);padding:10px 14px;border-radius:10px;font-size:13px;max-width:92vw;box-shadow:0 6px 24px rgba(0,0,0,.45)}
+body.udx-full header,body.udx-full #side{display:none!important}
+body.udx-full #vpwrap{position:fixed!important;inset:0!important;height:auto!important;z-index:30}
+body.udx-full #vpwrap .vtool,body.udx-full #seltool,body.udx-full .vhint,body.udx-full #plan2d,body.udx-full #scenepop,body.udx-full #udxBoxBtn,body.udx-full #udxBoxMode{display:none!important}
+body.udx-full #vp{right:0!important;visibility:visible!important}
+#udxTour{position:absolute;left:0;right:0;bottom:0;z-index:31;padding:60px 20px calc(18px + env(safe-area-inset-bottom));background:linear-gradient(rgba(6,9,22,0),rgba(6,9,22,.82) 55%);color:#fff;pointer-events:none}
+#udxTour .tcap{max-width:920px}
+#udxTour small{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.6px;color:#ffb38f;background:rgba(255,122,69,.16);border:1px solid rgba(255,122,69,.5);border-radius:999px;padding:2px 9px;margin-bottom:8px}
+#udxTour b{display:block;font-size:clamp(21px,3.3vw,36px);font-weight:800;line-height:1.2;text-shadow:0 2px 10px rgba(0,0,0,.55)}
+#udxTour .ts{display:block;font-size:clamp(13px,1.55vw,17px);opacity:.92;margin-top:6px;max-width:780px;line-height:1.45}
+#udxTour .tbar{display:block;height:3px;background:rgba(255,255,255,.22);border-radius:3px;margin-top:12px;overflow:hidden;max-width:520px}
+#udxTour .tbar>i{display:block;height:100%;width:0;background:var(--acc)}
+#udxTour .tend{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;pointer-events:auto}
+#udxTour .tend button,#udxTourCtl button{border:1px solid rgba(255,255,255,.35);background:rgba(12,17,38,.78);color:#fff;border-radius:10px;padding:9px 14px;font-size:14px;cursor:pointer;backdrop-filter:blur(6px)}
+#udxTour .tend button.pri{background:var(--acc);border-color:var(--acc);font-weight:700}
+#udxTourCtl{position:absolute;top:calc(12px + env(safe-area-inset-top));right:12px;z-index:32;display:flex;gap:6px}
+#udxTourCtl button{padding:8px 12px;min-width:44px}
+body.udx-viewer.udx-touring #udxVBar,body.udx-viewer.udx-touring #udxVFoot{display:none}
+#udxVBar{position:absolute;top:0;left:0;right:0;z-index:31;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:calc(10px + env(safe-area-inset-top)) 12px 10px;background:linear-gradient(rgba(6,9,22,.86),rgba(6,9,22,.55));color:#fff}
+#udxVBar .vbt{display:flex;align-items:center;gap:10px;min-width:0}
+#udxVBar .vbl{font-weight:800;color:var(--acc);letter-spacing:.6px;font-size:13px;flex:none}
+#udxVBar .vbn{min-width:0;display:flex;flex-direction:column}
+#udxVBar .vbn b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#udxVBar .vbn small{font-size:12px;opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#udxVBar .vbb{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+#udxVBar .vbp,#udxVBar>button{border:0;background:var(--acc);color:#fff;font-weight:700;border-radius:10px;padding:9px 14px;cursor:pointer;font-size:14px}
+#udxVBar.fail{flex-direction:column;align-items:flex-start;bottom:0;justify-content:center;background:rgba(6,9,22,.94)}
+#udxVFoot{position:absolute;left:0;right:0;bottom:0;z-index:31;display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:8px 12px calc(10px + env(safe-area-inset-bottom));font-size:12px;color:#dfe4f5;background:linear-gradient(rgba(6,9,22,0),rgba(6,9,22,.7))}
+#udxVFoot button{border:1px solid rgba(255,255,255,.3);background:rgba(12,17,38,.7);color:#fff;border-radius:8px;padding:6px 10px;font-size:12px;cursor:pointer}
+.udxhbar{height:6px;background:var(--panel2);border-radius:6px;overflow:hidden;margin-top:6px}.udxhbar>i{display:block;height:100%;width:0;background:var(--acc);transition:width .2s}
+.udxlink{display:flex;gap:6px;align-items:center}.udxlink input{flex:1;font-size:12px}
+.udxshots{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0}.udxshots a{display:block}.udxshots img{width:100%;border-radius:6px;display:block}
+.udxgt .seg{margin-top:2px}`; document.head.appendChild(st); })();
+
+/* KD-031 (tìm thấy 09/12 khi dựng ảnh kiểm thử): "+ Dự án mới" chọn mẫu báo lỗi "undefined is not valid JSON" và không tạo được dự án,
+   vì mẫu dự án thiếu các khoá thêm sau (envDel, venue, bdLib) → clone(undefined) lỗi khi lưu. Điền null cho khoá thiếu. */
+projectData=(function(_p){ return function(){ const d=_p.apply(this,arguments); PKEYS.forEach(k=>{ if(d[k]===undefined) d[k]=null; }); return d; }; })(projectData);
+
+/* ---------- 1) KIỂM TRA PHƯƠNG ÁN + SỬA 1 NÚT ---------- */
+const UDX_PC_DEF={safe:1.5,aisle:1.2,cable:25}; /* ước tính an toàn chung (m) – người dùng chỉnh được */
+const UDX_FIGA='Người tham gia (minh họa)';
+function udxPCSet(){ const p=(S.site&&S.site.pc)||{}, n=(v,a,b,d)=>{ v=+v; return isFinite(v)&&v>0?Math.min(b,Math.max(a,v)):d; };
+  return {safe:n(p.safe,.5,5,UDX_PC_DEF.safe),aisle:n(p.aisle,.6,4,UDX_PC_DEF.aisle),cable:n(p.cable,5,100,UDX_PC_DEF.cable)}; }
+/* đồ hơi: số quạt thổi lấy từ hệ khí đã khai báo (udxAirRec → userData.air.inlets); mẫu chưa khai báo thì nhận theo tên.
+   play = đồ hơi để chơi (cần chừa khoảng an toàn); cổng hơi và đồ hơi trang trí vẫn cần quạt nhưng không tính khoảng an toàn. */
+const UDX_AIRI={};
+function udxAirInfo(key){ if(key in UDX_AIRI) return UDX_AIRI[key]; const m=M3[key]; if(!m) return UDX_AIRI[key]=null;
+  const nm=String(m.n||'').toLowerCase(); let r=null;
+  try{ if(window.THREE&&typeof buildModel==='function'){ const g=buildModel(key), A=g&&g.userData&&g.userData.air;
+      if(A&&Array.isArray(A.inlets)&&A.ch&&typeof A.ch==='object') r={fans:A.inlets.length};
+      try{ disposeObj(g); }catch(e){} } }catch(e){}
+  if(!r&&/hơi/.test(nm)) r={fans:/(nhà|cổng|lâu đài|liên hoàn|cầu trượt|tường|núi|sân|bể|người|đấu trường|tháp|bi lắc|nhà thăng bằng|mô hình|xe đua|máy bay|khủng long|rồng)[^,(]*hơi|hơi (liên hoàn|nhún|trượt)/.test(nm)?1:0};
+  if(r){ r.arch=/cổng/.test(nm); r.decor=/người hơi|mô hình|linh vật|khủng long|phi hành gia/.test(nm); r.play=r.fans>0&&!r.arch&&!r.decor; }
+  return UDX_AIRI[key]=r; }
+const udxIsPower=it=>modelOf(it)==='generator'||/máy phát|tủ điện|ổ điện|điểm điện|nguồn điện|ổ cắm/i.test(String(it.name||''));
+const udxPCId=o=>o.kind==='st'?'st:'+o.gid:o.id+':'+o.k;
+/* các vật của chế độ đang xem (ngày / gala), tính từ dữ liệu dự án: hộp bao trên mặt sân (đã xoay, đã co giãn) */
+function udxPCObjs(){ const mode=S.mode==='night'?'night':'day', out=[];
+  (S.items||[]).forEach(it=>{ if(!it.place||(it.place.mode||'day')!==mode) return; normPlace(it); const key=modelOf(it); let b;
+    try{ b=baseSize(key); }catch(e){ b={x:1,y:1,z:1}; }
+    const bx0=+b.x||1, by0=+b.y||1, bz0=+b.z||1, air=udxAirInfo(key), pw=udxIsPower(it), fig=!!it.fig||it.area===UDX_FIGA, n=it.place.inst.length;
+    it.place.inst.forEach((q,k)=>{ const bx=bx0*(+q.sx||1), bz=bz0*(+q.sz||1), r=+q.r||0, c=Math.abs(Math.cos(r)), s=Math.abs(Math.sin(r));
+      out.push({kind:'it',id:it.id,k,it,q,key,name:(it.name||'Đạo cụ')+(n>1?' #'+(k+1):''),x:+q.x||0,z:+q.z||0,hx:(c*bx+s*bz)/2,hz:(s*bx+c*bz)/2,h:by0*(+q.sy||1)+(+q.y||0),air,pw,fig,g:q.g||null,lock:!!q.lock}); }); });
+  if(mode==='day'){ ensurePositions(); [...stationGames(),...finalGames()].forEach((g,i)=>{ const p=S.positions[g.id]; if(!p) return;
+      out.push({kind:'st',gid:g.id,gname:g.name,name:(g.cat==='tong'?'Trạm game tổng':'Trạm '+(i+1))+' · '+g.name,x:+p.x||0,z:+p.z||0,hx:g.area[0]/2,hz:g.area[1]/2,h:.1}); }); }
+  return out; }
+const udxGap=(a,b)=>{ const gx=Math.abs(a.x-b.x)-(a.hx+b.hx), gz=Math.abs(a.z-b.z)-(a.hz+b.hz); return {gx,gz,d:gx>0&&gz>0?Math.hypot(gx,gz):Math.max(gx,gz,0),over:gx<0&&gz<0}; };
+function udxPCMembers(o,O){ return o.kind==='it'&&o.g?O.filter(x=>x.kind==='it'&&x.g===o.g):[o]; }
+function udxPCBox(L){ let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9; L.forEach(o=>{ x0=Math.min(x0,o.x-o.hx); x1=Math.max(x1,o.x+o.hx); z0=Math.min(z0,o.z-o.hz); z1=Math.max(z1,o.z+o.hz); });
+  return {x:(x0+x1)/2,z:(z0+z1)/2,hx:(x1-x0)/2,hz:(z1-z0)/2}; }
+const udxPCMovable=L=>L.every(o=>o.kind==='st'||!o.lock);
+function udxPCMove(L,dx,dz){ L.forEach(o=>{ if(o.kind==='st'){ const p=S.positions[o.gid]; p.x=+(p.x+dx).toFixed(2); p.z=+(p.z+dz).toFixed(2); }
+    else { o.q.x=+((+o.q.x||0)+dx).toFixed(2); o.q.z=+((+o.q.z||0)+dz).toFixed(2); } o.x+=dx; o.z+=dz; }); }
+const udxReach=(s,o)=>Math.hypot(Math.max(0,Math.abs(s.x-o.x)-o.hx),Math.max(0,Math.abs(s.z-o.z)-o.hz));
+function udxPlanCheck(){ const P=udxPCSet(), O=udxPCObjs(), I=[], ign=new Set((S.site&&S.site.pcIgn)||[]), w=S.site.w, d=S.site.d; let nIgn=0;
+  const push=x=>{ if(ign.has(x.key)){ nIgn++; return; } I.push(x); }, nm=o=>esc(o.name);
+  /* 1) vượt ra ngoài sân (cả cụm đã nhóm thì xét cả cụm) */
+  const seenG=new Set();
+  O.forEach(o=>{ if(o.g){ if(seenG.has(o.g)) return; seenG.add(o.g); } const L=udxPCMembers(o,O), B=L.length>1?udxPCBox(L):o;
+    const ox=Math.max(0,B.x+B.hx-w/2,-w/2-(B.x-B.hx)), oz=Math.max(0,B.z+B.hz-d/2,-d/2-(B.z-B.hz)), m=Math.max(ox,oz);
+    if(m>.05) push({type:'out',key:'out:'+(o.g?'g:'+o.g:udxPCId(o)),ids:L.map(udxPCId),text:`<b>${L.length>1?'Cụm '+L.length+' vật ('+nm(o)+'…)':nm(o)}</b> vượt ra ngoài sân ${udxF1(m)} m`,fix:true}); });
+  /* 2) khoảng an toàn quanh đồ hơi để chơi */
+  const play=O.filter(o=>o.kind==='it'&&o.air&&o.air.play), solid=O.filter(o=>o.kind==='it'&&!o.fig&&o.h>=.15), seen=new Set();
+  play.forEach(a=>solid.forEach(b=>{ if(a===b||(a.g&&a.g===b.g)) return; const pk=[udxPCId(a),udxPCId(b)].sort().join('|'); if(seen.has(pk)) return;
+    const G=udxGap(a,b); if(G.d>=P.safe-.01) return; seen.add(pk);
+    push({type:'safe',key:'safe:'+pk,ids:[udxPCId(a),udxPCId(b)],text:G.over?`<b>${nm(b)}</b> chồng lên đồ hơi <b>${nm(a)}</b> (cần chừa ${udxF1(P.safe)} m xung quanh)`:`<b>${nm(b)}</b> chỉ cách đồ hơi <b>${nm(a)}</b> ${udxF1(G.d)} m (cần ≥ ${udxF1(P.safe)} m)`,fix:true}); }));
+  /* đồ hơi lấn vào khu trạm game khác (đội đang chạy thi đấu) – trừ khi đồ hơi thuộc chính trạm đó */
+  const zones=O.filter(o=>o.kind==='st');
+  play.forEach(a=>zones.forEach(z=>{ if(a.it&&(a.it.area===z.gname||a.it.src===z.gid)) return; const G=udxGap(a,z); if(G.d>=P.safe-.01) return; const pk=udxPCId(a)+'|'+udxPCId(z);
+    push({type:'safe',key:'safe:'+pk,ids:[udxPCId(a),udxPCId(z)],text:G.over?`Đồ hơi <b>${nm(a)}</b> lấn vào <b>${nm(z)}</b> (cần chừa ${udxF1(P.safe)} m)`:`Đồ hơi <b>${nm(a)}</b> chỉ cách <b>${nm(z)}</b> ${udxF1(G.d)} m (cần ≥ ${udxF1(P.safe)} m)`,fix:true}); }));
+  /* 3) lối đi quá hẹp giữa các vật lớn / giữa các trạm game */
+  const big=O.filter(o=>o.kind==='st'||(o.kind==='it'&&!o.fig&&o.h>=.4&&Math.max(o.hx,o.hz)*2>=1.2&&!(o.air&&o.air.play)));
+  for(let i=0;i<big.length;i++) for(let j=i+1;j<big.length;j++){ const a=big[i], b=big[j]; if(a.kind!==b.kind) continue; if(a.kind==='it'&&(a.id===b.id||(a.g&&a.g===b.g))) continue;
+    const G=udxGap(a,b); let gap, axis;
+    if(G.gx>0&&G.gz<=0){ if(Math.min(a.z+a.hz,b.z+b.hz)-Math.max(a.z-a.hz,b.z-b.hz)<.5) continue; gap=G.gx; axis='x'; }
+    else if(G.gz>0&&G.gx<=0){ if(Math.min(a.x+a.hx,b.x+b.hx)-Math.max(a.x-a.hx,b.x-b.hx)<.5) continue; gap=G.gz; axis='z'; } else continue;
+    if((a.kind==='it'&&gap<.3)||gap>=P.aisle-.01) continue;
+    push({type:'aisle',key:'aisle:'+[udxPCId(a),udxPCId(b)].sort().join('|'),ids:[udxPCId(a),udxPCId(b)],axis,text:`Lối đi giữa <b>${nm(a)}</b> và <b>${nm(b)}</b> chỉ ${udxF1(gap)} m (nên ≥ ${udxF1(P.aisle)} m)`,fix:true}); }
+  /* 4) điểm điện cho quạt thổi: mỗi đồ hơi cần quạt phải có máy phát / tủ điện trong tầm dây */
+  const fans=O.filter(o=>o.kind==='it'&&o.air&&o.air.fans>0), pw=O.filter(o=>o.kind==='it'&&o.pw), un=fans.filter(o=>!pw.some(s=>udxReach(s,o)<=P.cable));
+  if(un.length){ const ns=un.slice(0,3).map(nm).join(', ')+(un.length>3?'…':'');
+    push({type:'power',key:'power:'+S.mode+':'+un.map(udxPCId).sort().join(','),ids:un.map(udxPCId),text:pw.length?`<b>${un.length} đồ hơi</b> cách điểm điện quá ${udxF1(P.cable)} m dây: ${ns}`:`<b>${un.length} đồ hơi</b> chưa có điểm điện cho quạt thổi: ${ns}`,fix:true}); }
+  return {list:I,ign:nIgn,fans:fans.reduce((a,o)=>a+o.air.fans,0),fanItems:fans.length,power:pw.length,set:P,mode:S.mode}; }
+
+/* sửa một mục – luôn đọc lại vị trí hiện tại (mục có thể đã được sửa gián tiếp) */
+function udxPCFix(x){ const O=udxPCObjs(), by={}; O.forEach(o=>by[udxPCId(o)]=o); const P=udxPCSet(), w=S.site.w, d=S.site.d;
+  const objs=(x.ids||[]).map(i=>by[i]).filter(Boolean); if(!objs.length) return {ok:false,why:'Không còn thấy vật này'};
+  if(x.type==='out'){ const L=udxPCMembers(objs[0],O); if(!udxPCMovable(L)) return {ok:false,why:'Vật đang khoá vị trí'};
+    const B=L.length>1?udxPCBox(L):objs[0], m=.3;
+    if(B.hx*2>w-2*m||B.hz*2>d-2*m) return {ok:false,why:'Vật lớn hơn sân – nới sân hoặc thu nhỏ vật',grow:true};
+    let dx=0,dz=0; if(B.x+B.hx>w/2-m) dx=(w/2-m)-(B.x+B.hx); else if(B.x-B.hx<-w/2+m) dx=(-w/2+m)-(B.x-B.hx);
+    if(B.z+B.hz>d/2-m) dz=(d/2-m)-(B.z+B.hz); else if(B.z-B.hz<-d/2+m) dz=(-d/2+m)-(B.z-B.hz);
+    udxPCMove(L,dx,dz); return {ok:true}; }
+  if(x.type==='safe'||x.type==='aisle'){ const [a,b]=objs; if(!a||!b) return {ok:false,why:'Không còn thấy vật'};
+    const need=(x.type==='safe'?P.safe:P.aisle)+.05, G=udxGap(a,b); if(x.type==='safe'&&G.d>=need-.06) return {ok:true};
+    if(x.type==='aisle'&&!(G.gx>0&&G.gz<=0?G.gx<need-.06:G.gz>0&&G.gx<=0?G.gz<need-.06:false)) return {ok:true};
+    const La=udxPCMembers(a,O), Lb=udxPCMembers(b,O), ma=udxPCMovable(La), mb=udxPCMovable(Lb), area=L=>{ const B=udxPCBox(L); return B.hx*B.hz; };
+    let mv=null, fx=null;
+    if(x.type==='safe'){ if(b.kind==='st'&&ma){ mv=La; fx=Lb; } else if(mb){ mv=Lb; fx=La; } else if(ma){ mv=La; fx=Lb; } }   /* đồ hơi đứng yên, dời vật kia; lấn trạm game thì dời đồ hơi */
+    else if(ma&&mb){ if(area(La)<=area(Lb)){ mv=La; fx=Lb; } else { mv=Lb; fx=La; } } else if(ma){ mv=La; fx=Lb; } else if(mb){ mv=Lb; fx=La; }
+    if(!mv) return {ok:false,why:'Cả hai vật đang khoá vị trí'};
+    const M=udxPCBox(mv), F=udxPCBox(fx), C=[];
+    const sx=s=>s>0?(F.x+F.hx+need)-(M.x-M.hx):(F.x-F.hx-need)-(M.x+M.hx), sz=s=>s>0?(F.z+F.hz+need)-(M.z-M.hz):(F.z-F.hz-need)-(M.z+M.hz);
+    const px=M.x>=F.x?1:-1, pz=M.z>=F.z?1:-1;
+    C.push([sx(px),0,'x'],[0,sz(pz),'z'],[sx(-px),0,'x'],[0,sz(-pz),'z']);
+    const inside=([dx,dz])=>M.x+dx-M.hx>=-w/2+.2&&M.x+dx+M.hx<=w/2-.2&&M.z+dz-M.hz>=-d/2+.2&&M.z+dz+M.hz<=d/2-.2;
+    /* chỗ mới phải sạch: đồ hơi chừa đủ khoảng an toàn với mọi vật và khu trạm khác; vật thường không đè vật khác */
+    const skip=new Set(mv.map(udxPCId)), play=mv.some(o=>o.air&&o.air.play), own=z=>mv.some(o=>o.it&&(o.it.area===z.gname||o.it.src===z.gid));
+    const clear=([dx,dz])=>{ const B={x:M.x+dx,z:M.z+dz,hx:M.hx,hz:M.hz}; if(!inside([dx,dz])) return false;
+      return O.every(o=>{ if(skip.has(udxPCId(o))) return true; if(o.kind==='st') return !play||own(o)||udxGap(B,o).d>=P.safe-.01; if(o.fig||o.h<.15) return true;
+        return udxGap(B,o).d>=((play||(o.air&&o.air.play))?P.safe:.4)-.01; }); };
+    const cost=c=>Math.abs(c[0])+Math.abs(c[1])+(x.axis&&c[2]!==x.axis?.01:0);
+    const ord=C.slice().sort((p,q)=>cost(p)-cost(q)); let pick=ord.find(clear);
+    if(!pick){ /* tìm chỗ trống gần nhất theo vòng xoắn quanh vị trí hiện tại */ const lim=Math.max(w,d);
+      for(let r=1;r<=lim&&!pick;r+=1){ const n=Math.max(8,Math.round(2*PI*r)); for(let i=0;i<n;i++){ const t=i/n*2*PI, c=[Math.cos(t)*r,Math.sin(t)*r]; if(clear(c)){ pick=c; break; } } } }
+    if(!pick) return {ok:false,why:'Không còn chỗ trống đủ rộng trên sân – nới sân hoặc dời bớt trạm'};
+    udxPCMove(mv,pick[0],pick[1]); return {ok:true,moved:mv.map(udxPCId)}; }
+  if(x.type==='power') return udxPCPower(objs,O,P);
+  return {ok:false,why:'Chưa có cách sửa tự động'}; }
+/* thêm máy phát điện cạnh cụm đồ hơi thiếu điện: ngoài vùng an toàn, không đè vật khác, phủ được nhiều đồ hơi nhất trong tầm dây */
+function udxPCPower(un,O,P){ const w=S.site.w, d=S.site.d; let gb={x:1.2,z:.8}; try{ const b=baseSize('generator'); gb={x:+b.x||1.2,z:+b.z||.8}; }catch(e){}
+  const fanO=O.filter(o=>o.kind==='it'&&o.air&&o.air.fans>0), solid=O.filter(o=>o.kind==='it'&&!o.fig&&o.h>=.15), left=un.slice(), spots=[];
+  const pws=O.filter(o=>o.kind==='it'&&o.pw); left.splice(0,left.length,...left.filter(o=>!pws.some(s=>udxReach(s,o)<=P.cable)));
+  if(!left.length) return {ok:true};
+  const free=(x,z)=>{ const g={x,z,hx:gb.x/2,hz:gb.z/2}; if(x-g.hx<-w/2+.5||x+g.hx>w/2-.5||z-g.hz<-d/2+.5||z+g.hz>d/2-.5) return false;
+    if(fanO.some(o=>o.air.play&&udxGap(o,g).d<P.safe)) return false; if(solid.some(o=>udxGap(o,g).d<.4)) return false; return !spots.some(s=>Math.hypot(s.x-x,s.z-z)<2); };
+  let guard=0;
+  while(left.length&&guard++<24){ const s=left[0], off=(s.air&&s.air.play?P.safe:.6)+Math.max(gb.x,gb.z)/2+.4, C=[];
+    [1,1.7,2.6,4].forEach(k=>[[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,1],[1,-1],[-1,-1]].forEach(([ux,uz])=>C.push({x:s.x+ux*(s.hx+off*k),z:s.z+uz*(s.hz+off*k)})));
+    let best=null, bs=-1e9; C.forEach(c=>{ if(!free(c.x,c.z)) return; const cov=left.filter(o=>udxReach(c,o)<=P.cable-.5).length; if(!cov) return;
+      const edge=Math.min(w/2-Math.abs(c.x),d/2-Math.abs(c.z)), sc=cov*1000-edge*2-Math.hypot(c.x-s.x,c.z-s.z); if(sc>bs){ bs=sc; best=c; } });
+    if(!best) best={x:Math.max(-w/2+1,Math.min(w/2-1,s.x+s.hx+off)),z:Math.max(-d/2+1,Math.min(d/2-1,s.z))};
+    spots.push(best); const cov=left.filter(o=>udxReach(best,o)<=P.cable-.5); if(!cov.includes(s)) cov.push(s); cov.forEach(o=>left.splice(left.indexOf(o),1)); }
+  /* mỗi máy phát là một dòng riêng, tên ghi đồ hơi gần nhất → nhãn trên 3D đúng chỗ, hậu cần biết máy nào cấp cho đâu */
+  spots.forEach(s=>{ const near=un.slice().sort((p,q)=>udxReach(s,p)-udxReach(s,q))[0], nn=near?String(near.it&&near.it.name||near.name).replace(/\s*\(.*$/,''):'';
+    S.items.push({id:uid(),name:'Máy phát điện – quạt thổi'+(nn?' '+nn:''),spec:'',qty:1,unit:'cái',calc:'fixed',area:'Hậu cần – y tế',model:'generator',owner:'',note:'Thêm từ Kiểm tra phương án. Công suất: ước tính ~1 kW mỗi quạt thổi – kỹ thuật chốt lại.',done:false,src:'pc-power',place:{mode:S.mode,inst:[{x:+s.x.toFixed(2),z:+s.z.toFixed(2),r:0,sx:1,sy:1,sz:1}]}}); });
+  const add=spots;
+  const nFan=fanO.reduce((a,o)=>a+o.air.fans,0); let cb=S.items.find(i=>i.src==='pc-cable');
+  if(!cb){ cb={id:uid(),name:`Dây điện kéo + ổ cắm cho quạt thổi (cuộn ${P.cable} m)`,spec:'',qty:nFan,unit:'bộ',calc:'fixed',area:'Hậu cần – y tế',owner:'',note:'Ước tính 1 bộ mỗi quạt thổi.',done:false,src:'pc-cable'}; S.items.push(cb); }
+  else cb.qty=Math.max(+cb.qty||0,nFan);
+  return {ok:true,added:add.length}; }
+function udxPCFixAll(){ const tries={}, seen=new Set(); let fail=0, why='';
+  for(let pass=0;pass<5;pass++){ const C=udxPlanCheck(), todo=C.list.filter(x=>x.fix&&(tries[x.key]||0)<2); if(!todo.length) break; todo.forEach(x=>seen.add(x.key));
+    for(const x0 of todo){ const cur=udxPlanCheck().list.find(v=>v.key===x0.key); if(!cur) continue; tries[cur.key]=(tries[cur.key]||0)+1;
+      const r=udxPCFix(cur); if(!(r&&r.ok)){ fail++; why=why||(r&&r.why)||''; } } }
+  const L=udxPlanCheck().list, left=new Set(L.map(x=>x.key)); return {n:[...seen].filter(k=>!left.has(k)).length,fail,why,left:L.length}; }
+const UDX_PCI={out:['⛶','Vượt ra ngoài sân'],safe:['🛟','Thiếu khoảng an toàn quanh đồ hơi'],aisle:['↔','Lối đi quá hẹp'],power:['🔌','Thiếu điểm điện cho quạt thổi']};
+function udxPCHTML(C){ if(!C){ try{ C=udxPlanCheck(); }catch(e){ console.warn('pc',e); return ''; } } UDX_PC=C; const P=C.set, L=C.list;
+  return `<div class="card udxpc" id="udxPC">
+  <div class="pch"><b>🔎 Kiểm tra phương án</b><span class="pcst ${L.length?'bad':'ok'}">${L.length?'⚠ '+L.length+' việc cần xử lý':'✓ Ổn'}</span>${L.some(x=>x.fix)?'<button class="btn sm pri" data-pc="all">✔ Sửa tất cả</button>':''}</div>
+  <div class="pcset"><label>Khoảng an toàn đồ hơi <input type="number" step="0.1" min="0.5" max="5" data-pcs="safe" value="${P.safe}"> m</label><label>Lối đi tối thiểu <input type="number" step="0.1" min="0.6" max="4" data-pcs="aisle" value="${P.aisle}"> m</label><label>Dây điện tối đa <input type="number" step="1" min="5" max="100" data-pcs="cable" value="${P.cable}"> m</label></div>
+  ${L.map((x,i)=>`<div class="pcrow" data-pck="${esc(x.key)}"><span class="pci">${UDX_PCI[x.type][0]}</span><div class="pct"><small>${UDX_PCI[x.type][1]}</small><span>${x.text}</span></div><div class="pcb"><button class="btn sm" data-pc="see" data-i="${i}">👁 Xem</button>${x.fix?`<button class="btn sm pri" data-pc="fix" data-i="${i}">✔ Sửa</button>`:''}<button class="btn sm" data-pc="ign" data-i="${i}" title="Bỏ qua mục này (vd. đã tính phương án khác)">Bỏ qua</button></div></div>`).join('')}
+  ${L.length?'':`<p class="note" style="margin:8px 0 0">Không có đồ hơi thiếu điện, thiếu khoảng an toàn, lối đi hẹp hay vật ra ngoài sân${C.mode==='night'?' (gala tối)':''}.</p>`}
+  <p class="note" style="margin:8px 0 0">${C.fanItems?`Quạt thổi: ${C.fans} quạt cho ${C.fanItems} đồ hơi · ước tính ~${C.fans} kW (≈1 kW/quạt) · ${C.power} điểm điện. `:''}Các ngưỡng là ước tính an toàn chung, chỉnh được; kỹ thuật hiện trường quyết định cuối cùng.${C.ign?` · Đã bỏ qua ${C.ign} mục <button class="btn sm" data-pc="unign">Hiện lại</button>`:''}</p></div>`; }
+function udxPCDom(){ const el=document.getElementById('udxPC'); if(!el) return; const a=document.activeElement; if(a&&el.contains(a)&&/INPUT/.test(a.tagName)) return; el.outerHTML=udxPCHTML(UDX_PC||undefined); }
+function udxPCSee(x){ if(!R) return; const O=udxPCObjs(), L=(x.ids||[]).map(i=>O.find(v=>udxPCId(v)===i)).filter(Boolean); if(!L.length) return; const o=L[0], B=udxPCBox(L);
+  R.multi=null; R.sel=o.kind==='it'?{id:o.id,k:o.k}:{st:o.gid};
+  Object.assign(orbit,{tx:B.x,tz:B.z,r:Math.max(10,Math.max(B.hx,B.hz)*3.2),phi:.9}); camUpdate(); scheduleBuild(true); try{ refreshSel(); }catch(e){} }
+function udxPCAfter(msg){ save(); render(); if(msg) udxToast(msg); }
+document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('[data-pc]'); if(!b) return; e.preventDefault();
+  const a=b.dataset.pc, row=b.closest('[data-pck]'), key=row&&row.dataset.pck, x=key?udxPlanCheck().list.find(v=>v.key===key):null;
+  if(a==='all'){ const r=udxPCFixAll(); udxPCAfter(`✔ Đã sửa ${r.n} mục${r.left?` · còn ${r.left} mục cần xem tay${r.why?' ('+esc(r.why)+')':''}`:' · phương án ổn'}`); return; }
+  if(a==='unign'){ if(S.site) delete S.site.pcIgn; udxPCAfter(); return; }
+  if(!x) return;
+  if(a==='see'){ udxPCSee(x); return; }
+  if(a==='fix'){ const r=udxPCFix(x); if(r&&r.ok) udxPCAfter(x.type==='power'?`🔌 Đã thêm ${r.added||0} máy phát điện cạnh đồ hơi + dây điện vào danh sách hậu cần`:'✔ Đã sửa'); else udxToast('⚠ Chưa sửa tự động được: '+esc((r&&r.why)||'')); return; }
+  if(a==='ign'){ S.site.pcIgn=[...new Set([...(S.site.pcIgn||[]),x.key])]; udxPCAfter(); return; } });
+document.addEventListener('change',e=>{ const t=e.target; if(!t.dataset||!t.dataset.pcs) return; const v=parseFloat(String(t.value).replace(',','.')); if(!(v>0)) return;
+  S.site.pc={...udxPCSet(),[t.dataset.pcs]:v}; S.site.pc={...udxPCSet()}; udxPCAfter(); });
+/* va chạm giữa các khối cố định (sân khấu, bàn tiệc, FOH…): kiểm lại bằng khung thật (bỏ chùm tia đèn, bản sao instanced nằm ở gốc toạ độ) – tránh báo va chạm giả */
+function udxCollFix(){ if(!R||!R.coll||!R.coll.length) return; const fx=R.props.filter(o=>o.userData&&o.userData.fx&&o.userData.fx!=='zone'&&o.parent); if(fx.length<2) return;
+  const B={}; fx.forEach(o=>{ const b=meshBox(o); if(b.isEmpty()) return; b.expandByScalar(-.04); B[FXN[o.userData.fx]||o.userData.fx]=b; });
+  R.coll=R.coll.filter(s=>{ const p=String(s).split(' ↔ '); if(p.length!==2||!B[p[0]]||!B[p[1]]) return true; return B[p[0]].intersectsBox(B[p[1]]); }); }
+computeCollisions=(function(_c){ return function(){ const r=_c.apply(this,arguments); try{ udxCollFix(); }catch(e){ console.warn('coll',e); } try{ UDX_PC=udxPlanCheck(); udxPCDom(); }catch(e){ console.warn('pc',e); } return r; }; })(computeCollisions);
+header=(function(_h){ return function(){ _h.apply(this,arguments); try{ const n=(UDX_PC&&UDX_PC.list.length)||0; if(!n) return; const el=$('#hdWarn'); if(el){ el.textContent='⚠ '+(warnings().length+n); el.classList.remove('zero'); } }catch(e){} }; })(header);
+
+/* ---------- 4) XẾP BÀN TIỆC THEO SỐ KHÁCH (GALA) ----------
+   S.project.galaT = {guests, type:'round'|'long', dia, px, pz, aisle, front, stagger, cabaret, vip, order, prefix, perRow}.
+   Chưa bật (không có galaT) → tableLayout / buildNight cũ chạy y nguyên. Kích thước bàn ghế là ước tính để lập mặt bằng sơ bộ. */
+const UDX_GT_DEF={guests:null,type:'round',dia:1.8,px:null,pz:null,aisle:2.4,front:3.5,stagger:false,cabaret:false,vip:0,order:'row',prefix:'B',perRow:null};
+function udxGT(){ const t=S.project&&S.project.galaT; if(!t||typeof t!=='object') return null; const o={...UDX_GT_DEF}; Object.keys(t).forEach(k=>{ if(t[k]!==undefined&&t[k]!==null&&t[k]!=='') o[k]=t[k]; }); return o; }
+function udxTableLayout(){ const t=udxGT()||{...UDX_GT_DEF}, w=S.site.w, d=S.site.d, st=S.stage, seat=Math.max(1,S.seat|0);
+  const guests=Math.max(0,Math.round(+(t.guests??S.project.pax)||0)), round=t.type!=='long', dia=Math.max(1,Math.min(3,+t.dia||1.8)), rt=dia/2;
+  const ns=Math.ceil(seat/2), Lt=+(ns*.6+.4).toFixed(2), tw=.8;
+  const hx=round?rt+.7:tw/2+.62, hz=round?rt+.7:Lt/2+.15;           /* nửa vùng chiếm chỗ của 1 bàn (gồm ghế) */
+  const dpx=+(round?dia+1.5:2*hx+1.3).toFixed(2), dpz=+(round?dia+1.5:Lt+1.5).toFixed(2);
+  const px=Math.max(2*hx+.3,+t.px||dpx), pz=Math.max(2*hz+.3,+t.pz||dpz), A=Math.max(0,+t.aisle||0), half=w/2-1.5;
+  const cab=round&&!!t.cabaret, per=cab?Math.max(2,seat-Math.round(seat*.3)):seat;
+  const edge=-d/2+2+st.d; let z=edge+Math.max(1,+t.front||3.5);
+  /* hàng bàn VIP dài 2,4 m, 4 ghế quay về sân khấu */
+  const vip=[], nv=Math.max(0,Math.min(3,t.vip|0)), vL=2.4, vS=4;
+  const hv=Math.min(half,Math.max(vL+.3,st.w/2+2));   /* hàng VIP (đại biểu) trải theo bề ngang sân khấu */
+  for(let r=0;r<nv;r++){ const zc=z+.375, xs=[];
+    if(A>0){ for(let x=A/2+vL/2;x+vL/2<=hv+1e-6;x+=vL+.6) xs.push(x,-x); if(!xs.length) xs.push(A/2+vL/2,-(A/2+vL/2)); } else { const m=Math.max(1,Math.floor((2*hv+.6)/(vL+.6))); for(let j=0;j<m;j++) xs.push((j-(m-1)/2)*(vL+.6)); }
+    xs.sort((a,b)=>a-b).forEach(x=>vip.push({x:+x.toFixed(2),z:+zc.toFixed(2),row:-1,vip:true})); z+=2.7; }
+  const n=Math.ceil(Math.max(0,guests-vip.length*vS)/per);
+  const lim=Math.max(0,Math.round(+t.perRow||0));   /* tối đa bàn mỗi hàng (0 = tự theo bề ngang sân) */
+  const cols=odd=>{ let xs=[]; if(A>0){ for(let x=A/2+hx+(odd?px/2:0);x+hx<=half+1e-6;x+=px) xs.push(x,-x); }
+    else { let m=Math.floor((2*half-2*hx)/px+1e-6)+1; if(lim) m=Math.min(m,lim); if(odd) m-=1; for(let j=0;j<m;j++) xs.push((j-(m-1)/2)*px); }
+    if(lim&&xs.length>lim) xs=xs.sort((a,b)=>Math.abs(a)-Math.abs(b)||a-b).slice(0,lim); return xs.sort((a,b)=>a-b); };
+  const T=[], z0=z+hz; let r=0, cmax=0;
+  while(T.length<n&&r<500){ const xs=cols(!!t.stagger&&r%2===1); if(!xs.length) break; cmax=Math.max(cmax,xs.length); const left=n-T.length;
+    const use=left<xs.length?xs.slice().sort((a,b)=>Math.abs(a)-Math.abs(b)||a-b).slice(0,left).sort((a,b)=>a-b):xs;
+    use.forEach(x=>T.push({x:+x.toFixed(2),z:+(z0+r*pz).toFixed(2),row:r})); r++; }
+  const lastZ=T.length?T[T.length-1].z:vip.length?vip[vip.length-1].z:z0, back=d/2-3, fits=lastZ+hz<=back+1e-6, needD=fits?d:Math.ceil(d+(lastZ+hz-back));
+  const ord=t.order||'row', L=T.slice();
+  if(ord==='col') L.sort((a,b)=>a.x-b.x||a.z-b.z); else L.sort((a,b)=>a.row-b.row||(ord==='zig'&&a.row%2?b.x-a.x:a.x-b.x));
+  const pre=String(t.prefix??'B').slice(0,6); L.forEach((q,i)=>{ q.num=i+1; q.label=pre+(i+1); q.type=round?'round':'long'; });
+  vip.forEach((q,i)=>{ q.num=i+1; q.label='VIP '+(i+1); q.type='vip'; });
+  const all=[...vip,...L]; let x0=1e9,x1=-1e9,za=1e9,zb=-1e9;   /* khung bao thật của từng bàn (bàn VIP: ghế chỉ ở phía sau) */
+  all.forEach(q=>{ const ex=q.vip?[vL/2+.1,.4,.375+.62]:[hx,hz,hz]; x0=Math.min(x0,q.x-ex[0]); x1=Math.max(x1,q.x+ex[0]); za=Math.min(za,q.z-ex[1]); zb=Math.max(zb,q.z+ex[2]); });
+  if(!all.length){ x0=x1=za=zb=0; }
+  return {pos:L.map(q=>[q.x,q.z]),tables:all,n:L.length,nVip:vip.length,seats:L.length*per+vip.length*vS,seatsPer:per,guests,fits,rows:r,cols:cmax,lastZ,needD,
+    round,dia,rt,Lt,tw,hx,hz,px,pz,dpx,dpz,vL,vS,cab,cx:(x0+x1)/2,cz:(za+zb)/2,ext:{x0,x1,z0:za,z1:zb}}; }
+tableLayout=(function(_t){ return function(){ if(UDX_NOTAB) return {pos:[],fits:true,rows:0,cols:0,lastZ:0}; return udxGT()?udxTableLayout():_t.apply(this,arguments); }; })(tableLayout);
+galaInfo=(function(_g){ return function(){ const r=_g.apply(this,arguments); try{ if(udxGT()){ const L=udxTableLayout(); r.tables=L.n; r.vip=L.nVip; r.seats=L.seats; } }catch(e){} return r; }; })(galaInfo);
+warnings=(function(_w){ return function(){ let W=_w.apply(this,arguments);
+  if(S.mode!=='night') W=W.filter(x=>!/nằm ra ngoài mặt bằng\./.test(x));   /* đã có trong "Kiểm tra phương án" kèm nút sửa */
+  if(udxGT()&&S.project.gala){ W=W.filter(x=>!/^Không đủ chiều sâu cho/.test(x)); const L=udxTableLayout(); if(!L.fits) W.push(`Không đủ chiều sâu cho ${L.n+L.nVip} bàn tiệc (cần khoảng ${L.needD} m, mặt bằng có ${S.site.d} m).`); }
+  return W; }; })(warnings);
+suggestItems=(function(_s){ return function(){ const L0=_s.apply(this,arguments); const t=udxGT(); if(!t||!S.project.gala) return L0; const L=udxTableLayout();
+  L0.forEach(x=>{ if(x.area!=='Bàn tiệc') return;
+    if(/^Bàn tròn/.test(x.name)){ x.name=L.round?`Bàn tròn ${String(L.dia).replace('.',',')} m`:`Bàn dài ${String(L.Lt).replace('.',',')} × 0,8 m`; x.qty=L.n; }
+    else if(x.name==='Ghế'||x.name==='Áo ghế') x.qty=L.seats; else if(x.name==='Khăn bàn'||x.name==='Biển số bàn') x.qty=L.n+L.nVip; });
+  if(L.nVip){ const i=L0.findIndex(x=>x.area==='Bàn tiệc'); L0.splice(i<0?L0.length:i+1,0,{id:uid(),name:'Bàn VIP dài 2,4 m (4 ghế)',spec:'',qty:L.nVip,unit:'cái',calc:'fixed',area:'Bàn tiệc',owner:'',note:'',done:false,src:'auto'}); }
+  return L0; }; })(suggestItems);
+buildNight=(function(_b){ return function(W){ if(!udxGT()) return _b.apply(this,arguments); UDX_NOTAB=true; try{ _b.apply(this,arguments); } finally{ UDX_NOTAB=false; } udxBuildTables(W); }; })(buildNight);
+function udxBuildTables(W){ const L=udxTableLayout(), all=L.tables; if(!all.length) return;
+  const reg=all.filter(q=>q.type!=='vip'), vip=all.filter(q=>q.type==='vip'), dm=new THREE.Object3D(), ch=[];
+  reg.forEach(q=>{ if(L.round){ const m=L.seatsPer, rr=L.rt+.38;
+      for(let k=0;k<m;k++){ const a=L.cab?PI/2+(m>1?(k/(m-1)-.5)*(220*PI/180):0):(k+.5)/m*2*PI; ch.push([q.x+Math.cos(a)*rr,q.z+Math.sin(a)*rr,Math.atan2(Math.cos(a),Math.sin(a))]); } }
+    else { const nl=Math.ceil(S.seat/2), nr=S.seat-nl; [[-1,nl],[1,nr]].forEach(([s,c])=>{ for(let j=0;j<c;j++) ch.push([q.x+s*(L.tw/2+.32),q.z+(j-(c-1)/2)*.6,Math.atan2(s,0)]); }); } });
+  vip.forEach(q=>{ for(let j=0;j<L.vS;j++) ch.push([q.x+(j-(L.vS-1)/2)*.58,q.z+.375+.32,0]); });
+  const M=c=>new THREE.MeshStandardMaterial({color:LIN(c),roughness:.85}), inst=(geo,mt,P,rot)=>{ const m=new THREE.InstancedMesh(geo,mt,Math.max(1,P.length)); m.count=P.length;
+    if(!geo.boundingBox) geo.computeBoundingBox(); const bb=geo.boundingBox.clone(), U=new THREE.Box3(), tb=new THREE.Box3();
+    P.forEach((p,i)=>{ dm.position.set(p[0],0,p[1]); dm.rotation.set(0,rot?p[2]:0,0); dm.updateMatrix(); m.setMatrixAt(i,dm.matrix); U.union(tb.copy(bb).applyMatrix4(dm.matrix)); });
+    /* khung bao phủ mọi bản sao: không bị cắt khi camera không nhìn thấy gốc toạ độ, va chạm tính đúng chỗ */
+    if(P.length){ geo.boundingBox=U; geo.boundingSphere=U.getBoundingSphere(new THREE.Sphere()); }
+    m.instanceMatrix.needsUpdate=true; m.castShadow=true; m.receiveShadow=true; return m; };
+  const gCl=L.round?new THREE.CylinderGeometry(L.rt,L.rt+.1,.76,40,1):new THREE.BoxGeometry(L.tw,.76,L.Lt); gCl.translate(0,.38,0);
+  const gVip=new THREE.BoxGeometry(L.vL,.76,.75); gVip.translate(0,.38,0);
+  const gSeat=new THREE.BoxGeometry(.46,.47,.46); gSeat.translate(0,.235,0); const gBack=new THREE.BoxGeometry(.46,.52,.07); gBack.translate(0,.73,.2);
+  const gSash=new THREE.BoxGeometry(.48,.07,.48); gSash.translate(0,.4,0);
+  const gVase=new THREE.CylinderGeometry(.06,.09,.24,12); gVase.translate(0,.88,0); const gFl=new THREE.SphereGeometry(.17,14,10); gFl.translate(0,1.1,0);
+  const mCl=M('#f6f3ec'), mVip=M('#7a1d2a'), mCh=M('#faf8f2'), mSh=new THREE.MeshStandardMaterial({color:LIN('#cfa640'),roughness:.4,metalness:.35}), mFl=M('#e6a3bd'), mVs=new THREE.MeshStandardMaterial({color:LIN('#d8c690'),roughness:.35,metalness:.5});
+  const P=reg.map(q=>[q.x,q.z]), PV=vip.map(q=>[q.x,q.z]), PC=all.map(q=>[q.x,q.z]);
+  const x0=L.ext.x0, x1=L.ext.x1, z0=L.ext.z0, z1=L.ext.z1;
+  fxWrap(W,'tables',T=>{ if(P.length) T.add(inst(gCl,mCl,P)); if(PV.length) T.add(inst(gVip,mVip,PV));
+    T.add(inst(gSeat,mCh,ch,true)); T.add(inst(gBack,mCh,ch,true)); T.add(inst(gSash,mSh,ch,true)); T.add(inst(gVase,mVs,PC)); T.add(inst(gFl,mFl,PC));
+    all.forEach(q=>{ const l=label(q.label,'#fff',q.type==='vip'?'rgba(122,29,42,.92)':'rgba(11,16,32,.82)',.5); l.position.set(q.x,1.75,q.z); T.add(l); });
+    const hit=new THREE.Mesh(new THREE.BoxGeometry(Math.max(.5,x1-x0),1,Math.max(.5,z1-z0)),new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false})); hit.position.set((x0+x1)/2,.5,(z0+z1)/2);
+    hit.userData.udxT={tables:all.map(q=>({x:q.x,z:q.z,label:q.label,type:q.type})),cx:(x0+x1)/2,cz:(z0+z1)/2,rt:L.rt,tw:L.tw,Lt:L.Lt,vL:L.vL}; T.add(hit);
+    return {cx:(x0+x1)/2,cz:(z0+z1)/2}; });
+  const fz=Math.min(z1+2.5,S.site.d/2-2); fxWrap(W,'foh',F=>{ F.add(box(3,1.1,2,mat(0x2a2f45),0,.55,fz)); const l=label('FOH','#fff','rgba(124,140,255,.9)',.7); l.position.set(0,2.4,fz); F.add(l); }); }
+/* mặt bằng 2D: vẽ từng bàn + số bàn lên trên khối bàn tiệc */
+plan2dDraw=(function(_p){ return function(cv,k){ const r=_p.apply(this,arguments); try{ if(cv&&S.mode==='night'&&udxGT()&&PLAN.tf&&R) udxPlanTables(cv.getContext('2d'),k||1); }catch(e){ console.warn('plan tables',e); } return r; }; })(plan2dDraw);
+function udxPlanTables(ctx,k){ const g=R.props.find(o=>o.userData&&o.userData.fx==='tables'); if(!g) return; let hit=null; g.traverse(o=>{ if(o.userData&&o.userData.udxT) hit=o; }); if(!hit) return;
+  const D=hit.userData.udxT, {sc,ox,oz}=PLAN.tf, v=new THREE.Vector3(); g.updateMatrixWorld(true); const ry=g.rotation.y||0;
+  D.tables.forEach(q=>{ v.set(q.x-D.cx,0,q.z-D.cz); g.localToWorld(v); const X=ox+v.x*sc, Z=oz+v.z*sc; ctx.save(); ctx.translate(X,Z); ctx.rotate(-ry);
+    ctx.fillStyle=q.type==='vip'?'#f3d6da':'#ffffff'; ctx.strokeStyle=q.type==='vip'?'#7a1d2a':'#8a6d3b'; ctx.lineWidth=1.2*k;
+    if(q.type==='round'){ ctx.beginPath(); ctx.arc(0,0,Math.max(2*k,D.rt*sc),0,PI*2); ctx.fill(); ctx.stroke(); }
+    else { const W2=(q.type==='vip'?D.vL:D.tw)*sc, H2=(q.type==='vip'?.75:D.Lt)*sc; ctx.fillRect(-W2/2,-H2/2,W2,H2); ctx.strokeRect(-W2/2,-H2/2,W2,H2); }
+    const fs=Math.min(12*k,Math.max(7*k,D.rt*sc*.8)); if(D.rt*sc>=6*k||q.type!=='round'){ ctx.fillStyle='#1c2238'; ctx.font=`700 ${fs}px sans-serif`; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText(q.label,0,0); }
+    ctx.restore(); }); }
+function udxGTHTML(){ const t=udxGT();
+  if(!t) return `<div class="card udxgt" id="udxGT"><b>🍽 Xếp bàn tiệc theo số khách</b><p class="note" style="margin:6px 0 8px">Đang dùng cách xếp cũ (bàn tròn 1,8 m, lưới đều). Bật để chọn bàn tròn / bàn dài, đường kính, khoảng cách, lối đi giữa, xếp so le, cabaret, hàng VIP và cách đánh số bàn. Dự án cũ giữ nguyên cho tới khi bấm.</p><button class="btn pri" data-gt="on">Bật xếp bàn chi tiết</button></div>`;
+  const L=udxTableLayout(), sb=(k,v,l)=>`<button data-gtv="${k}" data-v="${v}" class="${String(t[k])===String(v)?'on':''}">${l}</button>`, f1=v=>String(v).replace('.',',');
+  const num=(k,l,mn,mx,stp,ph)=>`<label class="f"><span>${l}</span><input type="number" data-gtk="${k}" min="${mn}" max="${mx}" step="${stp}" value="${S.project.galaT[k]??''}" placeholder="${esc(ph??'')}"></label>`;
+  const selx=(k,l,opts)=>`<label class="f"><span>${l}</span><select data-gtsel="${k}">${opts.map(([v,x])=>`<option value="${v}" ${String(t[k])===String(v)?'selected':''}>${x}</option>`).join('')}</select></label>`;
+  return `<div class="card udxgt" id="udxGT">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b>🍽 Xếp bàn tiệc theo số khách</b><button class="btn sm" data-gt="off" title="Trở lại cách xếp cũ">Về cách cũ</button></div>
+  <div class="grid2" style="margin-top:8px">${num('guests','Số khách gala',1,5000,1,S.project.pax+' (theo số người)')}<label class="f"><span>Ghế mỗi bàn</span><select data-gtseat>${[6,8,10,12].map(n=>`<option value="${n}" ${S.seat===n?'selected':''}>${n} ghế</option>`).join('')}</select></label></div>
+  <div class="f" style="margin-top:8px"><span>Kiểu bàn</span><div class="seg" style="width:max-content">${sb('type','round','◯ Bàn tròn')}${sb('type','long','▭ Bàn dài')}</div></div>
+  ${L.round?`<div class="f" style="margin-top:8px"><span>Đường kính bàn</span><div class="seg" style="width:max-content">${[1.5,1.6,1.8,2].map(v=>sb('dia',v,f1(v)+' m')).join('')}</div></div>`:`<p class="note" style="margin:6px 0 0">Bàn dài ${f1(L.Lt)} × 0,8 m (theo ${S.seat} ghế, 2 bên), đặt vuông góc với sân khấu.</p>`}
+  <div class="grid2" style="margin-top:8px">${num('px','Tâm bàn cách nhau – ngang (m)',1.5,10,.1,'tự động '+f1(L.dpx))}${num('pz','Tâm bàn cách nhau – dọc (m)',1.5,12,.1,'tự động '+f1(L.dpz))}</div>
+  <div class="grid2" style="margin-top:8px">${num('aisle','Lối đi giữa (m, 0 = không có)',0,8,.1,'2,4')}${num('front','Hàng đầu cách mép sân khấu (m)',1,15,.1,'3,5')}</div>
+  <div class="grid2" style="margin-top:8px">${selx('vip','Hàng bàn VIP dài phía trước',[[0,'Không có'],[1,'1 hàng'],[2,'2 hàng']])}${selx('order','Đánh số bàn',[['row','Theo hàng, trái → phải'],['zig','Theo hàng, zíc zắc'],['col','Theo cột, từ sân khấu ra sau']])}</div>
+  <div class="grid2" style="margin-top:8px"><label class="f row"><span>Xếp so le</span><input type="checkbox" data-gtc="stagger" ${t.stagger?'checked':''}></label>${L.round?`<label class="f row"><span>Cabaret – bỏ ghế quay lưng sân khấu</span><input type="checkbox" data-gtc="cabaret" ${t.cabaret?'checked':''}></label>`:'<div></div>'}</div>
+  <div class="grid2" style="margin-top:8px">${num('perRow','Tối đa bàn mỗi hàng',1,60,1,'tự theo bề ngang sân')}<label class="f"><span>Tiền tố số bàn</span><input type="text" data-gtk="prefix" maxlength="6" value="${esc(t.prefix)}"></label></div>
+  <div class="grid3" style="margin-top:10px">${stat('Bàn khách',L.n)}${stat('Bàn VIP',L.nVip||'–')}${stat('Bàn × hàng',L.cols+' × '+L.rows)}${stat('Tổng ghế',L.seats.toLocaleString('vi-VN'))}${stat('Khách',L.guests.toLocaleString('vi-VN'))}${stat('Ghế dư',Math.max(0,L.seats-L.guests))}</div>
+  ${L.fits?'':`<div class="warn">⚠ <span>Không đủ chiều sâu sân cho ${L.n+L.nVip} bàn: cần khoảng ${L.needD} m, sân đang ${S.site.d} m. <button class="btn sm" data-gt="fit">Nới sân cho vừa bàn</button></span></div>`}
+  <p class="note" style="margin:8px 0 0">${L.cab?`Cabaret: mỗi bàn ${L.seatsPer}/${S.seat} ghế, chỉ xếp ở nửa bàn phía xa sân khấu để không ai quay lưng. `:''}Kích thước bàn ghế, khoảng cách là ước tính để lập mặt bằng sơ bộ.</p></div>`; }
+function udxGTSet(k,v){ if(!S.project.galaT) S.project.galaT={}; if(v===''||v==null) delete S.project.galaT[k]; else S.project.galaT[k]=v; save(); render(); }
+document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('[data-gt],[data-gtv]'); if(!b) return; e.preventDefault();
+  if(b.dataset.gtv){ const k=b.dataset.gtv, v=b.dataset.v; udxGTSet(k,k==='dia'?+v:v); return; }
+  const a=b.dataset.gt; if(a==='on'){ S.project.galaT={}; save(); render(); udxToast('🍽 Đã bật xếp bàn chi tiết · chỉnh số khách, kiểu bàn, lối đi ở thẻ này'); }
+  else if(a==='off'){ delete S.project.galaT; save(); render(); }
+  else if(a==='fit'){ const L=udxTableLayout(); if(!L.fits){ S.site.d=Math.min(1000,L.needD); save(); render(); udxToast(`Đã nới chiều sâu sân lên ${S.site.d} m`); } } });
+document.addEventListener('change',e=>{ const t=e.target, D=t.dataset||{};
+  if(D.gtk){ if(D.gtk==='prefix') return udxGTSet('prefix',String(t.value).slice(0,6)); const v=String(t.value).trim().replace(',','.'); return udxGTSet(D.gtk,v===''?'':Math.max(0,+v||0)); }
+  if(D.gtsel) return udxGTSet(D.gtsel,D.gtsel==='vip'?+t.value:t.value);
+  if(D.gtc) return udxGTSet(D.gtc,!!t.checked);
+  if(D.gtseat!==undefined){ S.seat=Math.max(1,Math.min(30,+t.value||10)); save(); render(); } });
+vProject=(function(_v){ return function(){ let h=_v.apply(this,arguments); try{ if(udxGT()&&S.project.gala){ const L=udxTableLayout(); h=h.replace(/(<small>Bàn gala<\/small><b>)[^<]*(<\/b>)/,`$1${L.n+L.nVip}$2`); } }catch(e){} return h; }; })(vProject); VIEWS.project=vProject;
+
+/* ---------- 3) TRÌNH CHIẾU: camera tự bay qua từng trạm game / khu vực ---------- */
+/* màn hình dọc (điện thoại): khung nhìn hẹp ngang → lùi camera xa hơn cho vừa khu cần xem */
+function udxAspK(){ const vp=$('#vp'), a=vp&&vp.clientHeight?vp.clientWidth/vp.clientHeight:1.6; return a<1.2?Math.min(2.2,Math.pow(1.3/a,.75)):1; }
+const TOUR={on:false,k:1,stops:[],i:0,ph:'move',t0:0,from:null,paused:false,end:false,raf:0,move:2600,hold:4300,save:null};
+function udxFxPos(n){ if(S.fx&&S.fx[n]&&S.fx[n].del) return null; const g=R&&R.props.find(o=>o.userData&&o.userData.fx===n); return g?{x:g.position.x,z:g.position.z}:null; }
+/* cụm đạo cụ đặt tự do: gom theo khu (it.area); khu "Chung" thì mỗi món lớn (≥ 2,5 m hoặc đồ hơi có quạt) là một điểm dừng */
+function udxTourClusters(mode,SG){ const names=new Set((SG||[]).map(g=>g.name)), A={}, out=[];
+  (S.items||[]).forEach(it=>{ if(!it.place||(it.place.mode||'day')!==mode||it.fig||it.src==='pc-power'||it.area===UDX_FIGA||names.has(it.area)) return; normPlace(it);
+    let b; try{ b=baseSize(modelOf(it)); }catch(e){ b={x:1,y:1,z:1}; } const bx=+b.x||1, bz=+b.z||1, air=udxAirInfo(modelOf(it)), area=it.area||'Chung';
+    if(area==='Chung'&&!(Math.max(bx,bz)>=2.5||(air&&air.fans>0))) return;
+    const k=area==='Chung'?'#'+it.id:area, c=A[k]||(A[k]={title:area==='Chung'?it.name:area,items:[],pts:[]}); if(!c.items.includes(it.name)) c.items.push(it.name);
+    it.place.inst.forEach(q=>c.pts.push([+q.x||0,+q.z||0,bx*(+q.sx||1),bz*(+q.sz||1)])); });
+  Object.values(A).slice(0,10).forEach((c,i)=>{ let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9; c.pts.forEach(([x,z,bx,bz])=>{ x0=Math.min(x0,x-bx/2); x1=Math.max(x1,x+bx/2); z0=Math.min(z0,z-bz/2); z1=Math.max(z1,z+bz/2); });
+    const ext=Math.max(x1-x0,z1-z0); out.push({id:'c:'+i,title:c.title,sub:udxClip(c.items.slice(0,4).join(', ')+(c.items.length>4?'…':''),140),tx:(x0+x1)/2,tz:(z0+z1)/2,r:Math.max(10,Math.min(70,ext*1.2+6)),theta:i%2?.5:-.5,phi:1.0,drift:i%2?.22:-.22}); });
+  return out; }
+function udxTourStops(mode){ mode=mode==='night'?'night':'day'; const w=S.site.w, d=S.site.d, m=Math.max(w,d), P=S.project, st=[];
+  const info=[P.client,P.place,udxDate(P.date)].filter(Boolean).join(' · ');
+  st.push({id:'all',title:(P.name||'Phương án')+(mode==='night'?' – Gala tối':''),sub:[info,mode==='night'?'':`${P.pax} người · ${teamCount()} đội`].filter(Boolean).join(' — '),tx:0,tz:0,r:m*1.05,theta:.62,phi:.92,drift:.22});
+  if(mode==='day'){
+    const gt=udxFxPos('gate'); if(gt) st.push({id:'gate',title:'Cổng chào',sub:'Lối vào chương trình'+(P.client?' · '+P.client:''),tx:gt.x,tz:gt.z-4,r:17,theta:.18,phi:1.16,drift:-.16});
+    const zn=udxFxPos('zone'); if(zn){ const wg=warmGames().map(g=>g.name); st.push({id:'zone',title:'Khu tập kết · khởi động',sub:(wg.length?wg.join(', ')+' · ':'')+`${teamCount()} đội tập trung theo cờ`,tx:zn.x,tz:zn.z,r:Math.min(30,Math.max(16,w*.45)),theta:-.4,phi:1.02,drift:.2}); }
+    ensurePositions(); const SG=[...stationGames(),...finalGames()];
+    SG.forEach((g,i)=>{ const p=S.positions[g.id]; if(!p) return; const fin=g.cat==='tong', ext=Math.max(g.area[0],g.area[1]);
+      st.push({id:'st:'+g.id,title:fin?'Game tổng · '+g.name:`Trạm ${i+1} · ${g.name}`,sub:udxClip(`${(CATS[g.cat]||{}).l||''} · ${g.dur} phút · ${g.area[0]}×${g.area[1]} m — ${g.desc||''}`,170),tx:p.x,tz:p.z,r:Math.max(12,Math.min(60,ext*1.15+7)),theta:i%2?-.55:.55,phi:.98,drift:i%2?-.25:.25}); });
+    udxTourClusters('day',SG).forEach(c=>st.push(c));
+    st.push({id:'top',title:'Mặt bằng tổng thể',sub:`Sân ${w} × ${d} m · ${SG.length} trạm game · ${(S.items||[]).length} hạng mục đạo cụ`,tx:0,tz:0,r:m*1.18,theta:0,phi:.04,drift:0});
+  } else {
+    const sg=S.stage, sp=udxFxPos('stage')||{x:0,z:-d/2+2+sg.d/2};
+    st.push({id:'stage',title:'Sân khấu gala',sub:`Sân khấu ${udxF1(sg.w)} × ${udxF1(sg.d)} m · màn LED ${udxF1(sg.ledW)} × ${udxF1(sg.ledH)} m`,tx:sp.x,tz:sp.z,r:Math.max(16,sg.w*1.45),theta:.12,phi:1.2,drift:-.18});
+    const tb=udxFxPos('tables'); if(tb){ const t=udxGT(), L=tableLayout(); let n=0, zs=[];
+      if(t){ n=L.n+L.nVip; zs=L.tables.map(q=>q.z); } else { n=(L.pos||[]).length; zs=(L.pos||[]).map(q=>q[1]); }
+      const zc=zs.length?(Math.min(...zs)+Math.max(...zs))/2:tb.z, back=(zs.length?Math.max(...zs):tb.z)+(tb.z-zc)+2.2, ext=zs.length?Math.max(...zs)-Math.min(...zs)+4:10;
+      st.push({id:'tables',title:'Khu bàn tiệc',sub:t?`${n} bàn · ${L.seats.toLocaleString('vi-VN')} ghế · ${L.guests.toLocaleString('vi-VN')} khách`:`${n} bàn × ${S.seat} ghế`,tx:tb.x,tz:tb.z,r:Math.max(14,Math.min(80,ext*1.25+8)),theta:.55,phi:.86,drift:.2});
+      { const z0=Math.min(sp.z-sg.d/2-1,zs.length?Math.min(...zs)+(tb.z-zc):sp.z), z1=back, span=Math.max(z1-z0,sg.w,(()=>{ const L2=tableLayout(); return t?L2.ext.x1-L2.ext.x0:16; })());
+        Object.assign(st[0],{tx:(sp.x+tb.x)/2,tz:(z0+z1)/2+span*.06,r:Math.max(22,span*1.32),phi:.86}); }
+      const rr=Math.max(10,back-sp.z); st.push({id:'guest',title:'Góc nhìn từ bàn khách cuối',sub:'Khách ngồi cuối khán phòng nhìn lên sân khấu và màn LED',tx:sp.x,tz:sp.z,r:rr,theta:0,phi:Math.acos(Math.min(.98,3.2/rr)),drift:.06}); }
+    udxTourClusters('night',[]).forEach(c=>st.push(c));
+    st.push({id:'top',title:'Mặt bằng gala nhìn từ trên',sub:`Sân ${w} × ${d} m`,tx:0,tz:0,r:m*1.18,theta:0,phi:.04,drift:0}); }
+  return st; }
+function udxTourUI(){ const vw=$('#vpwrap'); if(!vw) return; let c=$('#udxTour'); if(!c){ c=document.createElement('div'); c.id='udxTour'; vw.appendChild(c); }
+  c.innerHTML='<div class="tcap"><small id="udxTn"></small><b id="udxTt"></b><span class="ts" id="udxTs"></span><i class="tbar"><i id="udxTb"></i></i><div class="tend" id="udxTe" hidden></div></div>';
+  let k=$('#udxTourCtl'); if(!k){ k=document.createElement('div'); k.id='udxTourCtl'; vw.appendChild(k); }
+  k.innerHTML='<button data-tour="prev" title="Điểm trước (←)">◀</button><button data-tour="pause" id="udxTp" title="Tạm dừng / chạy tiếp (phím cách)">❚❚</button><button data-tour="next" title="Điểm sau (→)">▶</button><button data-tour="stop" title="Thoát (Esc)">✕</button>'; }
+function udxTourCap(){ const s=TOUR.stops[TOUR.i]; if(!s) return; const q=id=>document.getElementById(id);
+  if(q('udxTn')) q('udxTn').textContent=`${TOUR.i+1} / ${TOUR.stops.length}`; if(q('udxTt')) q('udxTt').textContent=s.title; if(q('udxTs')) q('udxTs').textContent=s.sub||'';
+  if(q('udxTp')) q('udxTp').textContent=TOUR.paused&&!TOUR.end?'▶':'❚❚';
+  const e=q('udxTe'); if(e){ e.hidden=!TOUR.end; e.innerHTML=TOUR.end?`<button class="pri" data-tour="again">↻ Xem lại</button>${S.mode==='day'&&S.project.gala?'<button data-tour="gala">☾ Xem tiếp Gala tối</button>':''}${S.mode==='night'?'<button data-tour="day">☀ Xem phần Team building</button>':''}<button data-tour="stop">✕ Thoát</button>`:''; } }
+function udxTourBar(u){ const b=document.getElementById('udxTb'); if(b) b.style.width=Math.round(Math.max(0,Math.min(1,u))*100)+'%'; }
+function udxTourGo(i){ TOUR.k=udxAspK(); TOUR.i=Math.max(0,Math.min(TOUR.stops.length-1,i)); TOUR.ph='move'; TOUR.t0=performance.now(); TOUR.end=false; TOUR.from={tx:orbit.tx,tz:orbit.tz,r:orbit.r,theta:orbit.theta,phi:orbit.phi}; udxTourCap(); }
+const udxEase=u=>u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2;
+function udxTourTick(now){ if(!TOUR.on) return; TOUR.raf=requestAnimationFrame(udxTourTick); if(TOUR.paused) return; now=now||performance.now();
+  const s=TOUR.stops[TOUR.i]; if(!s) return; const el=now-TOUR.t0;
+  if(TOUR.ph==='move'){ const u=Math.min(1,el/TOUR.move), e=udxEase(u), f=TOUR.from; let dth=s.theta-f.theta; dth=Math.atan2(Math.sin(dth),Math.cos(dth));
+    const sr=s.r*(TOUR.k||1), lift=Math.sin(PI*u)*Math.min(.35*Math.max(f.r,sr),Math.hypot(s.tx-f.tx,s.tz-f.tz)*.35);   /* bay vòng lên giữa đường */
+    orbit.tx=f.tx+(s.tx-f.tx)*e; orbit.tz=f.tz+(s.tz-f.tz)*e; orbit.r=f.r+(sr-f.r)*e+lift; orbit.theta=f.theta+dth*e; orbit.phi=f.phi+(s.phi-f.phi)*e; camUpdate(); udxTourBar(0);
+    if(u>=1){ TOUR.ph='hold'; TOUR.t0=now; } }
+  else { const u=Math.min(1,el/TOUR.hold); orbit.theta=s.theta+(s.drift||0)*u; camUpdate(); udxTourBar(u);
+    if(u>=1){ if(TOUR.i<TOUR.stops.length-1) udxTourGo(TOUR.i+1); else { TOUR.paused=true; TOUR.end=true; udxTourCap(); } } } }
+function udxTourStart(){ if(!R){ udxToast('Khung 3D chưa chạy trên máy này'); return; } udxTourStop(true); const stops=udxTourStops(S.mode); if(!stops.length) return;
+  TOUR.save={tx:orbit.tx,tz:orbit.tz,r:orbit.r,theta:orbit.theta,phi:orbit.phi,mode:S.mode}; TOUR.stops=stops; TOUR.on=true; TOUR.paused=false; TOUR.end=false;
+  if(R){ R.sel=null; R.multi=null; scheduleBuild(true); } document.body.classList.add('udx-full','udx-touring'); resize(); udxTourUI(); udxTourGo(0); cancelAnimationFrame(TOUR.raf); TOUR.raf=requestAnimationFrame(udxTourTick); }
+function udxTourStop(silent){ const was=TOUR.on; TOUR.on=false; cancelAnimationFrame(TOUR.raf); $('#udxTour')?.remove(); $('#udxTourCtl')?.remove(); document.body.classList.remove('udx-touring');
+  if(!UDX_VIEW) document.body.classList.remove('udx-full'); if(!was) return; resize(); if(!silent&&TOUR.save&&!UDX_VIEW){ const {mode,...o}=TOUR.save; if(mode&&S.mode!==mode){ S.mode=mode; saveUI(); scheduleBuild(true); render(); } Object.assign(orbit,o); camUpdate(); } }
+function udxTourMode(m){ TOUR.end=false; TOUR.paused=true; S.mode=m; saveUI(); scheduleBuild(true); render();
+  setTimeout(()=>{ if(buildTimer){ clearTimeout(buildTimer); buildTimer=null; build(); } TOUR.stops=udxTourStops(m); TOUR.paused=false; udxTourGo(0); },180); }
+document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('[data-tour]'); if(!b) return; e.preventDefault(); e.stopPropagation(); const a=b.dataset.tour;
+  if(a==='stop') return udxTourStop(); if(a==='pause'){ if(TOUR.end) return; TOUR.paused=!TOUR.paused; if(!TOUR.paused) udxTourGo(TOUR.i); else udxTourCap(); return; }
+  if(a==='next'){ TOUR.paused=false; udxTourGo(TOUR.i+1); return; } if(a==='prev'){ TOUR.paused=false; udxTourGo(TOUR.i-1); return; }
+  if(a==='again'){ TOUR.paused=false; udxTourGo(0); return; } if(a==='gala') return udxTourMode('night'); if(a==='day') return udxTourMode('day'); },true);
+document.addEventListener('keydown',e=>{ if(!TOUR.on) return; if(e.key==='Escape'){ e.preventDefault(); udxTourStop(); } else if(e.key===' '){ e.preventDefault(); if(!TOUR.end){ TOUR.paused=!TOUR.paused; if(!TOUR.paused) udxTourGo(TOUR.i); else udxTourCap(); } }
+  else if(e.key==='ArrowRight'){ e.preventDefault(); TOUR.paused=false; udxTourGo(TOUR.i+1); } else if(e.key==='ArrowLeft'){ e.preventDefault(); TOUR.paused=false; udxTourGo(TOUR.i-1); } },true);
+/* người xem tự kéo xoay khung 3D trong lúc trình chiếu → tạm dừng, bấm ▶ để chạy tiếp */
+document.addEventListener('pointerdown',e=>{ if(!TOUR.on||TOUR.paused) return; const vp=$('#vp'); if(vp&&vp.contains(e.target)){ TOUR.paused=true; udxTourCap(); } },true);
+
+/* ---------- 2) BÀN GIAO 1 NÚT: bộ ảnh gửi khách + link xem 3D trên điện thoại ----------
+   Link: <studio>#xem=<dữ liệu phương án nén, mã base64url>. Phần sau dấu # không gửi lên máy chủ, mở bằng chính studio (chế độ chỉ xem,
+   không ghi gì vào dự án của máy đang mở). Mẫu tự nhập (u_…) và ảnh tự tải lên không đi kèm link → hiện mẫu gần đúng. */
+const udxB64u=u=>{ let s=''; for(let i=0;i<u.length;i+=0x8000) s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000)); return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''); };
+const udxUnB64u=t=>{ t=String(t).replace(/-/g,'+').replace(/_/g,'/'); while(t.length%4) t+='='; const b=atob(t), u=new Uint8Array(b.length); for(let i=0;i<b.length;i++) u[i]=b.charCodeAt(i); return u; };
+async function udxPack(obj){ const u=new TextEncoder().encode(JSON.stringify(obj));
+  if(window.CompressionStream){ try{ const buf=await new Response(new Blob([u]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer(); return 'z'+udxB64u(new Uint8Array(buf)); }catch(e){ console.warn('nén',e); } }
+  return 'j'+udxB64u(u); }
+async function udxUnpack(t){ t=String(t||''); const k=t[0], u=udxUnB64u(t.slice(1));
+  if(k==='z'){ if(!window.DecompressionStream) throw new Error('nodecomp'); const buf=await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer(); return JSON.parse(new TextDecoder().decode(buf)); }
+  if(k==='j') return JSON.parse(new TextDecoder().decode(u)); throw new Error('badlink'); }
+function udxShareData(){ const o={}; PKEYS.forEach(k=>{ if(S[k]!=null) o[k]=clone(S[k]); }); compactProject(o);
+  (o.items||[]).forEach(it=>['owner','note','done','spec'].forEach(k=>delete it[k]));
+  if(o.site){ delete o.site.pano; delete o.site.pcIgn; }
+  const strip=v=>{ if(Array.isArray(v)) return v.map(strip); if(v&&typeof v==='object'){ Object.keys(v).forEach(k=>{ const x=v[k]; if(typeof x==='string'&&x.length>3000) delete v[k]; else v[k]=strip(x); }); } return v; };
+  return {v:1,m:S.mode==='night'?'night':'day',p:strip(o)}; }
+function udxShareBase(){ const L=location; if(/^https?:$/.test(L.protocol)&&!/(^|\.)claude\.(ai|site)$|claudeusercontent|anthropic|^localhost$|^127\./.test(L.hostname)) return L.origin+L.pathname; return 'https://studio.udika.com.vn/'; }
+async function udxShareLink(){ return udxShareBase()+'#xem='+(await udxPack(udxShareData())); }
+const udxU8=u=>{ const b=atob(u.split(',')[1]||''), a=new Uint8Array(b.length); for(let i=0;i<b.length;i++) a[i]=b.charCodeAt(i); return a; };
+function udxFit(x,t,mw){ t=String(t||''); if(x.measureText(t).width<=mw) return t; while(t.length>1&&x.measureText(t+'…').width>mw) t=t.slice(0,-1); return t+'…'; }
+function udxCaption(x,w,h,s){ const k=w/1920, bh=190*k, g=x.createLinearGradient(0,h-bh,0,h); g.addColorStop(0,'rgba(6,9,22,0)'); g.addColorStop(.55,'rgba(6,9,22,.72)'); g.addColorStop(1,'rgba(6,9,22,.86)');
+  x.fillStyle=g; x.fillRect(0,h-bh,w,bh); x.textBaseline='alphabetic'; x.textAlign='left'; x.fillStyle='#fff'; x.font=`800 ${44*k}px "Be Vietnam Pro",system-ui,sans-serif`; x.fillText(udxFit(x,s.title,w*.68),48*k,h-80*k);
+  x.font=`500 ${23*k}px "Be Vietnam Pro",system-ui,sans-serif`; x.fillStyle='rgba(255,255,255,.88)'; x.fillText(udxFit(x,s.sub||'',w*.7),48*k,h-40*k);
+  x.textAlign='right'; x.font=`800 ${26*k}px "Be Vietnam Pro",system-ui,sans-serif`; x.fillStyle='#ff7a45'; x.fillText('UDIKA',w-48*k,h-80*k);
+  x.font=`500 ${19*k}px "Be Vietnam Pro",system-ui,sans-serif`; x.fillStyle='rgba(255,255,255,.8)'; x.fillText(udxFit(x,S.project.name||'',w*.24),w-48*k,h-44*k); x.textAlign='left'; }
+async function udxBloomReady(){ if(THREE.EffectComposer&&THREE.UnrealBloomPass) return true;
+  try{ await Promise.race([(async()=>{ for(const p of ['shaders/CopyShader.js','postprocessing/EffectComposer.js','postprocessing/ShaderPass.js','postprocessing/RenderPass.js','shaders/LuminosityHighPassShader.js','postprocessing/UnrealBloomPass.js']) await loadScriptOnce('https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/'+p); })(),new Promise((_,rj)=>setTimeout(()=>rj(new Error('timeout')),5000))]); }catch(e){}
+  return !!(THREE.EffectComposer&&THREE.UnrealBloomPass); }
+function udxShot(s,w,h,bloom){ const r=R.renderer, cam=R.camera, host=$('#vp'), pr=r.getPixelRatio(), cw=Math.max(1,host.clientWidth), ch=Math.max(1,host.clientHeight), asp=cam.aspect; let url='';
+  Object.assign(orbit,{tx:s.tx,tz:s.tz,r:s.r,theta:s.theta+(s.drift||0)*.5,phi:s.phi}); camUpdate(); const hid=hideForPhoto();
+  try{ r.setPixelRatio(1); r.setSize(w,h,false); cam.aspect=w/h; cam.updateProjectionMatrix(); r.shadowMap.needsUpdate=true;
+    if(bloom&&S.mode==='night'){ try{ const comp=new THREE.EffectComposer(r); comp.setPixelRatio(1); comp.setSize(w,h); comp.addPass(new THREE.RenderPass(R.scene,cam)); comp.addPass(new THREE.UnrealBloomPass(new THREE.Vector2(w,h),.85,.45,.72)); comp.render(); }catch(e){ r.render(R.scene,cam); } }
+    else r.render(R.scene,cam);
+    const c=document.createElement('canvas'); c.width=w; c.height=h; const x=c.getContext('2d'); x.fillStyle='#0b1020'; x.fillRect(0,0,w,h); x.drawImage(r.domElement,0,0,w,h); udxCaption(x,w,h,s); url=c.toDataURL('image/jpeg',.9); }
+  catch(e){ console.warn('shot',e); }
+  hid.forEach(o=>o.visible=true); r.setPixelRatio(pr); r.setSize(cw,ch,false); cam.aspect=asp; cam.updateProjectionMatrix(); wake3D(300); return url; }
+function udxPickShots(L,max,night){ const by=id=>L.find(s=>s.id===id), out=[], add=id=>{ const s=by(id); if(s&&!out.includes(s)) out.push(s); };
+  if(night){ ['all','stage','tables','guest'].forEach(add); L.filter(s=>/^c:/.test(s.id)).forEach(s=>out.push(s)); return out.slice(0,max); }
+  ['all','top','gate'].forEach(add); L.filter(s=>/^(st|c):/.test(s.id)).forEach(s=>out.push(s)); add('zone'); return out.slice(0,max); }
+async function udxSheet(shots){ const W=1920, pad=56, gap=24, cols=3, tw=(W-2*pad-(cols-1)*gap)/cols, th=Math.round(tw*9/16), cap=62, head=270, rows=Math.ceil(shots.length/cols), H=head+rows*(th+cap+gap)+96;
+  const c=document.createElement('canvas'); c.width=W; c.height=H; const x=c.getContext('2d'), P=S.project, F='"Be Vietnam Pro",system-ui,sans-serif';
+  const g=x.createLinearGradient(0,0,0,H); g.addColorStop(0,'#0b1020'); g.addColorStop(1,'#141c3d'); x.fillStyle=g; x.fillRect(0,0,W,H);
+  x.fillStyle='#ff7a45'; x.font=`800 22px ${F}`; x.fillText('UDIKA EVENT STUDIO  ·  PHƯƠNG ÁN 3D GỬI KHÁCH',pad,72);
+  x.fillStyle='#fff'; x.font=`800 56px ${F}`; x.fillText(udxFit(x,P.name||'Phương án',W-2*pad),pad,142);
+  x.fillStyle='#c9d1ee'; x.font=`500 26px ${F}`; x.fillText(udxFit(x,[P.client,P.place,udxDate(P.date)].filter(Boolean).join('  ·  ')||' ',W-2*pad),pad,188);
+  const SG=[...stationGames(),...finalGames()], chips=[`${(+P.pax||0).toLocaleString('vi-VN')} người`,`${teamCount()} đội`,`${SG.length} trạm game`,`Sân ${S.site.w} × ${S.site.d} m`,`${(S.items||[]).length} hạng mục đạo cụ`];
+  if(P.gala){ try{ const t=udxGT(), L=tableLayout(); chips.push(t?`Gala ${L.n+L.nVip} bàn · ${L.seats} ghế`:`Gala ${(L.pos||[]).length} bàn`); }catch(e){} }
+  let cx=pad; x.font=`600 21px ${F}`; chips.forEach(t=>{ const wd=x.measureText(t).width+28; x.fillStyle='rgba(255,255,255,.08)'; x.strokeStyle='rgba(255,255,255,.22)'; x.lineWidth=1.5; x.beginPath(); if(x.roundRect) x.roundRect(cx,212,wd,38,19); else x.rect(cx,212,wd,38); x.fill(); x.stroke(); x.fillStyle='#fff'; x.fillText(t,cx+14,238); cx+=wd+10; });
+  for(let i=0;i<shots.length;i++){ const s=shots[i], col=i%cols, row=Math.floor(i/cols), X=pad+col*(tw+gap), Y=head+row*(th+cap+gap); let im=null; try{ im=await loadImg(s.url); }catch(e){}
+    x.save(); x.beginPath(); if(x.roundRect) x.roundRect(X,Y,tw,th,12); else x.rect(X,Y,tw,th); x.clip(); x.fillStyle='#1c2547'; x.fillRect(X,Y,tw,th); if(im) x.drawImage(im,X,Y,tw,th); x.restore();
+    x.fillStyle='#fff'; x.font=`700 23px ${F}`; x.fillText(udxFit(x,`${i+1}. ${s.title}`,tw),X,Y+th+32); x.fillStyle='#9aa6cc'; x.font=`500 17px ${F}`; x.fillText(udxFit(x,s.sub||'',tw),X,Y+th+56); }
+  x.fillStyle='#c9d1ee'; x.font=`500 22px ${F}`; x.fillText('Xem 3D xoay được trên điện thoại: mở link UDIKA gửi kèm (có nút ▶ Trình chiếu).',pad,H-44);
+  x.textAlign='right'; x.fillStyle='#8f99bd'; x.font=`500 18px ${F}`; const dd=new Date(); x.fillText(`Lập ngày ${String(dd.getDate()).padStart(2,'0')}/${String(dd.getMonth()+1).padStart(2,'0')}/${dd.getFullYear()}`,W-pad,H-44); x.textAlign='left';
+  return c.toDataURL('image/jpeg',.88); }
+async function udxHandover(){ if(!R){ noteModal('Chưa bàn giao được','Khung 3D chưa chạy trên máy này nên chưa chụp được ảnh.'); return; } udxTourStop(true);
+  modal(`<h2 style="margin-top:0">📦 Bàn giao cho khách</h2><p class="note" id="udxHP">Đang chuẩn bị…</p><div class="udxhbar"><i id="udxHB"></i></div>`);
+  const prog=(t,f)=>{ const p=document.getElementById('udxHP'); if(p) p.textContent=t; const b=document.getElementById('udxHB'); if(b) b.style.width=Math.round(f*100)+'%'; }, tick=()=>new Promise(r=>setTimeout(r,30));
+  const mode0=S.mode, sel0=R.sel, multi0=R.multi, orb0={tx:orbit.tx,tz:orbit.tz,r:orbit.r,theta:orbit.theta,phi:orbit.phi}, sh=R.sun.shadow, om=sh.mapSize.x, shots=[];
+  const big=liteOn()?2048:4096; const setSh=n=>{ if(R.sun.castShadow&&sh.mapSize.x!==n){ sh.mapSize.set(n,n); if(sh.map){ sh.map.dispose(); sh.map=null; } } };
+  const now=()=>{ if(buildTimer){ clearTimeout(buildTimer); buildTimer=null; } build(); };
+  try{ R.sel=null; R.multi=null; const plan=[['day',10]]; if(S.project.gala) plan.push(['night',4]); const total=plan.reduce((a,p)=>a+p[1],0); let done=0;
+    for(const [md,max] of plan){ prog(md==='day'?'Đang dựng cảnh Team building…':'Đang dựng cảnh Gala tối…',done/total); await tick();
+      S.mode=md; now(); await waitAssets(6000); now(); setSh(big); const bloom=md==='night'?await udxBloomReady():false;
+      const L=udxPickShots(udxTourStops(md),max,md==='night');
+      for(const s of L){ prog(`Đang chụp ảnh ${shots.length+1}: ${s.title}`,(done+.5)/total); await tick(); const url=udxShot(s,1920,1080,bloom); if(url&&url.length>200) shots.push({...s,url,mode:md}); done++; } }
+    prog('Đang ghép tờ tổng hợp và tạo link xem 3D…',.96); await tick();
+  }catch(e){ console.error(e); }
+  setSh(om); S.mode=mode0; R.sel=sel0; R.multi=multi0; now(); Object.assign(orbit,orb0); camUpdate(); R.shadowDirty=true; wake3D(600);
+  if(!shots.length){ noteModal('Chưa chụp được ảnh','Card đồ họa không trả về ảnh. Hãy mở khung 3D (nút "Chỉ 3D") rồi bấm 📦 Bàn giao lại.'); return; }
+  let sheet='', link='', err=''; try{ sheet=await udxSheet(shots); }catch(e){ console.warn(e); } try{ link=await udxShareLink(); }catch(e){ err=String(e&&e.message||e); }
+  const base=slugify(S.project.name), files=[], P=S.project, enc=s=>new TextEncoder().encode('\ufeff'+s);
+  if(sheet) files.push({name:'00-tong-hop.jpg',data:udxU8(sheet)});
+  shots.forEach((s,i)=>{ s.file=`${String(i+1).padStart(2,'0')}-${slugify(s.title)}.jpg`; files.push({name:s.file,data:udxU8(s.url)}); });
+  if(link) files.push({name:'xem-3d-tren-dien-thoai.html',data:new TextEncoder().encode(`<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Xem 3D – ${esc(P.name)}</title><style>body{font-family:system-ui,sans-serif;background:#0b1020;color:#fff;padding:28px;line-height:1.5}a{color:#ff7a45;font-size:20px;font-weight:700}</style></head><body><p>Đang mở phương án 3D <b>${esc(P.name)}</b>…</p><p><a href="${esc(link)}">Bấm vào đây nếu trang chưa tự mở</a></p><script>location.replace(${JSON.stringify(link)})<\/script></body></html>`)});
+  const custom=(S.items||[]).filter(i=>String(i.model||'').startsWith('u_')).length;
+  files.push({name:'THONG-TIN.txt',data:enc([`UDIKA Event Studio – ${P.name}`,[P.client,P.place,udxDate(P.date)].filter(Boolean).join(' · '),`${P.pax} người · ${teamCount()} đội · sân ${S.site.w} × ${S.site.d} m`,'',...shots.map((s,i)=>`${i+1}. ${s.title}${s.sub?' – '+s.sub:''}`),'',link?'Xem 3D trên điện thoại (mở bằng Chrome / Safari):\n'+link:'Chưa tạo được link xem 3D.'].join('\r\n'))});
+  const zip=makeZip(files); UDX_HAND={zip,sheet,link,shots,name:base+'-ban-giao.zip',files:files.map(f=>f.name)};
+  const long=link.length>8000, onStudio=udxShareBase()===location.origin+location.pathname;
+  modal(`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2 style="margin:0">📦 Bàn giao cho khách</h2><button class="btn sm" data-act="closemodal">Đóng</button></div>
+    ${sheet?`<img src="${sheet}" alt="Tờ tổng hợp" style="width:100%;border-radius:10px;margin:10px 0 6px">`:''}
+    <div class="btns"><button class="btn pri" data-hand="zip">⇩ Tải bộ ${shots.length} ảnh + tờ tổng hợp (.zip)</button>${navigator.share?'<button class="btn" data-hand="share">📤 Gửi ảnh + link</button>':''}</div>
+    <h3>Link xem 3D trên điện thoại</h3>
+    ${link?`<div class="udxlink"><input readonly id="udxHLink" value="${esc(link)}"><button class="btn sm" data-hand="copy">Sao chép</button><a class="btn sm" href="${esc(link)}" target="_blank" rel="noopener">Mở thử</a></div>
+    <p class="note" style="margin:6px 0 0">Khách mở link là xem 3D xoay được và có nút ▶ Trình chiếu, không cần tài khoản. Dữ liệu phương án nằm ngay trong link (${link.length.toLocaleString('vi-VN')} ký tự), không gửi lên máy chủ.${long?' Link khá dài: nếu ứng dụng chat cắt mất đuôi link, gửi file <b>xem-3d-tren-dien-thoai.html</b> trong gói .zip.':''}${custom?` ${custom} mẫu tự nhập không đi kèm link nên sẽ hiện mẫu gần đúng.`:''}${onStudio?'':' Link mở bằng studio.udika.com.vn – cần bản studio đã có tính năng này.'}</p>`:`<p class="note">Chưa tạo được link: ${esc(err)}</p>`}
+    <h3>Ảnh trong bộ (${shots.length})</h3><div class="udxshots">${shots.map(s=>`<a href="${s.url}" download="${esc(s.file)}" title="${esc(s.title)}"><img src="${s.url}" alt="${esc(s.title)}"></a>`).join('')}</div>
+    <p class="note" style="margin:0">Ảnh 1920 × 1080, có chú thích tên khu / trạm. Bấm vào ảnh để tải riêng từng ảnh.</p>`); }
+async function udxSaveBlob(name,blob){ if(DL){ try{ await DL.save({filename:name,data:blob}); return; }catch(e){ if(e&&e.code==='declined') return; } }
+  const u=URL.createObjectURL(blob), a=document.createElement('a'); a.href=u; a.download=name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(u),4000); }
+document.addEventListener('click',async e=>{ const b=e.target.closest&&e.target.closest('[data-hand]'); if(!b||!UDX_HAND) return; e.preventDefault(); const a=b.dataset.hand, H=UDX_HAND;
+  if(a==='zip') return udxSaveBlob(H.name,H.zip);
+  if(a==='copy'){ const i=document.getElementById('udxHLink'); try{ await navigator.clipboard.writeText(H.link); }catch(_){ if(i){ i.select(); document.execCommand('copy'); } } b.textContent='Đã chép ✓'; return; }
+  if(a==='share'){ const txt=`${S.project.name} – phương án 3D (UDIKA). Mở link để xem xoay 3D trên điện thoại:\n${H.link}`;
+    try{ const f=H.sheet?new File([dataURLtoBlob(H.sheet)],'tong-hop.jpg',{type:'image/jpeg'}):null;
+      if(f&&navigator.canShare&&navigator.canShare({files:[f]})) await navigator.share({files:[f],text:txt,title:S.project.name}); else await navigator.share({text:txt,title:S.project.name}); }catch(err){ if(err&&err.name!=='AbortError') udxToast('Chưa mở được bảng chia sẻ – dùng nút Sao chép link'); } } });
+
+/* ---------- Chế độ chỉ xem (mở từ link #xem=…) ---------- */
+function udxViewerGuards(){ if(window.__udxVG) return; window.__udxVG=true;
+  save=(function(_s){ return function(scene){ if(UDX_VIEW){ if(scene!==false) requestScene(); return; } return _s.apply(this,arguments); }; })(save);
+  saveUI=(function(_s){ return function(){ if(UDX_VIEW) return; return _s.apply(this,arguments); }; })(saveUI);
+  saveLocal=(function(_s){ return function(){ if(UDX_VIEW) return; return _s.apply(this,arguments); }; })(saveLocal);
+  remoteApply=(function(_s){ return function(){ if(UDX_VIEW) return; return _s.apply(this,arguments); }; })(remoteApply);
+  applyProject=(function(_s){ return function(){ if(UDX_VIEW) return; return _s.apply(this,arguments); }; })(applyProject);
+  /* chạm vào khung 3D chỉ để xoay / phóng to: tạm ẩn danh sách vật bấm được trong lúc xử lý sự kiện */
+  ['pointerdown','dblclick'].forEach(ev=>document.addEventListener(ev,e=>{ if(!UDX_VIEW||!R) return; const vp=$('#vp'); if(!vp||!vp.contains(e.target)) return;
+    const P0=R.props, S0=R.stations, tp=[], ts=[]; R.props=tp; R.stations=ts; setTimeout(()=>{ if(R.props===tp) R.props=P0; if(R.stations===ts) R.stations=S0; },0); },true)); }
+function udxViewerUI(){ const vw=$('#vpwrap'); if(!vw) return; $('#udxVBar')?.remove(); $('#udxVFoot')?.remove(); const P=S.project, b=document.createElement('div'); b.id='udxVBar';
+  b.innerHTML=`<div class="vbt"><span class="vbl">UDIKA</span><div class="vbn"><b>${esc(P.name||'Phương án')}</b><small>${esc([P.client,P.place,udxDate(P.date)].filter(Boolean).join(' · ')||'Phương án 3D')}</small></div></div>
+  <div class="vbb"><button class="vbp" data-udx="tour">▶ Trình chiếu</button>${P.gala?`<div class="seg"><button data-udxm="day" class="${S.mode==='day'?'on':''}">☀ Ban ngày</button><button data-udxm="night" class="${S.mode==='night'?'on':''}">☾ Gala</button></div>`:''}<div class="seg"><button data-udxc="3d">3D</button><button data-udxc="top">Từ trên</button></div></div>`;
+  vw.appendChild(b); const f=document.createElement('div'); f.id='udxVFoot'; f.innerHTML='<span>Kéo để xoay · chụm 2 ngón để phóng to</span><button data-udx="vsave" title="Lưu một bản sao vào studio trên máy này để chỉnh sửa">Lưu bản sao vào máy này</button>'; vw.appendChild(f); }
+function udxViewerOpen(D){ const p=D&&D.p; if(!p||typeof p!=='object'||!p.project) throw new Error('badlink');
+  UDX_VIEW={name:p.project.name||'Phương án',data:p}; const B=projectData('blank');
+  PKEYS.forEach(k=>{ S[k]=p[k]!=null?clone(p[k]):(k==='items'?[]:B[k]!==undefined?clone(B[k]):null); }); migrate();
+  S.mode=D.m==='night'?'night':'day'; if(R){ R.sel=null; R.multi=null; }
+  document.title=(p.project.name||'Phương án')+' – UDIKA 3D'; render(); scheduleBuild(true); udxViewerUI(); setTimeout(()=>{ resize(); camPreset('3d'); orbit.r*=udxAspK(); camUpdate(); },60); }
+function udxViewerFail(e){ UDX_VIEW=UDX_VIEW||{fail:true}; const vw=$('#vpwrap'); if(!vw) return; $('#udxVBar')?.remove(); const d=document.createElement('div'); d.id='udxVBar'; d.className='fail';
+  const old=/nodecomp/.test(String(e&&e.message));
+  d.innerHTML=`<div class="vbn" style="max-width:560px"><b style="font-size:18px">Không mở được phương án 3D</b><small style="white-space:normal;font-size:14px;margin:8px 0 12px">${old?'Trình duyệt này đã cũ nên chưa giải nén được link. Hãy mở link bằng Chrome hoặc Safari bản mới.':'Link có thể đã bị cắt mất đuôi khi gửi qua tin nhắn. Nhờ người gửi chép lại đủ link, hoặc gửi file xem-3d-tren-dien-thoai.html trong gói bàn giao.'}</small></div><button data-udx="vexit">Mở UDIKA Studio</button>`; vw.appendChild(d); }
+document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('[data-udx],[data-udxm],[data-udxc]'); if(!b) return; e.preventDefault(); const D=b.dataset;
+  if(D.udxm){ if(TOUR.on) udxTourStop(true); S.mode=D.udxm; scheduleBuild(true); render(); camPreset('3d'); orbit.r*=udxAspK(); camUpdate(); document.querySelectorAll('[data-udxm]').forEach(x=>x.classList.toggle('on',x.dataset.udxm===S.mode)); return; }
+  if(D.udxc){ camPreset(D.udxc); if(UDX_VIEW){ orbit.r*=udxAspK(); camUpdate(); } return; }
+  const a=D.udx; if(a==='tour') return udxTourStart(); if(a==='hand') return udxHandover();
+  if(a==='vexit'){ history.replaceState(null,'',location.pathname+location.search); location.reload(); return; }
+  if(a==='vsave'&&UDX_VIEW&&UDX_VIEW.data){ const id=uid(), snap=clone(UDX_VIEW.data); PKEYS.forEach(k=>{ if(snap[k]===undefined) snap[k]=clone(S[k]); }); snap.project.name=(snap.project.name||'Phương án')+' (bản nhận)'; snap.updatedAt=Date.now();
+    UDX_VIEW=null; PJ[id]=snap; S.cur=id; applyProject(id); save(); saveUI(); history.replaceState(null,'',location.pathname+location.search);
+    document.body.classList.remove('udx-viewer','udx-full'); $('#udxVBar')?.remove(); $('#udxVFoot')?.remove(); S.tab='site'; render(); scheduleBuild(true); setTimeout(resize,40); udxToast('Đã lưu bản sao vào studio trên máy này'); } });
+/* nút trên thanh công cụ 3D */
+(function(){ const ph=document.querySelector('.vtool [data-act="photo"]'); if(!ph) return;
+  const t=document.createElement('button'); t.className='tbtn'; t.dataset.udx='tour'; t.title='Trình chiếu: camera tự bay qua từng trạm game / khu vực'; t.textContent='▶ Trình chiếu';
+  const h=document.createElement('button'); h.className='tbtn'; h.dataset.udx='hand'; h.title='Bàn giao: bộ ảnh gửi khách + link xem 3D trên điện thoại'; h.textContent='📦 Bàn giao';
+  ph.after(t,h); })();
+vSite=(function(_v){ return function(){ let h=_v.apply(this,arguments);
+  try{ const i=h.indexOf('<h3>Cảnh báo ('); if(i>=0) h=h.slice(0,i)+udxPCHTML()+h.slice(i);
+    if(UDX_PC&&UDX_PC.list.length) h=h.replace('<span>Phương án hợp lệ, không có cảnh báo.</span>','<span>Không có cảnh báo khác ngoài các mục ở thẻ Kiểm tra phương án phía trên.</span>'); }catch(e){ console.warn('pc',e); }
+  h=h.replace('⇩ Xuất file 3D (.glb) cho Blender / Lumion</button>','⇩ Xuất file 3D (.glb) cho Blender / Lumion</button><button class="btn pri" data-udx="hand">📦 Bàn giao cho khách (ảnh + link 3D)</button><button class="btn" data-udx="tour">▶ Trình chiếu</button>');
+  if(S.mode==='night'&&S.project.gala){ try{ const a=h.indexOf('<h3>Sân khấu gala</h3>'), j=a>=0?h.indexOf('<div class="grid3">',a):-1; if(j>=0) h=h.slice(0,j)+udxGTHTML()+h.slice(j);
+      if(udxGT()) h=h.replace(/<label class="f"><span>Số ghế \/ bàn<\/span><select data-k="seat">[\s\S]*?<\/select><\/label>/,'<div></div>'); }catch(e){ console.warn('gt',e); } }
+  return h; }; })(vSite); VIEWS.site=vSite;
+/* mở từ link xem 3D: chặn ghi ngay lập tức, giải nén xong mới nạp phương án */
+(function(){ const m=/^#xem=([A-Za-z0-9_-]+)/.exec(location.hash||''); if(!m) return; udxViewerGuards(); UDX_VIEW={loading:true};
+  document.body.classList.add('udx-viewer','udx-full'); try{ resize(); }catch(e){}
+  udxUnpack(m[1]).then(D=>{ udxViewerOpen(D); }).catch(e=>{ console.warn('xem',e); udxViewerFail(e); }); })();
 </script>
 </body>
 </html>

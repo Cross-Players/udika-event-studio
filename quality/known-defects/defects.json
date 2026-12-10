@@ -343,5 +343,14 @@
   ],
   "quy_tac": "Cảnh minh họa từ ảnh chụp ngang dùng vân cát cắt từ ảnh và hình học bờ biển riêng. Giữ ảnh gốc và tọa độ đạo cụ. Các vị trí cảnh quan là ước tính. Luồng ảnh nhìn từ trên và bản vẽ giữ cách dựng hiện có.",
   "test": "t60"
+ },
+ {
+  "id": "KD-031",
+  "ten": "Bấm \"+ Dự án mới\" chọn mẫu bị lỗi, không tạo được dự án",
+  "vi_du": [
+   "09/12 21:40 (tìm thấy khi dựng ảnh kiểm thử đợt 36, có cả trên bản đang chạy): + Dự án mới → chọn mẫu → lỗi \"undefined is not valid JSON\", số dự án không tăng"
+  ],
+  "quy_tac": "mẫu dự án phải có đủ mọi khoá trong PKEYS (khoá thêm ở đợt sau như envDel, venue, bdLib để null), không lưu giá trị undefined",
+  "test": "t65"
  }
 ]
