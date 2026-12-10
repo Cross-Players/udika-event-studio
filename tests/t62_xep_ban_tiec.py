@@ -12,8 +12,13 @@ OLD="""()=>{ const {w,d}=S.site, st=S.stage, pitch=S.seat>10?3.6:3.3, aisle=2.4;
   for(let i=0;i<n;i++){ const r=Math.floor(i/cols), c=i%cols; const x=c<left?-(aisle/2+pitch/2+(left-1-c)*pitch):aisle/2+pitch/2+(c-left)*pitch; pos.push([x,z0+r*pitch]); }
   const lastZ=z0+(rows-1)*pitch; return JSON.stringify({pos,fits:lastZ<=d/2-4,rows,cols,lastZ}); }"""
 NOOV="""(L)=>{ const T=L.tables.filter(q=>q.type!=='vip'); let bad=0; for(let i=0;i<T.length;i++) for(let j=i+1;j<T.length;j++){ const a=T[i], b=T[j]; if(Math.abs(a.x-b.x)<2*L.hx-1e-6&&Math.abs(a.z-b.z)<2*L.hz-1e-6) bad++; } return bad; }"""
+# Đợt 37 (10/12): mở lần đầu nay là sân trống + chế độ Vẽ. Bài này kiểm chức năng của chế độ ⚙ Đầy đủ trên dự án mẫu Bãi biển + Gala
+#  → mở như máy đã chọn Đầy đủ và mẫu khởi đầu "beach" (localStorage udika_start_tpl).
+PRE37="(()=>{ try{ if(!localStorage.getItem('udika_start_tpl')) localStorage.setItem('udika_start_tpl','beach'); const k='teamstage_ui_v2', u=JSON.parse(localStorage.getItem(k)||'{}'); if(!u.ui){ u.ui='full'; localStorage.setItem(k,JSON.stringify(u)); } }catch(e){} })()"
+def menu_click(pg,sel):   # nút nằm trong bảng 📤 Xuất của thanh công cụ 3D
+  pg.click('[data-udxmenu="out"]'); pg.click('#udxMenuOut '+sel)
 with sync_playwright() as p:
-  b=p.chromium.launch(**CH,args=['--no-sandbox']); pg=b.new_page(viewport={'width':1400,'height':900}); errs=[]; pg.on('pageerror',lambda e:errs.append(str(e)))
+  b=p.chromium.launch(**CH,args=['--no-sandbox']); pg=b.new_page(viewport={'width':1400,'height':900}); pg.add_init_script(PRE37); errs=[]; pg.on('pageerror',lambda e:errs.append(str(e)))
   pg.route('**/*',lambda r: r.fulfill(body=mock,content_type='application/javascript') if 'three' in r.request.url else (r.abort() if r.request.url.startswith('http') else r.continue_()))
   pg.goto('file://'+R+'/index.html'); pg.wait_for_timeout(1500)
   pg.evaluate("()=>{ window.NOOV="+NOOV+"; S.project.gala=true; delete S.project.galaT; S.project.pax=300; S.seat=10; S.site.w=40; S.site.d=30; S.stage={w:12,d:5,h:1,ledW:10,ledH:4}; S.mode='night'; S.tab='site'; save(); render(); }")

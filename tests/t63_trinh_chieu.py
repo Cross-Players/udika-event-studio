@@ -7,22 +7,27 @@ mock=open(T+'mock.js').read(); ok=[]; bad=[]
 def check(name,cond,info=''):
   (ok if cond else bad).append(name); print(('ĐẠT  ' if cond else 'LỖI  ')+name, '' if cond else info)
 FF="""()=>{ TOUR.t0=performance.now()-1e7; udxTourTick(performance.now()); }"""
+# Đợt 37 (10/12): mở lần đầu nay là sân trống + chế độ Vẽ. Bài này kiểm chức năng của chế độ ⚙ Đầy đủ trên dự án mẫu Bãi biển + Gala
+#  → mở như máy đã chọn Đầy đủ và mẫu khởi đầu "beach" (localStorage udika_start_tpl).
+PRE37="(()=>{ try{ if(!localStorage.getItem('udika_start_tpl')) localStorage.setItem('udika_start_tpl','beach'); const k='teamstage_ui_v2', u=JSON.parse(localStorage.getItem(k)||'{}'); if(!u.ui){ u.ui='full'; localStorage.setItem(k,JSON.stringify(u)); } }catch(e){} })()"
+def menu_click(pg,sel):   # nút nằm trong bảng 📤 Xuất của thanh công cụ 3D
+  pg.click('[data-udxmenu="out"]'); pg.click('#udxMenuOut '+sel)
 with sync_playwright() as p:
-  b=p.chromium.launch(**CH,args=['--no-sandbox']); pg=b.new_page(viewport={'width':1400,'height':900}); errs=[]; pg.on('pageerror',lambda e:errs.append(str(e)))
+  b=p.chromium.launch(**CH,args=['--no-sandbox']); pg=b.new_page(viewport={'width':1400,'height':900}); pg.add_init_script(PRE37); errs=[]; pg.on('pageerror',lambda e:errs.append(str(e)))
   pg.route('**/*',lambda r: r.fulfill(body=mock,content_type='application/javascript') if 'three' in r.request.url else (r.abort() if r.request.url.startswith('http') else r.continue_()))
   pg.goto('file://'+R+'/index.html'); pg.wait_for_timeout(1500)
   a=pg.evaluate("""async()=>{ S.mode='day'; S.tab='site'; S.project.gala=true; S.games=['flash','keoco','ong','matthu','bubble']; S.positions={}; ensurePositions();
     S.items=S.items.filter(i=>!i.place); BASE.kt_obstacle14={x:14,y:4.5,z:3.5};
     S.items.push({id:'hz1',name:'Nhà hơi liên hoàn',qty:2,unit:'cái',calc:'fixed',area:'Khu đồ hơi',model:'kt_obstacle14',place:{mode:'day',inst:[{x:-10,z:-8,r:0,sx:1,sy:1,sz:1},{x:10,z:-8,r:0,sx:1,sy:1,sz:1}]}});
     save(); render(); await new Promise(r=>setTimeout(r,400)); const L=udxTourStops('day'), SG=[...stationGames(),...finalGames()];
-    return {t:L.map(s=>s.title),ids:L.map(s=>s.id),SG:SG.map((g,i)=>(g.cat==='tong'?'Game tổng · ':'Trạm '+(i+1)+' · ')+g.name),hz:L.find(s=>s.title==='Khu đồ hơi'),btn:!!document.querySelector('.vtool [data-udx="tour"]')&&!!document.querySelector('#panel [data-udx="tour"]')}; }""")
+    return {t:L.map(s=>s.title),ids:L.map(s=>s.id),SG:SG.map((g,i)=>(g.cat==='tong'?'Game tổng · ':'Trạm '+(i+1)+' · ')+g.name),hz:L.find(s=>s.title==='Khu đồ hơi'),btn:!!document.querySelector('#udxMenuOut [data-udx="tour"]')&&!!document.querySelector('#panel [data-udx="tour"]')}; }""")
   st=[t for i,t in zip(a['ids'],a['t']) if i.startswith('st:')]
   check('Lộ trình ban ngày: toàn cảnh → cổng chào → khu tập kết → từng trạm theo thứ tự → mặt bằng tổng thể', a['ids'][0]=='all' and a['ids'][1]=='gate' and a['ids'][2]=='zone' and a['ids'][-1]=='top', a['ids'])
   check('Đủ mọi trạm game, đánh số giống nhãn trạm trên cảnh 3D', st==a['SG'], [st,a['SG']])
   check('Cụm đạo cụ đặt tự do theo khu ("Khu đồ hơi") cũng là một điểm dừng, camera nhìn vào giữa cụm', a['hz'] and abs(a['hz']['tx'])<1e-6 and abs(a['hz']['tz']+8)<1e-6, a['hz'])
-  check('Có nút ▶ Trình chiếu ở thanh công cụ 3D và ở tab Mặt bằng', a['btn'])
+  check('Có nút ▶ Trình chiếu ở 📤 Xuất (thanh công cụ 3D) và ở tab Mặt bằng', a['btn'])
   o0=pg.evaluate("()=>({...orbit})")
-  pg.click('.vtool [data-udx="tour"]'); pg.wait_for_timeout(150)
+  menu_click(pg,'[data-udx="tour"]'); pg.wait_for_timeout(150)
   a=pg.evaluate("""()=>({on:TOUR.on,full:document.body.classList.contains('udx-full'),cap:document.getElementById('udxTt').textContent,n:document.getElementById('udxTn').textContent,ctl:[...document.querySelectorAll('#udxTourCtl [data-tour]')].map(b=>b.dataset.tour),side:getComputedStyle(document.querySelector('#side')).display,first:TOUR.stops[0].title})""")
   check('Bấm ▶ → toàn màn hình 3D (ẩn bảng bên), có chú thích tên điểm + số thứ tự, nút ◀ ⏸ ▶ ✕', a['on'] and a['full'] and a['side']=='none' and a['cap']==a['first'] and a['n'].startswith('1 /') and a['ctl']==['prev','pause','next','stop'], a)
   pg.evaluate(FF)

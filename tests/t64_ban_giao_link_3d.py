@@ -9,8 +9,13 @@ def check(name,cond,info=''):
   (ok if cond else bad).append(name); print(('ĐẠT  ' if cond else 'LỖI  ')+name, '' if cond else info)
 def route(pg): pg.route('**/*',lambda r: r.fulfill(body=mock,content_type='application/javascript') if 'three' in r.request.url else (r.abort() if r.request.url.startswith('http') else r.continue_()))
 DUMP="()=>JSON.stringify(Object.keys(localStorage).filter(k=>k.startsWith(LKEY)).sort().map(k=>[k,localStorage.getItem(k)]))"
+# Đợt 37 (10/12): mở lần đầu nay là sân trống + chế độ Vẽ. Bài này kiểm chức năng của chế độ ⚙ Đầy đủ trên dự án mẫu Bãi biển + Gala
+#  → mở như máy đã chọn Đầy đủ và mẫu khởi đầu "beach" (localStorage udika_start_tpl).
+PRE37="(()=>{ try{ if(!localStorage.getItem('udika_start_tpl')) localStorage.setItem('udika_start_tpl','beach'); const k='teamstage_ui_v2', u=JSON.parse(localStorage.getItem(k)||'{}'); if(!u.ui){ u.ui='full'; localStorage.setItem(k,JSON.stringify(u)); } }catch(e){} })()"
+def menu_click(pg,sel):   # nút nằm trong bảng 📤 Xuất của thanh công cụ 3D
+  pg.click('[data-udxmenu="out"]'); pg.click('#udxMenuOut '+sel)
 with sync_playwright() as p:
-  b=p.chromium.launch(**CH,args=['--no-sandbox']); ctx=b.new_context(viewport={'width':1400,'height':900},accept_downloads=True); pg=ctx.new_page(); errs=[]; pg.on('pageerror',lambda e:errs.append(str(e)))
+  b=p.chromium.launch(**CH,args=['--no-sandbox']); ctx=b.new_context(viewport={'width':1400,'height':900},accept_downloads=True); pg=ctx.new_page(); pg.add_init_script(PRE37); errs=[]; pg.on('pageerror',lambda e:errs.append(str(e)))
   route(pg); pg.goto('file://'+R+'/index.html'); pg.wait_for_timeout(1500)
   # ---------- dữ liệu trong link ----------
   a=pg.evaluate("""async()=>{ S.mode='day'; S.tab='site'; S.project.gala=true; S.project.name='Team building Biển xanh & Gala dinner'; S.items.forEach(i=>{ i.owner='Anh Nam'; i.note='ghi chú nội bộ'; });
@@ -22,7 +27,7 @@ with sync_playwright() as p:
   check('Link mở bằng studio.udika.com.vn khi đang chạy từ file trên máy, dữ liệu sau #xem=', a['pre'].startswith('https://studio.udika.com.vn/#xem=z') and a['len']<a['raw'], a)
   # ---------- bàn giao 1 nút ----------
   o0=pg.evaluate("()=>({...orbit,mode:S.mode})")
-  pg.click('.vtool [data-udx="hand"]'); pg.wait_for_function("()=>!!document.querySelector('[data-hand=\"zip\"]')",timeout=60000)
+  menu_click(pg,'[data-udx="hand"]'); pg.wait_for_function("()=>!!document.querySelector('[data-hand=\"zip\"]')",timeout=60000)
   a=pg.evaluate("""()=>({n:UDX_HAND.shots.length,files:UDX_HAND.files,zip:UDX_HAND.zip.size,modes:[...new Set(UDX_HAND.shots.map(s=>s.mode))],titles:UDX_HAND.shots.map(s=>s.title),
     link:document.getElementById('udxHLink').value===UDX_HAND.link&&UDX_HAND.link.includes('#xem=z'),btn:['[data-hand="zip"]','[data-hand="copy"]'].every(s=>!!document.querySelector(s)),thumbs:document.querySelectorAll('.udxshots img').length,
     mode:S.mode,o:{...orbit},sel:R.sel})""")

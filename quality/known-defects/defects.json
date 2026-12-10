@@ -352,5 +352,24 @@
   ],
   "quy_tac": "mẫu dự án phải có đủ mọi khoá trong PKEYS (khoá thêm ở đợt sau như envDel, venue, bdLib để null), không lưu giá trị undefined",
   "test": "t65"
+ },
+ {
+  "id": "KD-032",
+  "ten": "Mở phần mềm đã có sẵn trạm game, cổng chào, lều, sân khấu và đạo cụ – không phải sân trống",
+  "vi_du": [
+   "10/12 20:23 anh gửi ảnh mặc định: mẫu bãi biển 36×33 m có sẵn trạm game, cây dừa mọc đè lên trạm. Anh: \"khi mở phần mềm thì chỉ có sân trống chứ không có các vật thể sẵn\""
+  ],
+  "quy_tac": "mở lần đầu và \"+ Dự án mới\" mặc định = Sân trống: không game trạm, không đạo cụ, mọi vật dựng sẵn (FXN) ở trạng thái chưa đặt (S.fx[k].del); vật dựng sẵn đặt lại 1 chạm ở Mặt bằng › Vật dựng sẵn; mẫu có sẵn vẫn chọn được. Cảnh nền (cây, nhà, dừa) không mọc trong khu trạm game / đạo cụ / vật dựng sẵn.",
+  "test": "t66"
+ },
+ {
+  "id": "KD-033",
+  "ten": "Giao diện rối: thanh công cụ 4 hàng che ~40% khung 3D trên điện thoại, nút trùng nhau, tên đạo cụ dài như bản thử nghiệm",
+  "vi_du": [
+   "10/12 19:29 anh: \"có cần bỏ cái nào thừa trùng lặp nhau đi ko để cho nhẹ và không bị rối khi thiết kế\"",
+   "10/12 20:20 anh: \"mọi người vẫn đang bảo nhiều rút bị rối … họ chỉ cần vẽ thôi … đặt lại tên các đạo cụ cho ngắn lại và chuyên nghiệp chuẩn không hiện tại là nhìn như kiểu thử nghiệm\""
+  ],
+  "quy_tac": "chế độ ✏ Vẽ mặc định (3 tab), ⚙ Đầy đủ giữ mọi chức năng; thanh công cụ 3D 1 hàng (📤 Xuất, ⋯ Thêm), bảng chọn vật 1 hàng, cảnh quan chỉ ở 🌄 Nền; mỗi chức năng một chỗ. Tên mẫu trong kho ngắn (không ghi kích thước, chú thích trong tên), kích thước thành dòng riêng ghi ước tính / đo thật / chưa đối chiếu; tên cũ giữ để tìm và dùng lại; tên anh tự đổi trong kho được ưu tiên.",
+  "test": "t66"
  }
 ]

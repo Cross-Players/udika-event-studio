@@ -26,7 +26,7 @@ with sync_playwright() as p:
     S.envDel={'beach@4,8':1}; save(); const snap=snapshotProject(); out.envSaved=!!(snap.envDel&&snap.envDel['beach@4,8']);
     out.pkeys=PKEYS.includes('envDel');
     S.photoRes='3840x2160'; out.res=JSON.stringify(window.UDX_PHOTO); S.photoRes='';
-    out.resUI=sceneChips().includes('4K 3840 × 2160');
+    out.resUI=(()=>{ const r=document.querySelector('#udxMenuOut #udxres'); return !!r&&r.textContent.includes('4K 3840 × 2160'); })();   /* Đợt 37: độ phân giải ảnh chuyển sang 📤 Xuất */
     out.envChip=sceneChips().includes('Khôi phục 1 vật nền đã xoá');
     const unv=Object.keys(M3).find(k=>!M3[k].alias&&!M3[k].custom&&!(UDX_QA[k]&&/^AUTO_APPROVED/.test(UDX_QA[k].status))), okk=Object.keys(M3).find(k=>!M3[k].alias&&UDX_QA[k]&&/^AUTO_APPROVED/.test(UDX_QA[k].status)&&!UDX_QA[k].recheck); /* 20:30: mẫu duyệt luật cũ (recheck) không còn trong kho chính thức */
     delete S.libQaOnly; out.libDefaultHidesUnverified=!libMatch(unv)&&libMatch(okk); S.libQaOnly=false; out.libToggleShowsAll=libMatch(unv); delete S.libQaOnly;

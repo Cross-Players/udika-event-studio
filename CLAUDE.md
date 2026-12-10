@@ -44,3 +44,9 @@ Các bước bắt buộc:
 - Chọn nhiều (`R.multi`) ≠ nhóm (`inst.g`, lồng nhau qua `inst.gs`). Ctrl+C/V/D/G, Ctrl+Shift+G; bảng kéo vùng có 🗑 Xoá + ⧉ Nhân đôi.
 - Chiều cao địa điểm: tham khảo cho tới khi đo từ ảnh mặt đứng (`o.hm`, ≥ 2 ảnh lệch ≤ 10 % = đối chiếu).
 - Kiểm thử bắt buộc thêm: t52–t56 (gate).
+
+## Đợt 37 (10/12 21:10) – giao diện ✏ Vẽ / ⚙ Đầy đủ
+- Mặc định chế độ Vẽ (S.ui ≠ 'full'): 3 tab; chức năng nâng cao chỉ ẩn (`.udx-full-only`, `UDX_VE_OFF`), KHÔNG xoá. Thêm nút mới thì đặt vào 📤 Xuất / ⋯ Thêm (`#udxMenuOut`, `#udxMenuMore`), không thêm hàng mới vào thanh công cụ 3D.
+- Mở lần đầu / "+ Dự án mới" = sân trống (KD-032). Kiểm thử cần mẫu Bãi biển + Đầy đủ: init script đặt `localStorage udika_start_tpl='beach'` và `teamstage_ui_v2.ui='full'` (xem PRE37 trong t62–t64).
+- Tên kho: tên ngắn ở `UDX_SHORT` (mã → [tên, kích thước, ước tính]); tên dài cũ ở `UDX_LONG` (tìm được, dùng lại được). Tên anh tự đổi (LM[key].name) luôn ưu tiên. Mẫu mới: đặt tên ngắn ngay từ đầu, kích thước ghi vào dữ liệu, không ghi vào tên.
+

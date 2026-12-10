@@ -6,8 +6,11 @@ from playwright.sync_api import sync_playwright
 mock=open(T+'mock.js').read(); ok=[]; bad=[]
 def check(name,cond,info=''):
   (ok if cond else bad).append(name); print(('ĐẠT  ' if cond else 'LỖI  ')+name, '' if cond else info)
+# Đợt 37 (10/12): đổi tên tại chỗ trong kho là việc quản lý kho → chế độ ⚙ Đầy đủ (ở chế độ ✏ Vẽ bấm tên mẫu là đặt vào sân).
+FULL37="(()=>{ try{ const k='teamstage_ui_v2', u=JSON.parse(localStorage.getItem(k)||'{}'); if(!u.ui){ u.ui='full'; localStorage.setItem(k,JSON.stringify(u)); } }catch(e){} })()"
 with sync_playwright() as p:
   b=p.chromium.launch(**CH,args=['--no-sandbox']); ctx=b.new_context(viewport={'width':1400,'height':900}); pg=ctx.new_page(); errs=[]; pg.on('pageerror',lambda e:errs.append(str(e)))
+  pg.add_init_script(FULL37)
   ctx.route('**/*',lambda r: r.fulfill(body=mock,content_type='application/javascript') if 'three' in r.request.url else (r.abort() if r.request.url.startswith('http') else r.continue_()))
   pg.goto('file://'+R+'/index.html'); pg.wait_for_timeout(1500)
   # dự án cũ có món dùng mẫu sẽ đổi tên, món này mang tên riêng trong dự án
