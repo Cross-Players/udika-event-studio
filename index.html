@@ -3936,7 +3936,7 @@ function udxCourseCheck(g){ const J=g&&g.userData&&g.userData.udxCourse; if(!J) 
       nhấp đúp chọn riêng 1 chiếc trong nhóm, Shift + nhấp chọn nhiều.
    3) Hiện phiên bản ứng dụng, three.js, mã đối tượng, Asset ID và mã phiên bản mẫu đang dùng.
    4) Gỡ khỏi kho các mẫu trùng (vẫn dựng được trong dự án cũ, không xoá dữ liệu khách). ===== */
-const APP_VERSION='2026.12.10-2110';
+const APP_VERSION='2026.12.10-2220';
 function udxAssetVer(key){ const m=M3[key]; if(!m||!m.b) return '–'; const s=m.b.toString(); let h=2166136261; for(let i=0;i<s.length;i++){ h^=s.charCodeAt(i); h=Math.imul(h,16777619); } return (h>>>0).toString(16).padStart(8,'0').slice(0,6); }
 function udxIsApproved(key){ try{ return !!(LM[key]&&LM[key].approved); }catch(e){ return false; } }
 function udxApplyApprovals(){ try{ LM; }catch(e){ return; }
@@ -10907,6 +10907,165 @@ function udxLibTidy(){ const P=$('#panel'); if(!P) return; const ve=udxVe();
   P.querySelectorAll('.pcard[data-lib]').forEach(c=>{ const k=c.dataset.lib, m=M3[k]; if(m&&(m.pending||m.pendingNew||k.endsWith('__v2'))) c.classList.add('udx-full-only');
     c.querySelectorAll('.sbadge').forEach(s=>{ if(/^Placeholder$/.test(s.textContent.trim())){ s.textContent='Mẫu tạm'; } }); }); }
 document.addEventListener('input',e=>{ if(e.target&&e.target.id==='libn'&&udxVe()) setTimeout(()=>{ try{ udxLibTidy(); }catch(_){} },0); });
+
+/* ===================== ĐỢT 38 (10/12/2026 21:36 – 21:48) – NHÌN THẬT HƠN =====================
+   Anh gửi 4 ảnh phối cảnh (21:36): "giải pháp nào để cho đạo cụ ở trong kho nó nhìn thật hơn không bị ảo"; 21:48: "nhìn cho thật là được".
+   So cùng kiểu bố trí với ảnh anh gửi: UDIKA ảo chủ yếu do ánh sáng và nền, không phải hình khối:
+   cỏ xanh nõn chuối phẳng lì, bóng ngắn và nhạt, đồ không có bóng tiếp đất (như lơ lửng), PVC hơi mờ như giấy, cạnh răng cưa, nền trơn xám.
+   1) Ánh sáng ban ngày: nắng thấp hơn → bóng dài, đậm hơn; ánh sáng trời dịu hơn → khối rõ.
+   2) Mặt cỏ / cỏ sân bóng / cát vẽ lại màu tự nhiên, nhiều lớp chi tiết + lớp loang lớn chống lặp ô.
+   3) Bối cảnh gọn (mặc định, máy yếu): trời có mây + mặt cỏ / cát chạy tới chân trời (vẫn nhẹ) thay cho nền xám.
+   4) Bóng tiếp đất mềm dưới chân mọi đạo cụ và vật dựng sẵn (tính theo phần chạm đất – cổng hơi có bóng ở 2 chân), đi theo khi kéo.
+   5) Chất liệu đúng thực tế (docs mục 8 + 8b): bạt PVC bán bóng có vân dệt, vải / cờ / lưới mờ. Không sửa hình khối, không đổi mô hình.
+   6) Ảnh chụp, ảnh bàn giao: dựng nhiều lượt cộng dồn (nắng xê dịch rất nhỏ, lệch dưới 1 điểm ảnh) → cạnh mịn, bóng mềm. */
+const UDX38_OK=()=>typeof THREE!=='undefined'&&THREE.REVISION==='128'&&!!R;
+const UDX_NATURAL=['grass','turf','beach'];
+/* ---------- 2) mặt cỏ / cát tự nhiên ---------- */
+function udxTileBlot(x,S0,px,py,r,col){ for(const ox of [-S0,0,S0]) for(const oy of [-S0,0,S0]){ const g=x.createRadialGradient(px+ox,py+oy,0,px+ox,py+oy,r); g.addColorStop(0,col); g.addColorStop(1,col.replace(/[\d.]+\)$/,'0)')); x.fillStyle=g; x.fillRect(px+ox-r,py+oy-r,r*2,r*2); } }
+function udxGroundTex38(type){ const N=512, c=document.createElement('canvas'); c.width=c.height=N; const x=c.getContext('2d'), r=rnd2(type==='beach'?77:type==='turf'?55:33), R_=(a,b)=>a+r()*(b-a);
+  if(type==='grass'||type==='turf'){
+    x.fillStyle=type==='turf'?'#4b8a34':'#557f35'; x.fillRect(0,0,N,N);
+    for(let i=0;i<160;i++) udxTileBlot(x,N,r()*N,r()*N,R_(8,34),r()<.5?`rgba(64,98,36,${R_(.12,.26).toFixed(2)})`:`rgba(122,146,66,${R_(.08,.18).toFixed(2)})`);   /* vệt nhỏ trong ô; vệt lớn nằm ở lớp loang riêng để không lộ ô lặp */
+    if(type==='turf'){ x.fillStyle='rgba(255,255,255,.035)'; x.fillRect(0,0,N,N/2); }
+    for(let i=0;i<26000;i++){ const g=R_(80,165)|0, px=r()*N, py=r()*N, h=R_(2.5,7); x.strokeStyle=`rgba(${g*.52|0},${g},${g*.3|0},${R_(.35,.7).toFixed(2)})`; x.lineWidth=R_(.7,1.4);
+      x.beginPath(); x.moveTo(px,py); x.lineTo(px+R_(-1.6,1.6),py-h); x.stroke(); }
+    for(let i=0;i<900;i++){ x.fillStyle=`rgba(${R_(150,190)|0},${R_(150,175)|0},${R_(80,110)|0},${R_(.25,.5).toFixed(2)})`; x.fillRect(r()*N,r()*N,1.4,1.4); }   /* lá khô, đất lấm tấm */
+  } else {
+    x.fillStyle='#d6c29b'; x.fillRect(0,0,N,N);
+    for(let i=0;i<140;i++) udxTileBlot(x,N,r()*N,r()*N,R_(10,40),r()<.5?`rgba(196,170,124,${R_(.12,.26).toFixed(2)})`:`rgba(232,218,188,${R_(.12,.26).toFixed(2)})`);
+    for(let k=0;k<22;k++){ const y0=k*N/22+R_(-4,4); x.strokeStyle=`rgba(170,140,96,${R_(.10,.2).toFixed(2)})`; x.lineWidth=R_(1.2,2.4); x.beginPath();
+      for(let i=0;i<=N;i+=8) x.lineTo(i,y0+Math.sin(i/N*PI*2*3+k)*5+Math.sin(i/N*PI*2*7+k*1.7)*2); x.stroke(); }   /* gợn cát do gió (khép vòng theo chiều ngang) */
+    for(let i=0;i<30000;i++){ const g=R_(150,245)|0; x.fillStyle=`rgba(${g},${g*.88|0},${g*.66|0},${R_(.25,.6).toFixed(2)})`; const s=R_(.8,1.8); x.fillRect(r()*N,r()*N,s,s); }
+  }
+  const t=new THREE.CanvasTexture(c); t.wrapS=t.wrapT=THREE.RepeatWrapping; t.encoding=THREE.sRGBEncoding; t.anisotropy=8; return t; }
+groundTex=(function(_g){ return function(type){ if(UDX_NATURAL.includes(type)&&!(GTEX[type]&&GTEX[type].userData&&GTEX[type].userData.d38)){ try{ const t=udxGroundTex38(type); t.userData={d38:1}; GTEX[type]=t; return t; }catch(e){ console.warn('mặt sân 38',e); } } return _g.apply(this,arguments); }; })(groundTex);
+/* lớp loang lớn (nhân màu, không nhận ánh sáng) phủ sân + 24 m xung quanh: xoá cảm giác lặp ô */
+let UDX_MACRO=null;
+function udxMacroTex(){ if(UDX_MACRO) return UDX_MACRO; const N=512, c=document.createElement('canvas'); c.width=c.height=N; const x=c.getContext('2d'), r=rnd2(901);
+  x.fillStyle='#fff'; x.fillRect(0,0,N,N);
+  for(let i=0;i<120;i++){ const px=r()*N, py=r()*N, rr=20+r()*110, dark=r()<.62, a=(dark?.10:.06)+r()*.12; udxTileBlot(x,N,px,py,rr,dark?`rgba(150,160,120,${a.toFixed(2)})`:`rgba(255,240,200,${a.toFixed(2)})`); }
+  const t=new THREE.CanvasTexture(c); t.wrapS=t.wrapT=THREE.RepeatWrapping; t.encoding=THREE.sRGBEncoding; return UDX_MACRO=t; }
+buildGround=(function(_b){ return function(W,night){ const r=_b.apply(this,arguments); try{ if(UDX38_OK()&&UDX_NATURAL.includes(gndOf())){ const {w,d}=S.site, WW=Math.max(w+48,260), DD=Math.max(d+48,260);
+    const t=udxMacroTex().clone(); t.needsUpdate=true; t.repeat.set(WW/70,DD/70);
+    const m=new THREE.MeshBasicMaterial({map:t,blending:THREE.MultiplyBlending,transparent:true,depthWrite:false,fog:false,toneMapped:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1});
+    const p=new THREE.Mesh(new THREE.PlaneGeometry(WW,DD),m); p.rotation.x=-PI/2; p.position.y=.008; p.renderOrder=2; p.raycast=()=>{}; Object.assign(p.userData,{noshadow:true,nomerge:true,nobox:true,udxMacro:true}); W.add(p); } }catch(e){ console.warn('loang 38',e); } return r; }; })(buildGround);
+/* ---------- 3) bối cảnh gọn: trời + mặt sân tự nhiên tới chân trời ---------- */
+buildSurround=(function(_b){ return function(W,night){ const n0=W.children.length; const r=_b.apply(this,arguments);
+  try{ if(UDX38_OK()&&plainOn()&&UDX_NATURAL.includes(gndOf())){ const added=W.children.slice(n0), og=added.find(o=>o.isMesh&&o.geometry&&o.geometry.parameters&&o.geometry.parameters.width===900);
+      if(og){ const big=Math.max(S.site.w,S.site.d), type=gndOf(), tx=groundTex(type).clone(); tx.needsUpdate=true; const rep={turf:10}[type]||6; tx.repeat.set(900/rep,900/rep);
+        og.material.dispose(); og.material=new THREE.MeshStandardMaterial({map:tx,color:night?0x555a66:0xffffff,roughness:type==='turf'?.95:.95,metalness:0}); og.position.y=-0.06; og.receiveShadow=true; og.userData.noshadow=false;   /* cùng chất liệu với mặt sân → không lộ ranh sáng tối */
+        const sky=addSky(W,night,type==='beach'); sky.userData.udxPlainSky=true; R.hdrNow=null; const fc=night?0x0b1226:0xdfe7ee; R.scene.fog=new THREE.Fog(fc,big*2.2,big*7.5);
+        } } }catch(e){ console.warn('bối cảnh gọn 38',e); } return r; }; })(buildSurround);
+/* ---------- 1) nắng thấp hơn, bóng dài và đậm hơn ---------- */
+applyShadows=(function(_a){ return function(night){ const r=_a.apply(this,arguments); try{ if(UDX38_OK()&&!night&&R.sun&&!(R.hdrNow&&R.hdrNow.sunDir)&&!(surrOf()==='hall'&&!plainOn())){
+    const s=R.sun, t=s.target.position, d=s.position.clone().sub(t), L=d.length(); d.y*=.6; d.setLength(L); s.position.copy(t).add(d); s.intensity*=1.15; R.hemi.intensity*=.66;
+    const m=Math.max(S.site.w,S.site.d)*0.75+12, c=s.shadow.camera; c.far=m*5; c.updateProjectionMatrix(); s.shadow.normalBias=.02; try{ syncOuter(); }catch(e){} } }catch(e){ console.warn('nắng 38',e); } return r; }; })(applyShadows);
+/* ---------- 4) bóng tiếp đất ---------- */
+let UDX_BLOBTEX=null;
+function udxBlobTex(){ if(UDX_BLOBTEX) return UDX_BLOBTEX; const N=128, c=document.createElement('canvas'); c.width=c.height=N; const x=c.getContext('2d');
+  x.fillStyle='#fff'; x.fillRect(0,0,N,N); const g=x.createRadialGradient(N/2,N/2,N*.08,N/2,N/2,N/2); g.addColorStop(0,'rgba(112,112,112,1)'); g.addColorStop(.4,'rgba(150,150,150,.9)'); g.addColorStop(.72,'rgba(212,212,212,.55)'); g.addColorStop(1,'rgba(255,255,255,0)');
+  x.fillStyle=g; x.fillRect(0,0,N,N); const t=new THREE.CanvasTexture(c); t.encoding=THREE.sRGBEncoding; return UDX_BLOBTEX=t; }
+/* phần chạm đất của một vật (trong hệ toạ độ của vật): các cụm điểm đỉnh nằm dưới 35 cm, bỏ tấm phẳng lớn (thảm, sân, bạt trải) */
+function udxFootprint(o){ if(o.userData.udxFp!==undefined) return o.userData.udxFp; const out=[]; try{
+  o.updateMatrixWorld(true); const inv=new THREE.Matrix4().copy(o.matrixWorld).invert(), v=new THREE.Vector3(), w=new THREE.Vector3(), m=new THREE.Matrix4(), mi=new THREE.Matrix4(), cell=.4, occ=new Map(), oy=o.position.y;
+  let ymax=-1e9; const add=(lx,lz)=>{ const k=Math.round(lx/cell)+','+Math.round(lz/cell); occ.set(k,1); };
+  o.traverse(me=>{ if(!me.isMesh||me.visible===false||!me.geometry||me.userData.nobox||me.userData.noshadow&&me.userData.flat) return; const mt=me.material; if(mt&&(Array.isArray(mt)?mt[0]:mt).transparent) return;
+    const g=me.geometry, P=g.attributes&&g.attributes.position; if(!P||!P.count) return; if(!g.boundingBox) g.computeBoundingBox(); const bb=g.boundingBox, sz=new THREE.Vector3(); bb.getSize(sz);
+    const flat=sz.y<.12*Math.max(sz.x,sz.z)&&sz.x*sz.z>3; if(flat&&!me.isInstancedMesh) return;
+    const mats=me.isInstancedMesh?Array.from({length:Math.min(me.count,400)},(_,i)=>{ me.getMatrixAt(i,mi); return new THREE.Matrix4().multiplyMatrices(me.matrixWorld,mi); }):[me.matrixWorld];
+    const stride=Math.max(1,Math.ceil(P.count*mats.length/5000));
+    mats.forEach(M=>{ for(let i=0;i<P.count;i+=stride){ v.fromBufferAttribute(P,i).applyMatrix4(M); if(v.y>ymax) ymax=v.y; if(v.y-(oy-.03)>.35) continue; w.copy(v).applyMatrix4(inv); add(w.x,w.z); } }); });
+  const hgt=ymax-(oy-.03); if(!(hgt>.35)){ o.userData.udxFp=[]; return o.userData.udxFp; } const pad=Math.min(.6,.22+.08*hgt);
+  /* gom cụm (8 hướng) */
+  const seen=new Set(); for(const k of occ.keys()){ if(seen.has(k)) continue; const st=[k]; seen.add(k); let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;
+    while(st.length){ const c=st.pop(), [a,b]=c.split(',').map(Number); x0=Math.min(x0,a); x1=Math.max(x1,a); z0=Math.min(z0,b); z1=Math.max(z1,b);
+      for(let da=-1;da<=1;da++) for(let db=-1;db<=1;db++){ const n=(a+da)+','+(b+db); if(occ.has(n)&&!seen.has(n)){ seen.add(n); st.push(n); } } }
+    out.push({cx:(x0+x1)/2*cell,cz:(z0+z1)/2*cell,sx:(x1-x0+1)*cell+pad*2,sz:(z1-z0+1)*cell+pad*2}); }
+  }catch(e){ console.warn('bóng tiếp đất',e); }
+  o.userData.udxFp=out.slice(0,24); return o.userData.udxFp; }
+function udxBlobsBuild(){ if(!UDX38_OK()) return; const sc=R.scene; if(R.udxBlob){ sc.remove(R.udxBlob); R.udxBlob.geometry.dispose(); R.udxBlob=null; }
+  const L=[]; (R.props||[]).forEach(o=>{ const u=o.userData||{}; if(!o.parent||o.visible===false||(u.iid===undefined&&!u.fx)||u.fx==='zone') return; udxFootprint(o).forEach(f=>L.push([o,f])); });
+  if(!L.length) return; const geo=new THREE.PlaneGeometry(1,1); geo.rotateX(-PI/2);
+  const mat=new THREE.MeshBasicMaterial({map:udxBlobTex(),blending:THREE.MultiplyBlending,transparent:true,depthWrite:false,fog:false,toneMapped:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2});
+  const im=new THREE.InstancedMesh(geo,mat,L.length); im.frustumCulled=false; im.renderOrder=3; im.raycast=()=>{}; Object.assign(im.userData,{noshadow:true,nobox:true,udxBlob:true}); im.castShadow=im.receiveShadow=false;
+  im.userData.L=L; im.userData.sig=''; sc.add(im); R.udxBlob=im; udxBlobsSync(); }
+let _bM,_bT,_bP,_bQ,_bS,_bE;   /* tạo khi cần (máy không tải được thư viện 3D thì không có THREE) */
+function udxBlobsSync(){ const im=R&&R.udxBlob; if(!im) return; if(!_bM){ _bM=new THREE.Matrix4(); _bT=new THREE.Matrix4(); _bP=new THREE.Vector3(); _bQ=new THREE.Quaternion(); _bS=new THREE.Vector3(); _bE=new THREE.Euler(); } const L=im.userData.L; let ch=false;
+  for(let i=0;i<L.length;i++){ const [o,f]=L[i]; let lift=o.parent?o.position.y-.03:99;
+    if(!o.parent||o.visible===false||lift>.4){ _bM.makeScale(0,0,0); }
+    else { o.matrixWorld.decompose(_bP,_bQ,_bS); _bE.setFromQuaternion(_bQ,'YXZ'); _bQ.setFromEuler(_bE.set(0,_bE.y,0,'YXZ'));
+      const lx=f.cx*_bS.x, lz=f.cz*_bS.z, c=Math.cos(_bE.y), s=Math.sin(_bE.y); _bP.set(_bP.x+lx*c+lz*s,.013,_bP.z-lx*s+lz*c);
+      const k=1-Math.max(0,lift)/.4; _bS.set(f.sx*_bS.x*(1+.15*(1-k)),1,f.sz*_bS.z*(1+.15*(1-k))); _bM.compose(_bP,_bQ,_bS); }
+    im.getMatrixAt(i,_bT); if(!_bT.equals(_bM)){ im.setMatrixAt(i,_bM); ch=true; } }
+  if(ch) im.instanceMatrix.needsUpdate=true; }
+/* ---------- 5) chất liệu đúng thực tế ----------
+   Anh 22:01: "nhìn chất liệu bạt PVC để biết nhìn độ xù xì"; 22:03: "để khi bạn vẽ thì tuân thủ đúng chất liệu".
+   Bạt PVC (ảnh anh gửi): mặt bán bóng (satin), có vân dệt chéo của lớp sợi polyester bên dưới, đồ hơi căng có gợn nhẹ.
+   → Áp ngay khi dựng mô hình (buildModel: cảnh, ảnh nhỏ trong kho, Studio đều giống nhau), theo chất liệu mà mô hình đã khai báo:
+     - vật liệu bạt PVC (VINYL – có vân pvcTex) và phần thân đồ hơi dựng bằng màu thường (độ nhám 0,6–0,85): độ nhám 0,56 (bán bóng),
+       vân dệt chéo ~3,5 mm (thấy khi nhìn gần) + sần lớp phủ ~1,2 cm + gợn căng ~30 cm, tính theo kích thước thật (không theo UV nên không bị kéo giãn); chi tiết nhỏ hơn 2 điểm ảnh tự tắt dần nên nhìn xa thành mặt satin, không lấp lánh;
+     - nhựa cứng (PLASTIC), cao su / xốp (RUBBER), kim loại (METALP, MET), vật trong suốt, ảnh in MeshBasic (đúng màu tệp): giữ nguyên như mô hình khai báo;
+     - đạo cụ vải / cờ / lưới / rèm: mờ (độ nhám ≥ 0,9).
+   Không đổi hình khối, kích thước, Asset ID. Tắt toàn bộ: UDX_MAT38=false. */
+var UDX_MAT38=true;
+const UDX_MATC=new WeakMap(); let UDX_BUMP1=null;
+function udxBump1(){ if(!UDX_BUMP1){ UDX_BUMP1=new THREE.DataTexture(new Uint8Array([128,128,128,255]),1,1); UDX_BUMP1.needsUpdate=true; } return UDX_BUMP1; }
+const UDX_PVC_GLSL=`
+float udxHash(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }
+float udxNoise(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.0-2.0*f); return mix(mix(udxHash(i),udxHash(i+vec2(1.0,0.0)),f.x),mix(udxHash(i+vec2(0.0,1.0)),udxHash(i+vec2(1.0,1.0)),f.x),f.y); }
+vec2 udxPlane(vec3 p,vec3 n){ vec3 a=abs(n); return (a.y>a.x&&a.y>a.z)?p.xz:((a.x>a.z)?p.zy:p.xy); }
+float udxH(vec2 q,float k1,float k2,float k3){
+  vec2 w=mod(q,3.4906585)*1800.0; float weave=sin(w.x)*sin(w.y)*0.5+sin((w.x+w.y)*0.5)*0.25;      /* vân dệt chéo ~3,5 mm (lớp sợi dưới lớp PVC) */
+  vec2 m=mod(q,40.0)*80.0; float grain=udxNoise(m)*0.6+udxNoise(m*2.1+3.1)*0.4;                     /* sần lớp phủ ~1,2 cm */
+  vec2 g=q*3.2; float wr=udxNoise(g)*0.65+udxNoise(g*2.7+7.3)*0.35;                                 /* gợn căng ~30 cm */
+  return weave*0.00018*k1+grain*0.0008*k2+wr*0.006*k3; }
+vec2 dHdxy_fwd(){ vec3 n=normalize(vUdxN); vec3 dx=dFdx(vUdxP), dy=dFdy(vUdxP); vec2 q=udxPlane(vUdxP,n), qx=udxPlane(vUdxP+dx,n), qy=udxPlane(vUdxP+dy,n);
+  float px=max(length(qx-q),length(qy-q));
+  float k1=clamp((3.0-px*1800.0)/1.4,0.0,1.0), k2=clamp((3.0-px*80.0*6.28)/1.4,0.0,1.0), k3=clamp((3.0-px*8.6*6.28)/1.4,0.0,1.0);   /* chi tiết nhỏ hơn 2 điểm ảnh thì tắt dần (không lấp lánh) */
+  float H=udxH(q,k1,k2,k3); return vec2(udxH(qx,k1,k2,k3)-H,udxH(qy,k1,k2,k3)-H)*bumpScale; }`;
+const UDX_PVC_OBC=function(sh){
+  sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vUdxP; varying vec3 vUdxN;')
+    .replace('#include <begin_vertex>','#include <begin_vertex>\n{ vec4 udw=vec4(transformed,1.0); vec3 udn=objectNormal;\n#ifdef USE_INSTANCING\n udw=instanceMatrix*udw; udn=mat3(instanceMatrix)*udn;\n#endif\n udw=modelMatrix*udw; vUdxP=udw.xyz; vUdxN=normalize(mat3(modelMatrix)*udn); }');
+  sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vUdxP; varying vec3 vUdxN;')
+    .replace('#include <bumpmap_pars_fragment>',THREE.ShaderChunk.bumpmap_pars_fragment.replace(/vec2 dHdxy_fwd\(\) \{[\s\S]*?return vec2\( dBx, dBy \);\s*\}/,UDX_PVC_GLSL)); };
+function udxMatClass(key,g){ try{ const n=norm((M3[key]&&M3[key].n||'')+' '+((typeof UDX_LONG!=='undefined'&&UDX_LONG[key])||'')+' '+key); const air=g&&g.userData&&g.userData.air;   /* đọc hệ khí trên chính mô hình vừa dựng (không gọi lại buildModel) */
+    if((air&&air.inlets&&air.inlets.length)||/\bhoi\b|bom hoi|phao hoi|inflat/.test(n)) return 'pvc';
+    if(/\bco\b|co phuon|co duoi|\bvai\b|\brem\b|\bluoi\b|\bdu\b|bunting|flag/.test(n)) return 'fabric'; }catch(e){} return ''; }
+function udxIsPVCMat(m){ return !!(m&&m.bumpMap&&typeof PVC_T!=='undefined'&&PVC_T&&m.bumpMap===PVC_T); }
+function udxMatFor(m,cls){ if(!UDX_MAT38||!m||!m.isMeshStandardMaterial||(m.userData&&m.userData.udx38)) return m; if(m.transparent||m.metalness>=.3) return m;
+  const pvc=udxIsPVCMat(m)||(cls==='pvc'&&m.roughness>=.6&&m.roughness<=.85&&!m.normalMap), c0=pvc?'pvc':(cls==='fabric'&&m.roughness>=.6?'fabric':''); if(!c0) return m;
+  let per=UDX_MATC.get(m); if(!per){ per={}; UDX_MATC.set(m,per); } if(per[c0]) return per[c0];
+  const c=m.clone(); c.userData={...(m.userData||{}),udx38:c0}; const e0=(m.userData&&m.userData.ei0!=null)?m.userData.ei0:m.envMapIntensity;
+  if(c0==='pvc'){ c.roughness=.56; c.metalness=0; c.bumpMap=udxBump1(); c.bumpScale=1; c.onBeforeCompile=UDX_PVC_OBC; c.customProgramCacheKey=()=>'udx38pvc'; c.userData.ei0=e0; }
+  else { c.roughness=Math.max(m.roughness,.9); c.userData.ei0=e0*.6; }
+  const v=S.envi??0.5; c.envMapIntensity=c.userData.ei0*2*(typeof R!=='undefined'&&R&&R.hdrNow?v*(R.hdrNow.lite?1.1:1.5):v); per[c0]=c; return c; }
+function udxApplyMats(g,key){ if(!g||typeof THREE==='undefined'||THREE.REVISION!=='128') return g; const cls=udxMatClass(key,g);
+  g.traverse(me=>{ if(!me.isMesh||!me.material) return; me.material=Array.isArray(me.material)?me.material.map(m=>udxMatFor(m,cls)):udxMatFor(me.material,cls); }); return g; }
+buildModel=(function(_b){ return function(key){ const g=_b.apply(this,arguments); try{ udxApplyMats(g,key); }catch(e){ console.warn('chất liệu 38',e); } return g; }; })(buildModel);
+/* gắn vào mỗi lần dựng cảnh + mỗi khung hình (bóng tiếp đất đi theo khi kéo) */
+build=(function(_b){ return function(){ const r=_b.apply(this,arguments); try{ if(UDX38_OK()){ udxBlobsBuild();
+    if(!R.scene.userData.udx38){ R.scene.userData.udx38=1; const prev=R.scene.onBeforeRender; R.scene.onBeforeRender=function(){ try{ udxBlobsSync(); }catch(e){} if(prev) return prev.apply(this,arguments); }; } } }catch(e){ console.warn('đợt 38 dựng',e); } return r; }; })(build);
+/* ---------- 6) ảnh chụp / bàn giao: dựng nhiều lượt cộng dồn ---------- */
+var UDX_HQ=null;
+function udxHQPatch(){ if(!UDX38_OK()||R.renderer.userData_udx38) return; const r=R.renderer; r.userData_udx38=true; const _render=r.render.bind(r);
+  r.render=function(scene,cam){ const hq=UDX_HQ; if(!hq||hq.busy||r.getRenderTarget()||scene!==R.scene) return _render(scene,cam); hq.busy=true;
+    const cv=r.domElement, W=cv.width, H=cv.height, acc=document.createElement('canvas'); acc.width=W; acc.height=H; const ax=acc.getContext('2d');
+    const sun=R.sun, s0=sun.position.clone(), t=sun.target.position, D=s0.distanceTo(t), cast=sun.castShadow; let n=hq.n||8, done=0; const t0=performance.now();
+    try{ for(let i=0;i<n;i++){ const jx=i?(Math.random()-.5):0, jy=i?(Math.random()-.5):0; if(cam.setViewOffset) cam.setViewOffset(W,H,jx,jy,W,H);
+        if(i&&cast){ const a=Math.random()*PI*2, rr=Math.sqrt(Math.random())*D*.022; const u=new THREE.Vector3().subVectors(s0,t).normalize(), e1=new THREE.Vector3(0,1,0).cross(u).normalize(), e2=u.clone().cross(e1);
+          sun.position.copy(s0).addScaledVector(e1,Math.cos(a)*rr).addScaledVector(e2,Math.sin(a)*rr); r.shadowMap.needsUpdate=true; }
+        _render(scene,cam); ax.globalAlpha=1/(i+1); ax.drawImage(cv,0,0); done++;
+        if(i===0&&!window.UDX_HQ_NOLIMIT){ const dt=performance.now()-t0; if(dt>900) n=1; else if(dt>350) n=Math.min(n,4); } } }   /* máy yếu: ít lượt hơn, không để chờ lâu */
+    finally{ sun.position.copy(s0); r.shadowMap.needsUpdate=true; if(cam.clearViewOffset) cam.clearViewOffset(); }
+    if(done>1){ /* chép ảnh cộng dồn trở lại khung WebGL để mọi bước sau (toDataURL, drawImage) đọc đúng */
+      const tx=new THREE.CanvasTexture(acc); tx.encoding=THREE.sRGBEncoding; tx.minFilter=THREE.LinearFilter; tx.generateMipmaps=false;
+      const q=new THREE.Mesh(new THREE.PlaneGeometry(2,2),new THREE.MeshBasicMaterial({map:tx,toneMapped:false,depthTest:false,depthWrite:false})), qs=new THREE.Scene(), qc=new THREE.OrthographicCamera(-1,1,1,-1,0,1);
+      qs.add(q); const ac=r.autoClear; r.autoClear=true; _render(qs,qc); r.autoClear=ac; q.geometry.dispose(); q.material.dispose(); tx.dispose(); }
+    hq.samples=done; hq.ms=Math.round(performance.now()-t0); hq.busy=false; }; }
+snapPhoto=(function(_s){ return async function(){ try{ udxHQPatch(); }catch(e){} UDX_HQ={n:8}; try{ return await _s.apply(this,arguments); } finally{ window.UDX_HQ_LAST=UDX_HQ; UDX_HQ=null; } }; })(snapPhoto);
+if(typeof udxShot==='function') udxShot=(function(_s){ return function(){ try{ udxHQPatch(); }catch(e){} UDX_HQ={n:6}; try{ return _s.apply(this,arguments); } finally{ window.UDX_HQ_LAST=UDX_HQ; UDX_HQ=null; } }; })(udxShot);
+/* dựng lại lần đầu với mặt sân / nắng / bóng mới */
+(function(){ try{ if(UDX38_OK()){ ENVV++; scheduleBuild(true); } }catch(e){} })();
 /* ---------- khởi động đợt 37 (chạy sau khi mọi hàm ở trên đã có) ---------- */
 /* mở lần đầu (máy chưa có dự án nào): thay dự án mẫu bãi biển bằng sân trống. localStorage "udika_start_tpl" = mã mẫu để máy demo / kiểm thử mở bằng mẫu đó. */
 (function(){ try{ if(typeof FRESH==='undefined'||!FRESH||/^#xem=/.test(location.hash||'')) return; let tpl='blank'; try{ const t=localStorage.getItem('udika_start_tpl'); if(t&&TEMPLATES[t]) tpl=t; }catch(e){}

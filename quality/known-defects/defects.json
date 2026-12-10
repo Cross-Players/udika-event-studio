@@ -371,5 +371,15 @@
   ],
   "quy_tac": "chế độ ✏ Vẽ mặc định (3 tab), ⚙ Đầy đủ giữ mọi chức năng; thanh công cụ 3D 1 hàng (📤 Xuất, ⋯ Thêm), bảng chọn vật 1 hàng, cảnh quan chỉ ở 🌄 Nền; mỗi chức năng một chỗ. Tên mẫu trong kho ngắn (không ghi kích thước, chú thích trong tên), kích thước thành dòng riêng ghi ước tính / đo thật / chưa đối chiếu; tên cũ giữ để tìm và dùng lại; tên anh tự đổi trong kho được ưu tiên.",
   "test": "t66"
+ },
+ {
+  "id": "KD-034",
+  "ten": "Đạo cụ và cảnh nhìn \"ảo\": cỏ xanh chói phẳng, bóng ngắn nhạt, đồ không có bóng tiếp đất, bạt PVC mờ như giấy, nền xám trơn",
+  "vi_du": [
+   "10/12 21:36 anh gửi 4 ảnh phối cảnh: \"giải pháp nào để cho đạo cụ ở trong kho nó nhìn thật hơn không bị ảo\"",
+   "10/12 22:01 anh gửi ảnh bạt PVC: \"nhìn chất liệu bạt PVC để biết nhìn độ xù xì\"; 22:03: \"để khi bạn vẽ thì tuân thủ đúng chất liệu\""
+  ],
+  "quy_tac": "nắng chiều thấp, bóng dài đậm; cỏ / cát màu tự nhiên + lớp loang chống lặp ô; bóng tiếp đất dưới đạo cụ cao ≥ 35 cm; bạt PVC bán bóng (độ nhám 0,56) có vân dệt chéo ~3,5 mm + sần ~1,2 cm + gợn căng ~30 cm theo kích thước thật; nhựa / cao su / kim loại giữ đúng chất liệu đã khai báo; ảnh in giữ đúng màu tệp; bối cảnh gọn có trời + mặt sân tới chân trời; ảnh chụp cộng dồn nhiều lượt. Dựng mẫu mới theo docs mục 8b.",
+  "test": "t67"
  }
 ]

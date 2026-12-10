@@ -50,3 +50,7 @@ Các bước bắt buộc:
 - Mở lần đầu / "+ Dự án mới" = sân trống (KD-032). Kiểm thử cần mẫu Bãi biển + Đầy đủ: init script đặt `localStorage udika_start_tpl='beach'` và `teamstage_ui_v2.ui='full'` (xem PRE37 trong t62–t64).
 - Tên kho: tên ngắn ở `UDX_SHORT` (mã → [tên, kích thước, ước tính]); tên dài cũ ở `UDX_LONG` (tìm được, dùng lại được). Tên anh tự đổi (LM[key].name) luôn ưu tiên. Mẫu mới: đặt tên ngắn ngay từ đầu, kích thước ghi vào dữ liệu, không ghi vào tên.
 
+## Đợt 38 (10/12 22:03) – nhìn thật, đúng chất liệu
+- Khi dựng mẫu: dùng đúng hàm vật liệu `VINYL` (bạt PVC), `PLASTIC`, `RUBBER`, `METALP` theo `docs/00-QUY-TAC-DUNG-MO-HINH.md` mục 8b. Bạt PVC = bán bóng + vân dệt chéo (lớp `udxMatFor` trong `buildModel`), không bóng như nhựa, không mờ như giấy.
+- Ánh sáng / mặt sân / bóng tiếp đất / ảnh chụp cộng dồn nằm ở khối ĐỢT 38 cuối `index.html` (`UDX38_OK`, chỉ chạy với three r128 thật; kiểm thử dùng three giả thì bỏ qua).
+
