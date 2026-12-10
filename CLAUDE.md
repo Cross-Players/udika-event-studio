@@ -62,3 +62,11 @@ Các bước bắt buộc:
 - Mẫu mới trạng thái `PENDING_REVIEW` (Chờ duyệt, chỉ hiện ở ⚙ Đầy đủ) tới khi anh duyệt; kích thước `verified` = số trên trang NSX, còn lại `estimated`. Ảnh NSX chỉ để tham chiếu – không chép vào repo, chỉ lưu link (`audit/dot39-thu-vien-1012/khao-sat-dao-cu-NSX-1012.xlsx`).
 - Quạt thổi trong mẫu mới: `udxBlowerAt` (quạt vàng theo ảnh anh); quạt cam cũ `blower()` giữ nguyên cho mẫu cũ.
 - Đồ kín khí: `A.own(id, lý do, [vị trí van])` bắt buộc có vị trí van. Kiểm thử: t68.
+
+## Đợt 40 (11/12 01:40) – sửa đồ hơi sai theo bảng duyệt, copy nhiều, chống copy mã
+- Mẫu cũ SAI so với hàng thật → dựng mẫu MỚI theo ảnh/trang NSX (defNew/defParam, Chờ duyệt, có `replaces` + link nguồn trong UDX_QA), KHÔNG sửa đè builder cũ; rồi GỠ mẫu cũ khỏi kho qua `UDX40_HIDE` (alias + hiddenReason, cả `__v2`; `udx40Hide()` chạy lại sau `udxApplyApprovals`). Dự án cũ vẫn dựng mã cũ – không xoá dữ liệu khách. Mẫu đã gỡ Đợt 40: obstaclecastle, ud_obstacle_ry, vic_obstacle, dm_obstacle16, gg_bouncepad, walkingtrack, vic_climbtower, vic_foosball, ud_obstacle_ryb.
+- Ống hơi dựng bằng `udxVarTube` ở Đợt 40 phải bọc `udxVT()` (flip winding) để mặt ngoài hướng ra – nếu không sẽ nhìn thủng thấy sàn.
+- KHÔNG gỡ mẫu `UDX_PHOTO_VERIFIED` chỉ vì thiếu chi tiết (vd cổng chào thiếu nhân vật) – sẽ phá t49/t52; giữ mẫu, ghi chú cần file thiết kế.
+- Copy nhiều: `udxArrayAdd({cols,rows,gapX,gapZ,leftX,upZ})` + nút `data-act="udxArray"` trong khung chọn; phím mũi tên nhích vật, [ ] xoay. Giới hạn MAXI=24/loại.
+- Chống copy: dòng bản quyền đầu `index.html` (giữ qua mọi lần build vì nằm trước mốc ĐỢT) + `__udxGuard`. Không khoá tuyệt đối được (app chạy trình duyệt) – nói rõ với anh, cần obfuscate khi triển khai.
+- Kiểm thử thêm t69 (sửa theo bảng), t70 (chống copy), t71 (copy nhiều) vào gate.

@@ -391,5 +391,33 @@
   ],
   "quy_tac": "Mẫu mới dựng theo ảnh thật (ảnh anh gửi hoặc trang sản phẩm nhà sản xuất xem qua Chrome), hình khối 3D thật – không chiếu ảnh 2D; mỗi họ đạo cụ là 1 khuôn tham số (UDX_FAM) với thông số kích thước / màu từng phần / hoa văn / ô logo, mẫu trong kho = bộ thông số theo sản phẩm thật (defParam), ghi rõ nguồn và kích thước theo web NSX hay ước tính; món đã đặt chỉnh thông số lưu it.pp → mã phái sinh, không kéo méo; mẫu mới vào Chờ duyệt (PENDING_REVIEW) tới khi anh duyệt; không in chữ/logo NSX (KD-006), bỏ mẫu nhân vật bản quyền (KD-019).",
   "test": "t68"
+ },
+ {
+  "id": "KD-036",
+  "ten": "Mẫu đồ hơi cũ trong kho sai so với hàng thật (liên hoàn xanh trắng thành dải mỏng, liên hoàn cam thưa, đệm tâng bóng thành dải cong, bánh xích ngắn bè, núi hơi leo thành trụ mảnh, bi lắc thiếu thanh ngang, nhà hơi vượt chướng ngại là khung thanh rời) mà vẫn nằm trong kho",
+  "vi_du": [
+   "11/12 01:05 anh xem bảng 12 mẫu đề xuất ẩn/sửa: \"#21, #50, #39 là chưa được các cái khác ok\"; 01:08 \"triển khai đồng loạt như những cái đã ok\"",
+   "01:26 \"những cái mà sai như #21, #39, #50 thì chủ động xóa luôn ở trong kho\"; 01:28 \"cả cái #4 cũng sai cái #24 cũng thế\""
+  ],
+  "quy_tac": "Mẫu sai so với hàng thật: dựng mẫu MỚI theo ảnh anh / trang NSX có link (không sửa đè builder cũ), rồi gỡ mẫu cũ khỏi kho (alias + hiddenReason, cả bản __v2; UDX40_HIDE ẩn lại sau udxApplyApprovals) – dự án cũ vẫn dựng đúng mã cũ, không xoá dữ liệu khách. Mẫu mới ghi replaces = mã cũ trong UDX_QA. Đổi tên chỉ đổi tên ngắn (UDX_SHORT), tên cũ vẫn tìm được.",
+  "test": "t69"
+ },
+ {
+  "id": "KD-037",
+  "ten": "Ai mở trang / xem nguồn cũng copy-paste được toàn bộ mã nguồn phần mềm, và thiếu lớp cản sao chép như sản phẩm thương mại",
+  "vi_du": [
+   "11/12 01:33 anh: \"làm sao để người khác nhìn thấy và muốn lấy code để làm ứng dụng phần mềm này không thể copy paste được\""
+  ],
+  "quy_tac": "Thêm dòng bản quyền UDIKA ở đầu tệp + lớp cản (__udxGuard): chặn chuột phải, F12, Ctrl+U (xem nguồn), Ctrl+S (lưu trang), Ctrl+Shift+I/J/C (DevTools), chặn bôi đen chép khối lớn; KHÔNG chặn phím tắt của app (Ctrl+Z/Y, Ctrl+C/V/D/G, Ctrl+Shift+G) và vẫn gõ được trong ô nhập. LƯU Ý: app chạy trong trình duyệt nên KHÔNG khoá tuyệt đối được – muốn chắc phải xuất bản bản rút gọn/rối mã (obfuscate) khi triển khai (HUONG-DAN-TRIEN-KHAI.md).",
+  "test": "t70"
+ },
+ {
+  "id": "KD-038",
+  "ten": "Chọn vật thể chỉ nhân bản được từng cái; thiếu lệnh copy thành dãy/lưới theo ý (số bản, hướng, khoảng cách) và phím tắt tiện dụng như các app thiết kế khác",
+  "vi_du": [
+   "11/12 01:37 anh: \"nhấp vào vật thể có nút xoá, nút copy: copy 1-2-3-4-5… hàng dọc hoặc ngang bên trái/phải, tuỳ chỉnh và điều chỉnh khoảng cách khi copy để paste; bổ sung thêm các cái như những ứng dụng thiết kế khác đã tối ưu\""
+  ],
+  "quy_tac": "Khung chọn vật có nút ⧉⁺ Copy nhiều → bảng số cột (ngang) × số hàng (dọc), phía (phải/trái, dưới/trên), khoảng cách ngang/dọc (m) → tạo dãy hoặc lưới bản sao (tôn trọng giới hạn MAXI=24/loại). Phím mũi tên nhích vật đang chọn (Shift = bước lớn), [ ] xoay 15°; giữ Ctrl+Z/Y hoàn tác, Ctrl+D nhân bản. Không đổi mô hình, dùng lại it.place.inst.",
+  "test": "t71"
  }
 ]

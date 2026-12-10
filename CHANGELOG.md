@@ -1,5 +1,27 @@
 # CHANGELOG – UDIKA Event Studio
 
+## 2026.12.11-0140 – Đợt 40: sửa đồ hơi sai theo bảng anh duyệt + copy nhiều theo ý + chống copy mã (anh 01:05 – 01:38)
+
+**Sửa đồ hơi sai so với hàng thật** (anh xem bảng 154 mẫu: "#21, #50, #39 là chưa được, các cái khác ok", "triển khai đồng loạt", "những cái sai như #21/#39/#50… #4… #24 thì chủ động xoá luôn ở trong kho"):
+- Dựng **7 mẫu mới theo sản phẩm thật** (ảnh anh / trang nhà sản xuất xem qua Chrome, có link nguồn), hình khối 3D thật – mẫu tham số, vào mục *Chờ duyệt*:
+  - **Đệm tâng bóng hơi** (bát giác nhiều màu, mặt bạt căng, 8 quai đai, bóng hơi) – Mai Sơn, Ø 1,5 m → thay `gg_bouncepad` (#50).
+  - **Bánh xích hơi tập thể** (đai nhiều múi, cả đội đứng trong vòng) – Channal CHSP727, đai 9,2 × 0,45 m → thay `walkingtrack` (#14).
+  - **Núi hơi leo 2 làn** (mặt leo vàng/xanh có bậc bám, chóp sọc cầu vồng, lưới an toàn) – Thùy Linh No1 → thay `vic_climbtower` (#24).
+  - **Bi lắc người hơi** (thành ống, sàn, 2 khung thành có lưới, 8 thanh ngang có dây cầm) – Kuoye SP248, 12,5 × 6,5 × 2,5 m → thay `vic_foosball` (#25).
+  - **Liên hoàn xanh đậm – trắng – vàng ~25 m** (cổng vào, rừng cột, vây zíc zắc, ống trụ, 2 leo–trượt có vòm, 2 vòng chui) – Mai Sơn → thay `vic_obstacle` (#21).
+  - **Liên hoàn cam – đen 16 × 4 m** (cổng 2 cửa, 3 rừng cột, vách tròn đồng tâm, khung cửa sổ cột cam xà đen, leo–trượt có tay vịn) – Winway / báo giá Diamond → thay `dm_obstacle16` (#39).
+  - **Liên hoàn đỏ – vàng vòm xanh** (bố cục theo ảnh anh gửi 22:17, vòm + viền xanh dương) → thay `ud_obstacle_ryb` (#107).
+- **Gỡ khỏi kho các mẫu sai**: `obstaclecastle` (#4), `ud_obstacle_ry` (#106) và 7 mẫu cũ ở trên (kể cả bản `__v2`). Dự án cũ vẫn dựng đúng mã cũ, khôi phục được – **không xoá dữ liệu khách**.
+- **#36 `dm_plane`**: đổi tên ngắn thành "Tên lửa bơm hơi (máy bay)" (nhìn giống tên lửa chở người); giữ nguyên mô hình và Asset ID, tên cũ "máy bay bơm hơi" vẫn tìm được.
+- **#143/#144 cổng chào rừng / vũ trụ**: KHÔNG gỡ – đây là mẫu đã so ảnh gốc, chỉ thiếu *nhân vật trang trí*, cần **file thiết kế nhân vật** mới dựng đủ như ảnh; đánh dấu cần bổ sung trong kiểm định.
+- Mỗi mẫu có tờ so ảnh thật – 3D cùng góc + 6 góc ở `audit/dot40-sua-theo-duyet-1112/`; bảng đối chiếu toàn kho `audit/dot39-thu-vien-1012/so-sanh-toan-kho-do-hoi-1012.xlsx`. KD-036, kiểm thử t69.
+
+**Copy nhiều theo ý + phím tắt như app thiết kế** (anh 01:37): khung chọn vật thêm nút **⧉⁺ Copy nhiều** → chọn **số cột (ngang) × số hàng (dọc)**, **phía** (phải/trái, dưới/trên), **khoảng cách ngang/dọc (m)** → tạo dãy hoặc lưới bản sao (tối đa 24 vật/loại). **Phím mũi tên** nhích vật đang chọn (Shift = bước lớn), **[ ]** xoay 15°; giữ Ctrl+Z/Y hoàn tác, Ctrl+D nhân bản. KD-038, kiểm thử t71.
+
+**Chống copy mã nguồn** (anh 01:33): thêm dòng **bản quyền UDIKA** ở đầu tệp và **lớp cản** (chặn chuột phải, F12, Ctrl+U xem nguồn, Ctrl+S lưu trang, Ctrl+Shift+I/J/C DevTools, chặn bôi đen chép khối lớn) – không ảnh hưởng phím tắt của app và ô nhập. **Lưu ý thật: app chạy trong trình duyệt nên không thể khoá tuyệt đối** – muốn chắc phải xuất bản bản rút gọn/rối mã (obfuscate) khi triển khai, xem `HUONG-DAN-TRIEN-KHAI.md`. KD-037, kiểm thử t70.
+
+- Không đổi mô hình, Asset ID của mẫu cũ nào; builder cũ giữ nguyên. Thêm t69, t70, t71 vào cổng phát hành (gate ĐẠT toàn bộ). Chưa thử trên điện thoại thật.
+
 ## 2026.12.10-2340 – Đợt 39: thư viện đạo cụ tham số, dựng theo sản phẩm thật (anh yêu cầu 22:12 – 22:30)
 - **Khảo sát 17 web nhà sản xuất** (Channal, Chinee, Aoqi, Kuoye, Tonle, Rainbow, Barry, Ruichen, Hongli, Ace, Minye, XiangHe, Winway, Asia, WL, YG, Qimoquan) + Facebook Thùy Linh qua Chrome của anh: **706 mẫu** (tên, mã, link, kích thước theo web hoặc ghi "web không ghi"), bỏ mẫu in nhân vật bản quyền. Spring Amusement không vào được (trang lỗi); link Qimoquan anh gửi báo lỗi hệ thống, trang 1 vào được. Bảng `audit/dot39-thu-vien-1012/khao-sat-dao-cu-NSX-1012.xlsx`.
 - **Mẫu tham số** (đề xuất của anh 22:29): 10 họ – cổng hơi chân choãi / đế hộp, cổng 2 lớp chữ A, xe tăng hơi, vòng hơi nhiều khúc, đường chạy nhiều làn (dây chun / đua ngựa), hà mã đớp bóng, đấu trường (đấu gậy / sumo), ống cưỡi đua, thảm kéo, curling. Bấm đạo cụ → 📐 Thông số: rộng, cao, đường kính thân, độ choãi, số làn / nhánh / khúc, màu từng phần, hoa văn caro / sọc, gắn logo. Dựng lại hình, ống vẫn tròn, không kéo méo; giá trị bị chặn trong khoảng hợp lý; ↺ Về mẫu gốc.

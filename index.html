@@ -1,4 +1,9 @@
 <!DOCTYPE html>
+<!--
+  UDIKA Event Studio — Bản quyền © UDIKA. Giữ mọi quyền.
+  Phần mềm và mã nguồn này thuộc sở hữu của UDIKA. Không sao chép, phân phối, chỉnh sửa hay sử dụng lại
+  một phần hoặc toàn bộ khi chưa được UDIKA cho phép bằng văn bản. Liên hệ: UDIKA EVENT.
+-->
 <html lang="vi">
 <head>
 <meta charset="utf-8">
@@ -3936,7 +3941,7 @@ function udxCourseCheck(g){ const J=g&&g.userData&&g.userData.udxCourse; if(!J) 
       nhấp đúp chọn riêng 1 chiếc trong nhóm, Shift + nhấp chọn nhiều.
    3) Hiện phiên bản ứng dụng, three.js, mã đối tượng, Asset ID và mã phiên bản mẫu đang dùng.
    4) Gỡ khỏi kho các mẫu trùng (vẫn dựng được trong dự án cũ, không xoá dữ liệu khách). ===== */
-const APP_VERSION='2026.12.10-2340';
+const APP_VERSION='2026.12.11-0140';
 function udxAssetVer(key){ const m=M3[key]; if(!m||!m.b) return '–'; const s=m.b.toString(); let h=2166136261; for(let i=0;i<s.length;i++){ h^=s.charCodeAt(i); h=Math.imul(h,16777619); } return (h>>>0).toString(16).padStart(8,'0').slice(0,6); }
 function udxIsApproved(key){ try{ return !!(LM[key]&&LM[key].approved); }catch(e){ return false; } }
 function udxApplyApprovals(){ try{ LM; }catch(e){ return; }
@@ -11005,6 +11010,266 @@ defParam('ud_flycarpet','carpet','Thảm bay kéo người – bạt PVC đỏ �
 defParam('ud_curling','curling','Đường curling hơi – mặt trắng, gờ xanh, vòng đích, 2 đội quả (8,5 × 2 × 0,2 m theo NSX)',['curling','bi da tren hoi','duong curling','curling hoi'],{},{ref:UDX39_SRC.curl,dims:'verified'});
 (function(){ const V='10/12 23:30'; [['ud_bungee2','bungee'],['ud_horserace4','horse'],['ud_hippo4','hippo'],['ud_gladarena','glad'],['ud_sumoring','sumo'],['ud_rtube_red','rtube'],['ud_flycarpet','carpet'],['ud_curling','curl']].forEach(([k,s])=>{
   UDX_QA[k]={status:'PENDING_REVIEW',ver:V,dims:'verified',ref:[UDX39_SRC[s]],checks:'Đợt 39 mẫu tham số; kích thước tổng theo trang NSX; chi tiết nhỏ ước theo ảnh; chưa in hoạ tiết/nhân vật NSX'+(k==='ud_flycarpet'?'':' ; liền khối, hệ khí'),...(k==='ud_flycarpet'?{kind:'rigid'}:{})}; }); })();
+
+/* ===================== ĐỢT 40 (11/12/2026 01:10) – LÀM THEO BẢNG GIỮ / SỬA / ẨN ANH DUYỆT
+   Anh 01:05–01:08: "#21, #50, #39 là chưa được, các cái khác ok … triển khai đồng loạt".
+   - Mẫu sửa = MẪU MỚI (defNew / defParam, mục Chờ duyệt), dựng theo sản phẩm thật có link nguồn (UDX40_SRC). Builder cũ giữ nguyên, dự án cũ dựng như trước.
+   - Ẩn khỏi kho (dự án cũ vẫn dựng được, khôi phục được): obstaclecastle, ud_obstacle_ry (+ bản __v2).
+   - #36 dm_plane: đổi tên ngắn (c40.js), không đổi mô hình / Asset ID.
+   - #143, #144 cổng chào rừng / vũ trụ: cần file thiết kế nhân vật – chưa làm được, giữ nguyên.
+   Không in chữ / hoạ tiết NSX lên đạo cụ (KD-006). Kích thước: verified = số trên trang NSX, còn lại estimated. ===================== */
+const UDX40_SRC={
+  bpad:'Mai Sơn Best Pools – Đệm tâng bóng team building (đệm mẫu Ø 1,5 m; tròn / lục giác / bát giác, nhiều màu, 3–5 người cầm) – https://maisonbestpools.com/dem-tang-bong-team-building-do-choi-team-building/',
+  cater:'Channal CHSP727 Inflatable Caterpillar Track Game (9,2 × 0,45 m) – https://www.channalinflatables.com/product/inflatable-hamster-track/',
+  climb:'Thùy Linh – Núi hơi teambuilding No1 (2 mặt leo vàng / xanh, chóp sọc cầu vồng, lưới an toàn) – https://dochoibomhoi.vn/nui-hoi-teambuilding-no1/',
+  foos:'Kuoye SP248 Human Table Soccer Blue Green with Ropes (12,5 × 6,5 × 2,5 m) – https://kuoyeinflatables.com/product/sp248-human-table-soccer-blue-green-professional/',
+  bw:'Mai Sơn Best Pools – Nhà phao liên hoàn vượt chướng ngại vật (xanh đậm – trắng – vàng) – https://maisonbestpools.com/nha-phao-lien-hoan-tro-choi-vuot-chuong-ngai-vat-day-thu-thach-va-hap-dan/',
+  ob:'Winway 65×12 ft Large orange inflatable obstacle race (cam – đen) – https://www.bouncer-inflatable.com/product/large-orange-inflatable-obstacle-race/'};
+
+/* udxVarTube sinh mặt quay vào trong (pháp tuyến hướng vào lõi ống) → ống dựng ở Đợt 40 lật lại cho mặt ngoài hướng ra (lật mặt ống) */
+function udxVT(p,r,o){ return udxFlipGeo(udxVarTube(p,r,o)); }
+/* khung xoay: trục X cục bộ → a, trục Y cục bộ → b (a ⟂ b) */
+function udxBasis(o,a,b){ const X=new THREE.Vector3(...a).normalize(), Y=new THREE.Vector3(...b).normalize(), Z=new THREE.Vector3().crossVectors(X,Y); o.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(X,Y,Z)); return o; }
+var UDX40_HOLD=null; function udxHoldGeo(){ return UDX40_HOLD||(UDX40_HOLD=(()=>{ const e=new THREE.ExtrudeGeometry(rrShape(.12,.1,.03),{depth:.04,bevelEnabled:true,bevelThickness:.022,bevelSize:.02,bevelSegments:1,curveSegments:2}); e.translate(0,0,-.02); e.computeVertexNormals(); return e; })()); }
+
+/* ---- HỌ 11: ĐỆM TÂNG BÓNG HƠI (cả đội cầm vành, tâng bóng to không cho rơi) ---- */
+udxFam('bpad',{n:'Đệm tâng bóng hơi',ps:[
+  {id:'D',t:'num',l:'Đường kính ngoài',u:'m',min:1.2,max:3,step:.05,def:1.5,main:1},{id:'H',t:'num',l:'Chiều cao vành',u:'m',min:.25,max:.7,step:.01,def:.42,main:1},
+  {id:'sh',t:'sel',l:'Hình dáng',opts:[['8','Bát giác (như ảnh)'],['0','Tròn'],['6','Lục giác']],def:'8'},
+  {id:'pal',t:'sel',l:'Màu vành',opts:[['rb','Nhiều màu (đỏ, vàng, xanh lá, xanh dương, cam, hồng)'],['rb4','4 màu đỏ – vàng – xanh lá – xanh dương'],['one','1 màu']],def:'rb'},
+  {id:'c1',t:'col',l:'Màu vành (khi chọn 1 màu)',def:'#1e88e5'},{id:'c2',t:'col',l:'Màu mặt đệm',def:'#f2f4f6'},
+  {id:'hd',t:'sel',l:'Chỗ cầm',opts:[['h','Quai cầm quanh vành'],['r','Dây kéo dài (đứng xa)'],['0','Không']],def:'h'},{id:'nh',t:'num',l:'Số quai / số dây',u:'',min:4,max:12,step:1,def:8},
+  {id:'ball',t:'sel',l:'Bóng',opts:[['1','Có bóng'],['0','Không']],def:'1'},{id:'bc',t:'col',l:'Màu bóng',def:'#e8457a'},{id:'bd',t:'num',l:'Đường kính bóng',u:'m',min:.3,max:1,step:.05,def:.6}],
+  b:(g,P)=>{ const n=+P.sh, D=P.D, H=P.H, th=Math.min(.32,D*.17), Rc=D/2-th/2, nn=n||8, A=udxAirRec();
+    const pal=P.pal==='rb'?['#e3262c','#f7d21e','#43a047','#1e6fd6','#f39a1b','#ec4f8f']:(P.pal==='rb4'?['#e3262c','#f7d21e','#43a047','#1e6fd6']:[P.c1]);
+    const ap=a=>{ if(!n) return 1; const s=2*PI/n, d=(((a+s/2)%s)+s)%s-s/2; return 1/Math.cos(d); };   /* bán kính hình đa giác theo góc (cạnh phẳng hướng trục X) */
+    let pts=[]; if(!n){ for(let i=0;i<64;i++){ const a=i/64*2*PI; pts.push([Math.cos(a)*Rc,H/2,Math.sin(a)*Rc]); } }
+    else { const V=[]; for(let i=0;i<n;i++){ const a=(i+.5)/n*2*PI, r=Rc/Math.cos(PI/n); V.push([Math.cos(a)*r,H/2,Math.sin(a)*r]); } const m0=[(V[n-1][0]+V[0][0])/2,H/2,(V[n-1][2]+V[0][2])/2];
+      pts=udxPolyRound([m0,...V,m0],Math.min(.16,Rc*.2),6,.07); pts.pop(); }
+    const geo=udxVT(pts,()=>H/2,{closed:true,seg:nn*20,rad:26,sx:th/H,sup:n?2.4:2.1,col:(t)=>{ const f=(t*nn+.5)%1, i=Math.floor(t*nn+.5)%nn, c=pal[i%pal.length]; return (f<.012||f>.988)?udxShade(c,-.14):c; }});
+    g.add(new THREE.Mesh(geo,udxPPMat()));
+    /* mặt đệm: bạt căng trong lòng vành, hơi võng ở giữa */
+    const ym=H*.8, Rin=Rc-th*.3, sag=Math.min(.05,D*.03), R=8, NA=n?n*8:64, pos=[], idx=[];
+    for(let k=0;k<=R;k++) for(let j=0;j<NA;j++){ const a=j/NA*2*PI, rr=k/R*Rin*Math.min(1.04,ap(a)); pos.push(Math.cos(a)*rr,ym-sag*(1-(k/R)*(k/R)),Math.sin(a)*rr); }
+    for(let k=0;k<R;k++) for(let j=0;j<NA;j++){ const a=k*NA+j, b=k*NA+(j+1)%NA, c=a+NA, d=b+NA; idx.push(a,c,b,b,c,d); }
+    const mg=new THREE.BufferGeometry(); mg.setAttribute('position',new THREE.Float32BufferAttribute(pos,3)); mg.setIndex(idx); mg.computeVertexNormals();
+    const mem=new THREE.Mesh(mg,udxPVC(P.c2,.6)); mem.material=mem.material.clone(); mem.material.side=THREE.DoubleSide; g.add(mem);
+    /* quai cầm: dây đai phẳng màu đen khâu ở mặt ngoài vành; hoặc dây kéo dài ra xung quanh */
+    const nh=Math.round(P.nh), out=a=>(Rc+th/2)*ap(a);
+    if(P.hd==='h'){ const sm=udxPVC('#2a2a2a',.55), hg=new THREE.Group(); hg.userData.acc=true; g.add(hg); for(let i=0;i<nh;i++){ const a=i/nh*2*PI+(n?0:PI/nh), ro=out(a)-.012, x=Math.cos(a)*ro, z=Math.sin(a)*ro;
+      const s=new THREE.Group(); s.position.set(x,H*.5,z); udxBasis(s,[-Math.sin(a),0,Math.cos(a)],[Math.cos(a),0,Math.sin(a)]); hg.add(s);
+      const band=new THREE.Mesh(new THREE.BoxGeometry(.2,.045,.012),sm); band.position.y=.03; s.add(band); [-1,1].forEach(e=>{ const tab=new THREE.Mesh(new THREE.BoxGeometry(.03,.045,.034),sm); tab.position.set(e*.09,.013,0); s.add(tab); }); } }
+    else if(P.hd==='r'){ const rg=new THREE.Group(); rg.userData.acc=true; g.add(rg); const rm=udxPVC('#f1efe8',.8);
+      for(let i=0;i<nh;i++){ const a=i/nh*2*PI, ro=out(a); rg.add(new THREE.Mesh(udxVT([[Math.cos(a)*ro,H*.5,Math.sin(a)*ro],[Math.cos(a)*(ro+1.1),.25,Math.sin(a)*(ro+1.1)],[Math.cos(a)*(ro+2.4),.012,Math.sin(a)*(ro+2.4)]],()=>.012,{seg:20,rad:6}),rm)); } }
+    A.box('vành đệm',[-D/2,0,-D/2],[D/2,H,D/2]); A.own('vành đệm','vành hơi kín (air-tight), bơm 1 lần qua van ở mặt ngoài; mặt đệm là bạt căng, không bơm',[Rc,H/2,0]);
+    if(P.ball==='1'){ const r=P.bd/2, y=ym-sag+r, b=new THREE.Mesh(new THREE.SphereGeometry(r,40,28),udxPVC(P.bc,.32)); b.position.set(0,y,0); b.userData.acc=true; g.add(b);
+      A.box('bóng',[-r,y-r,-r],[r,y+r,r]); A.own('bóng','bóng hơi rời, bơm qua van bóng',[0,y,0]); }
+    g.userData.air=A; }});
+
+/* ---- HỌ 12: BÁNH XÍCH HƠI TẬP THỂ (đai hơi nhiều múi, cả đội đứng trong vòng đai, cầm mép trên bước đi như bánh xích) ---- */
+udxFam('cater',{n:'Bánh xích hơi tập thể',ps:[
+  {id:'Lb',t:'num',l:'Chiều dài đai (cả vòng)',u:'m',min:5,max:16,step:.1,def:9.2,main:1},{id:'Wb',t:'num',l:'Bề rộng đai',u:'m',min:.35,max:1.2,step:.01,def:.45,main:1},
+  {id:'H',t:'num',l:'Chiều cao vòng khi dựng',u:'m',min:1.5,max:2.4,step:.05,def:1.9},{id:'n',t:'num',l:'Số múi hơi',u:'',min:12,max:48,step:1,def:28},
+  {id:'c1',t:'col',l:'Màu đai',def:'#17a58c'},{id:'c2',t:'col',l:'Màu múi xen kẽ',def:'#17a58c'}],
+  b:(g,P)=>{ const th=.11, rc=.5, Lb=P.Lb, H=P.H, n=Math.round(P.n), yb=th/2, yt=H-th/2, hh=yt-yb;
+    const a=Math.max(rc+.15,((Lb-2*(hh-2*rc)-2*PI*rc)/2+2*rc)/2);   /* nửa chiều dài vòng đai để chu vi = chiều dài đai */
+    const segs=[[2*a-2*rc,'L',[-a+rc,yb],[1,0]],[PI*rc/2,'C',[a-rc,yb+rc],-PI/2],[hh-2*rc,'L',[a,yb+rc],[0,1]],[PI*rc/2,'C',[a-rc,yt-rc],0],[2*a-2*rc,'L',[a-rc,yt],[-1,0]],[PI*rc/2,'C',[-a+rc,yt-rc],PI/2],[hh-2*rc,'L',[-a,yt-rc],[0,-1]],[PI*rc/2,'C',[-a+rc,yb+rc],PI]];
+    const Pm=segs.reduce((s,q)=>s+q[0],0);
+    const at=s=>{ s=((s%Pm)+Pm)%Pm; for(const q of segs){ if(s<=q[0]+1e-9){ if(q[1]==='L') return {x:q[2][0]+q[3][0]*s,y:q[2][1]+q[3][1]*s,ang:Math.atan2(q[3][1],q[3][0])}; const t=q[3]+s/rc; return {x:q[2][0]+Math.cos(t)*rc,y:q[2][1]+Math.sin(t)*rc,ang:t+PI/2}; } s-=q[0]; } return {x:0,y:0,ang:0}; };
+    const sl=Pm/n; for(let i=0;i<n;i++){ const p=at((i+.5)*sl), m=new THREE.Mesh(udxPuffBar(sl-.012,th,P.Wb,.035),udxPVC(i%2?P.c2:udxShade(P.c1,.02),.5)); m.position.set(p.x,p.y,0); m.rotation.z=p.ang; g.add(m); }
+    /* lớp bạt nền liền (đường hàn giữa các múi) */
+    const bp=[]; for(let i=0;i<96;i++){ const p=at(i/96*Pm); bp.push([p.x,p.y,0]); }
+    g.add(new THREE.Mesh(udxVT(bp,()=>P.Wb/2*.97,{closed:true,seg:192,rad:16,up:[0,0,1],sx:.05/P.Wb,sup:6}),udxPVC(udxShade(P.c1,-.12),.55)));
+    g.userData.belt={len:+Pm.toFixed(2),width:P.Wb};
+    const A=udxAirRec(); A.box('đai hơi',[-a-th,0,-P.Wb/2],[a+th,H,P.Wb/2]); A.own('đai hơi','các múi hơi thông nhau, bơm kín qua 1 van ở múi dưới',[0,yb,0]); g.userData.air=A; }});
+
+/* ---- HỌ 13: NÚI HƠI LEO NHIỀU LÀN (mặt leo nghiêng có bậc bám, vách má 2 bên, chóp sọc cầu vồng, lưới an toàn sau đỉnh) ---- */
+udxFam('climbm',{n:'Núi hơi leo',ps:[
+  {id:'n',t:'num',l:'Số làn leo',u:'',min:1,max:3,step:1,def:2,main:1},{id:'Wl',t:'num',l:'Rộng mỗi làn',u:'m',min:2.5,max:6,step:.1,def:4.2,main:1},
+  {id:'H',t:'num',l:'Cao tới đỉnh mặt leo',u:'m',min:3.5,max:8,step:.1,def:5.5,main:1},{id:'D',t:'num',l:'Sâu (trước – sau)',u:'m',min:3.5,max:8,step:.1,def:5},
+  {id:'crown',t:'sel',l:'Chóp trên vách má',opts:[['1','Chóp sọc cầu vồng (như ảnh)'],['0','Không']],def:'1'},{id:'net',t:'sel',l:'Lưới an toàn sau đỉnh',opts:[['1','Có'],['0','Không']],def:'1'},
+  {id:'c1',t:'col',l:'Màu làn 1',def:'#f7d21e'},{id:'h1',t:'col',l:'Bậc bám làn 1',def:'#2a9be0'},{id:'p1',t:'col',l:'Đệm chân làn 1',def:'#e3262c'},
+  {id:'c2',t:'col',l:'Màu làn 2',def:'#1f5fd0'},{id:'h2',t:'col',l:'Bậc bám làn 2',def:'#cfe3f7'},{id:'p2',t:'col',l:'Đệm chân làn 2',def:'#1f5fd0'},
+  {id:'c3',t:'col',l:'Màu làn 3',def:'#e3262c'},{id:'h3',t:'col',l:'Bậc bám làn 3',def:'#f7d21e'},{id:'p3',t:'col',l:'Đệm chân làn 3',def:'#e3262c'},
+  {id:'fan',t:'sel',l:'Quạt thổi',opts:[['1','Có'],['0','Không']],def:'1'}],
+  b:(g,P)=>{ const n=Math.round(P.n), Wl=P.Wl, H=P.H, D=P.D, cw=.5, Wt=n*Wl+(n+1)*cw, dp=1.3, run=(H-.35)/Math.tan(66*PI/180), rw=.9;
+    const zf=D/2-dp, zt=zf-run, zr=zt-rw, zb=-D/2, Lf=Math.hypot(run,H-.35), A=udxAirRec(), L=[[P.c1,P.h1,P.p1],[P.c2,P.h2,P.p2],[P.c3,P.h3,P.p3]];
+    const body=(ins,dep,col,x)=>{ const s=new THREE.Shape(); s.moveTo(-(zf+ins),0); s.lineTo(-(zf+ins),.3); s.lineTo(-(zt+ins*.6),H+ins*.5); s.lineTo(-(zr-ins*.6),H+ins*.5); s.lineTo(-(zb-ins),.3); s.lineTo(-(zb-ins),0); s.closePath();
+      const bv=.14, e=new THREE.ExtrudeGeometry(s,{depth:Math.max(.02,dep-2*bv),bevelEnabled:true,bevelThickness:bv,bevelSize:bv,bevelSegments:4,curveSegments:6}); e.translate(0,0,-(dep-2*bv)/2); e.computeVertexNormals();
+      const m=new THREE.Mesh(e,udxPVC(col,.45)); m.rotation.y=PI/2; m.position.set(x,bv,0); g.add(m); return m; };
+    const dir=[0,(H-.35)/Lf,-run/Lf], nor=[0,run/Lf,(H-.35)/Lf];
+    for(let i=0;i<n;i++){ const x=-Wt/2+cw+Wl/2+i*(Wl+cw), [c,hc,pc]=L[i%3];
+      body(0,Wl+.1,c,x);
+      /* mặt leo: các múi dọc phồng, bậc bám so le */
+      const k=Math.max(3,Math.round(Wl/.55)), cwid=Wl/k, hm=udxPVC(hc,.5);
+      for(let j=0;j<k;j++){ const cx=x-Wl/2+cwid*(j+.5), grp=new THREE.Group(); grp.position.set(cx,(.35+H)/2+nor[1]*.06,(zf+zt)/2+nor[2]*.06); udxBasis(grp,dir,nor); g.add(grp);
+        grp.add(new THREE.Mesh(udxPuffBar(Lf-.1,.24,cwid-.03,.09),udxPVC(udxShade(c,j%2?-.02:.01),.45)));
+        for(let q=0,m=Math.floor((Lf-.5)/.42);q<m;q++){ const hd=new THREE.Mesh(udxHoldGeo(),hm); hd.position.set(-Lf/2+.35+q*.42+(j%2?.21:0),.13,0); hd.rotation.x=-PI/2; hd.rotation.z=PI/2; grp.add(hd); } }
+      /* đệm chân phía trước */
+      udxSlab(g,Wl+cw,.35,dp+.15,pc,x,.175,zf+dp/2-.05,.1);
+      /* dây an toàn thả từ đỉnh xuống (phụ kiện) */
+      const rg=new THREE.Group(); rg.userData.acc=true; g.add(rg); [-.3,.3].forEach(f=>{ const rx=x+f*Wl; rg.add(new THREE.Mesh(udxVT([[rx,H+.05,zt-.05],[rx,(H+.35)/2+.05,(zf+zt)/2+.33],[rx,.4,zf+.35],[rx,.36,zf+.9]],()=>.013,{seg:30,rad:6}),udxPVC('#f4f2ea',.8))); });
+      if(P.net==='1'&&true){ const nm=new THREE.MeshStandardMaterial({color:LIN('#1e2226'),roughness:.9,transparent:true,opacity:.55,side:THREE.DoubleSide}); const ne=new THREE.Mesh(new THREE.PlaneGeometry(Wl+cw*.5,1.15),nm); ne.position.set(x,H+.62,zr+.1); g.add(ne); }
+      A.box('làn leo '+(i+1),[x-Wl/2-.05,0,zb],[x+Wl/2+.05,H,zf+.1]); A.box('đệm chân '+(i+1),[x-(Wl+cw)/2,0,zf-.2],[x+(Wl+cw)/2,.35,zf+dp+.1]); A.link('đệm chân '+(i+1),'làn leo '+(i+1),'đệm chân hàn vào chân mặt leo'); }
+    /* vách má (to hơn thân, nhô ra trước) + chóp sọc cầu vồng */
+    const rb=['#e3262c','#f39a1b','#f7d21e','#43a047','#1f9be3'];
+    for(let i=0;i<=n;i++){ const x=-Wt/2+cw/2+i*(Wl+cw), col=L[Math.min(i,n-1)%3][0]; body(.22,cw,col,x);
+      A.box('vách má '+(i+1),[x-cw/2,0,zb-.25],[x+cw/2,H+.12,zf+.25]); A.link('vách má '+(i+1),'làn leo '+Math.min(i+1,n),'vách má liền thân làn'); if(i>0&&i<n) A.link('vách má '+(i+1),'làn leo '+i,'vách má chung 2 làn');
+      if(P.crown==='1'){ for(let j=0;j<5;j++){ const b=new THREE.Mesh(udxPuffBar(rw+.55-j*.06,.24,cw+.12,.09),udxPVC(rb[j],.45)); b.rotation.y=PI/2; b.position.set(x,H+.16+j*.235,(zt+zr)/2-.05-j*.05); g.add(b); }
+        A.box('chóp '+(i+1),[x-cw/2-.06,H+.03,zr-.3],[x+cw/2+.06,H+1.35,zt+.25]); A.link('chóp '+(i+1),'vách má '+(i+1),'chóp hàn trên đỉnh vách má'); } }
+    if(P.fan==='1') udxBlowerAt(g,-Wt/2+cw+1.2,zb-1.25,-PI/2,[-Wt/2+cw+1.2,.25,zb+.05],P.c2);
+    A.feed('làn leo 1',[-Wt/2+cw+1.2,.25,zb+.05],'ống quạt'); g.userData.air=A; }});
+
+/* ---- HỌ 14: BI LẮC NGƯỜI HƠI (thành ống tròn, sàn, 2 khung thành có lưới, thanh ngang có dây cầm) ---- */
+udxFam('foos',{n:'Bi lắc người hơi',ps:[
+  {id:'L',t:'num',l:'Dài',u:'m',min:8,max:16,step:.1,def:12.5,main:1},{id:'W',t:'num',l:'Rộng',u:'m',min:4,max:9,step:.1,def:6.5,main:1},
+  {id:'d',t:'num',l:'Đường kính ống thành',u:'m',min:.5,max:1.2,step:.05,def:.9},{id:'nb',t:'num',l:'Số thanh ngang',u:'',min:4,max:10,step:1,def:8},
+  {id:'c1',t:'col',l:'Màu thành',def:'#2f8fd8'},{id:'c2',t:'col',l:'Màu sàn',def:'#3c9f46'},{id:'c3',t:'col',l:'Màu thanh ngang',def:'#1f8a3a'},{id:'c4',t:'col',l:'Màu khung thành',def:'#8b939b'},
+  {id:'fan',t:'sel',l:'Quạt thổi',opts:[['1','Có'],['0','Không']],def:'1'}],
+  b:(g,P)=>{ const L=P.L, W=P.W, d=P.d, r=d/2, A=udxAirRec(), xr=L/2-r, zr=W/2-r, cr=Math.min(1.1,zr*.5);
+    udxSlab(g,L-d*.9,.22,W-d*.9,P.c2,0,.11,0,.06);
+    const rp=udxPolyRound([[0,r,zr],[xr,r,zr],[xr,r,-zr],[-xr,r,-zr],[-xr,r,zr],[0,r,zr]],cr,10,.3); rp.pop();
+    g.add(new THREE.Mesh(udxVT(rp,()=>r,{closed:true,seg:220,rad:28}),udxPVC(P.c1,.42)));
+    /* 2 khung thành: khối hơi hình thang có ô lưới, đứng trên đầu sân */
+    const gw=Math.min(3.6,W*.55), gh=2.5, gd=1.1, nm=new THREE.MeshStandardMaterial({color:LIN('#24282c'),roughness:.9,side:THREE.DoubleSide});
+    [-1,1].forEach((e,i)=>{ const s=new THREE.Shape(); s.moveTo(-gw/2,0); s.lineTo(gw/2,0); s.lineTo(gw/2-.35,gh); s.lineTo(-gw/2+.35,gh); s.closePath(); const h=new THREE.Path(); h.moveTo(-gw/2+.45,.12); h.lineTo(gw/2-.45,.12); h.lineTo(gw/2-.62,gh-.45); h.lineTo(-gw/2+.62,gh-.45); h.closePath(); s.holes.push(h);
+      const bv=.16, ge=new THREE.ExtrudeGeometry(s,{depth:gd-2*bv,bevelEnabled:true,bevelThickness:bv,bevelSize:bv,bevelSegments:4,curveSegments:6}); ge.translate(0,0,-(gd-2*bv)/2); ge.computeVertexNormals();
+      const m=new THREE.Mesh(ge,udxPVC(P.c4,.5)); m.rotation.y=PI/2; m.position.set(e*(xr-.1),bv,0); g.add(m);
+      const ne=new THREE.Mesh(new THREE.PlaneGeometry(gw-.9,gh-.55),nm); ne.rotation.y=PI/2; ne.position.set(e*(xr+.25),.12+(gh-.55)/2,0); g.add(ne);
+      A.box('khung thành '+(i+1),[e*(xr-.1)-gd/2,0,-gw/2],[e*(xr-.1)+gd/2,gh,gw/2]); A.link('khung thành '+(i+1),'thành ống','khung thành hàn vào thành đầu sân'); });
+    /* thanh ngang gác lên thành, mỗi thanh 2–3 vòng dây cầm (phụ kiện) */
+    const nb=Math.round(P.nb), x0=-(xr-gd-.5), x1=xr-gd-.5, rb=.095, yb=d+rb-.02, rope=udxPVC('#f1efe8',.8), rg=new THREE.Group(); rg.userData.acc=true; g.add(rg);
+    for(let i=0;i<nb;i++){ const x=nb>1?x0+(x1-x0)*i/(nb-1):0, bar=new THREE.Mesh(udxVT([[x,yb,-zr],[x,yb,zr]],t=>rb*udxDome(t,.03),{seg:40,rad:16,col:t=>(Math.abs(t-.5)<.03||t<.06||t>.94)?'#f4f4f4':P.c3}),udxPPMat()); g.add(bar);
+      const k=i%2?3:2; for(let j=0;j<k;j++){ const z=-zr+(2*zr)*(j+1)/(k+1), lp=new THREE.Mesh(new THREE.TorusGeometry(.13,.012,6,18),rope); lp.position.set(x,yb-.13,z); lp.rotation.y=PI/2; rg.add(lp); }
+      A.seg('thanh ngang '+(i+1),[x,yb,-zr],[x,yb,zr],rb); A.link('thanh ngang '+(i+1),'thành ống','đầu thanh gác và buộc trên thành ống'); }
+    A.box('thành ống',[-L/2,0,-W/2],[L/2,d,W/2]); A.box('sàn',[-L/2+d*.45,0,-W/2+d*.45],[L/2-d*.45,.22,W/2-d*.45]); A.link('sàn','thành ống','sàn hàn vào chân thành');
+    if(P.fan==='1') udxBlowerAt(g,-L/4,-W/2-1.1,-PI/2,[-L/4,.25,-W/2+.05],P.c1);
+    A.feed('thành ống',[-L/4,.25,-W/2+.05],'ống quạt'); g.userData.air=A; }});
+
+/* ---- LIÊN HOÀN XANH ĐẬM – TRẮNG – VÀNG ~25 m (thay vic_obstacle; theo ảnh Mai Sơn) ---- */
+function udxObstBW(g){ const N='#1e2a8c', B='#2f7fd6', Wt='#f2f4f7', Y='#f6c21a', W=3.6, y0=.55, L=25, wt=.42, Wi=W-2*wt, P=c=>udxPVC(c,.45);
+  udxCourse(g,{L,W,baseH:y0,wallT:wt,wallH:.8,base:N,floor:B,wall:N,trim:Y,blowers:[-10.6,-2.9,4.4,10.6],
+    segs:[{t:'end',x:-12.25,h:1.6,col:N,trim:Y},
+      {t:'pillars',x:-10.4,len:2.2,n:12,h:1.55,r:.17,colors:[Wt,N,Wt],seed:5},
+      {t:'block',x:-3.9,d:.5,h:1.8,col:N,hole:'round',trim:Y},
+      {t:'climb',x:.3,k:1,climb:N,slide:Wt,holds:Y,walls:[[0,Wt],[.16,N],[.28,Wt]],arch:[Y]},
+      {t:'pillars',x:3.4,len:1.6,n:10,h:1.55,r:.18,colors:[N,Wt,Y],seed:9},
+      {t:'block',x:5.0,d:.5,h:1.8,col:Wt},
+      {t:'climb',x:7.6,k:.95,climb:Wt,slide:N,holds:N,walls:[[0,N],[.16,Wt],[.28,N]],arch:[Y,N]},
+      {t:'hoop',x:10.2,R:1.25,tube:.28,cols:[N,Y]},
+      {t:'hoop',x:11.0,R:1.25,tube:.28,cols:[N]},
+      {t:'end',x:12.25,h:1.5,col:N,trim:Y}]});
+  const J=g.userData.udxCourse, A=g.userData.air, ext=(sh,dd,bv)=>{ const e=new THREE.ExtrudeGeometry(sh,{depth:Math.max(.01,dd-2*bv),bevelEnabled:true,bevelThickness:bv,bevelSize:bv,bevelSegments:4,curveSegments:8}); e.translate(0,0,-(dd-2*bv)/2); e.computeVertexNormals(); return e; };
+  /* 4 vây tam giác so le (trắng viền xanh đậm) – lách zíc zắc */
+  const tri=(k)=>{ const s=new THREE.Shape(); s.moveTo(-.55+k,0); s.lineTo(.55-k,0); s.lineTo(.12-k*.3,1.75-k*1.6); s.lineTo(-.12+k*.3,1.75-k*1.6); s.closePath(); return s; };
+  [-8.4,-7.3,-6.2,-5.1].forEach((x,i)=>{ const sd=i%2?1:-1, dz=Wi*.62, zc=sd*(Wi/2-dz/2);
+    const o=new THREE.Mesh(ext(tri(0),dz,.1),P(N)); o.position.set(x,y0-.02,zc); g.add(o); const w=new THREE.Mesh(ext(tri(.14),dz+.08,.08),P(Wt)); w.position.set(x,y0-.02,zc); g.add(w);
+    const id='vây zíc zắc '+(i+1); A.box(id,[x-.6,y0-.02,zc-dz/2-.04],[x+.6,y0+1.75,zc+dz/2+.04]); A.link(id,'đệm đáy','chân vây hàn vào sàn'); A.link(id,sd<0?'vách hông trái':'vách hông phải','vây liền vách hông'); });
+  J.segs.push({t:'vây zíc zắc',x:-6.75,a:-9.0,b:-4.5,pass:true});
+  /* ống trụ nằm ngang sọc trắng – xanh đậm: trèo qua */
+  const bx=-2.6, br=.45, bar=new THREE.Mesh(udxVT([[bx,y0+br,-Wi/2-.04],[bx,y0+br,Wi/2+.04]],t=>br*udxDome(t,.1),{seg:48,rad:28,col:t=>Math.floor(t*7)%2?N:Wt}),udxVC(udxPVC('#ffffff',.45))); g.add(bar);
+  A.box('ống trụ',[bx-br,y0-.02,-Wi/2-.06],[bx+br,y0+2*br,Wi/2+.06]); A.link('ống trụ','đệm đáy','ống trụ hàn xuống sàn'); A.link('ống trụ','vách hông trái','2 đầu ống liền vách'); A.link('ống trụ','vách hông phải','2 đầu ống liền vách');
+  J.segs.push({t:'ống trụ',x:bx,a:bx-br-.05,b:bx+br+.05,pass:true});
+  udxBlowerAt(g,-10.6,-(W/2+1.3),-PI/2,[-10.6,.22,-(W/2+.42)],N); }
+defNew('ud_obst_bw25','Nhà hơi liên hoàn xanh đậm – trắng – vàng ~25 m (cổng vào, rừng cột, vây zíc zắc, ống trụ, 2 leo – trượt có vòm vàng, 2 vòng chui; ~25 × 3,6 × 4,4 m – ước tính)',['nha hoi lien hoan','nha phao lien hoan','lien hoan xanh trang','lien hoan 25m','vuot chuong ngai','obstacle course','vic'],(g,h)=>{ udxObstBW(g); });
+
+/* ---- LIÊN HOÀN CAM – ĐEN 16 × 4 m (thay dm_obstacle16; theo ảnh Winway cam – đen) ---- */
+function udxObstOB(g){ const O='#f06a1c', K='#1c1c1c', W=4, y0=.55, L=16, wt=.42, wh=.75, P=c=>udxPVC(c,.45);
+  udxCourse(g,{L,W,baseH:y0,wallT:wt,wallH:wh,base:K,floor:O,wall:K,trim:O,blowers:[5.7,-1.4,2.4,-5.2],
+    segs:[{t:'end',x:-7.8,h:1.3,col:K,trim:O},
+      {t:'climb',x:-5.2,k:1,climb:K,slide:O,holds:O,walls:[[0,K],[.16,O],[.28,K]]},
+      {t:'pillars',x:-2.3,len:1.2,n:8,h:1.6,r:.18,colors:[O,K],seed:4},
+      {t:'block',x:-.8,d:.6,h:2.1,col:K,hole:'round',trim:O},
+      {t:'block',x:.6,d:.45,h:2.1,col:O},
+      {t:'pillars',x:2.4,len:1.6,n:10,h:1.6,r:.18,colors:[O,K,O],seed:8},
+      {t:'block',x:4.1,d:.45,h:2.1,col:K},
+      {t:'pillars',x:5.7,len:1.4,n:8,h:1.6,r:.18,colors:[K,O],seed:2},
+      {t:'end',x:7.8,h:2.0,col:O,trim:K}]});
+  const A=g.userData.air, x0=-3.05, x1=7.55, top=y0+2.35;
+  /* khung cửa sổ 2 bên: cột cam + xà đen (như ảnh), xà ngang chữ U ngược qua lối đi */
+  const posts=[-3.05,-1.45,.15,1.75,3.35,4.95,6.4,7.55];
+  [-1,1].forEach(s=>{ const z=s*(W/2-wt/2); posts.forEach(x=>{ const p=new THREE.Mesh(udxPuffBar(top-(y0+wh)+.05,.34,.34,.12),P(O)); p.rotation.z=PI/2; p.position.set(x,(y0+wh+top)/2,z); g.add(p); });
+    const r=new THREE.Mesh(udxPuffBar(x1-x0+.34,.3,.38,.12),P(K)); r.position.set((x0+x1)/2,top+.12,z); g.add(r); });
+  [-1.45,1.75,4.95].forEach(x=>{ const b=new THREE.Mesh(udxPuffBar(.36,.3,W-.05,.12),P(K)); b.position.set(x,top+.12,0); g.add(b); });
+  A.box('khung cửa sổ',[x0-.2,y0+wh-.05,-W/2],[x1+.2,top+.3,W/2]); A.link('khung cửa sổ','vách hông trái','cột khung hàn trên vách hông'); A.link('khung cửa sổ','vách hông phải','cột khung hàn trên vách hông');
+  /* tay vịn chữ U ngược trên đỉnh cụm leo (cột cam, xà đen) */
+  const cx=-5.2, ct=y0+3, R=W/2-wt/2; [-1,1].forEach(s=>{ const p=new THREE.Mesh(udxPuffBar(1.15,.3,.3,.11),P(O)); p.rotation.z=PI/2; p.position.set(cx,ct+.5,s*R); g.add(p); });
+  const hb=new THREE.Mesh(udxPuffBar(.34,.3,2*R+.3,.12),P(K)); hb.position.set(cx,ct+1.12,0); g.add(hb);
+  A.box('tay vịn đỉnh',[cx-.2,ct-.1,-R-.2],[cx+.2,ct+1.3,R+.2]); A.link('tay vịn đỉnh','climb #2','chân tay vịn hàn trên đỉnh 2 vách chữ A');
+  udxBlowerAt(g,5.7,-(W/2+1.3),-PI/2,[5.7,.22,-(W/2+.42)],O); }
+defNew('ud_obst_ob16','Nhà hơi liên hoàn cam – đen 16 × 4 m (cổng vào 2 cửa, 3 rừng cột, vách tròn đồng tâm, khung cửa sổ cột cam xà đen, leo thang đen – trượt cam có tay vịn; cao ~4,8 m – ước tính)',['nha hoi lien hoan','nha phao lien hoan','lien hoan cam den','lien hoan 16m','vuot chuong ngai','obstacle course','diamond'],(g,h)=>{ udxObstOB(g); });
+
+/* ---- LIÊN HOÀN ĐỎ – VÀNG VÒM XANH (thay ud_obstacle_ryb): bố cục theo ảnh liên hoàn đỏ – vàng anh gửi 22:17, đổi vòm + viền sang xanh dương ---- */
+function udxObstRYc(g,o){ const Yl='#f5c518', Rd='#e1262d', Bl='#1f6fd0', Or='#f39a1b', W=4, y0=.55, L=14, P=c=>udxPVC(c,.45), wall=o.wall||Yl, arch=o.arch||[Bl,Bl], trim=o.trim||Bl;
+  const walls=[[0,wall],[.16,trim],[.26,Rd]];
+  udxCourse(g,{L,W,baseH:y0,wallT:.4,wallH:.7,base:Yl,floor:Rd,wall:Rd,trim:wall,blowers:[-5.6,-1.4,1.6,5.4],
+    segs:[{t:'pillars',x:-5.0,len:1.8,n:12,h:1.3,r:.19,colors:[Rd,Yl,Or],seed:7},
+      {t:'climb',x:-2.1,k:.85,climb:Rd,slide:Rd,walls,arch},
+      {t:'block',x:-.1,d:.5,h:1.7,col:Rd},
+      {t:'pillars',x:1.25,len:1.4,n:10,h:1.3,r:.19,colors:[Yl,Or,Rd],seed:11},
+      {t:'climb',x:4.0,k:.85,climb:Rd,slide:Rd,holds:trim,walls,arch},
+      {t:'block',x:6.0,d:.4,h:1.6,col:Rd}]});
+  const s=new THREE.Shape(), hw=W/2-.02, hh=1.75; s.moveTo(-hw+.25,0); s.lineTo(hw-.25,0); s.quadraticCurveTo(hw,0,hw,.25); s.lineTo(hw,hh-.25); s.quadraticCurveTo(hw,hh,hw-.25,hh); s.lineTo(-hw+.25,hh); s.quadraticCurveTo(-hw,hh,-hw,hh-.25); s.lineTo(-hw,.25); s.quadraticCurveTo(-hw,0,-hw+.25,0);
+  const ow=2.7, oh=.8, oy=.55, hp=new THREE.Path(); hp.moveTo(-ow/2+oh/2,oy); hp.lineTo(ow/2-oh/2,oy); hp.absarc(ow/2-oh/2,oy+oh/2,oh/2,-PI/2,PI/2,false); hp.lineTo(-ow/2+oh/2,oy+oh); hp.absarc(-ow/2+oh/2,oy+oh/2,oh/2,PI/2,PI*1.5,false); s.holes.push(hp);
+  const eg=new THREE.ExtrudeGeometry(s,{depth:.4,bevelEnabled:true,bevelThickness:.12,bevelSize:.1,bevelSegments:4,curveSegments:12}); eg.translate(0,0,-.2); eg.computeVertexNormals();
+  const ent=new THREE.Mesh(eg,P(wall)); ent.rotation.y=PI/2; ent.position.set(-6.72,y0-.02,0); g.add(ent);
+  const ring=[]; for(let i=0;i<=48;i++){ const u=i/48, per=2*(ow-oh)+PI*oh; let d=u*per, x, y; const sL=ow-oh;
+    if(d<sL){ x=-sL/2+d; y=oy; } else if((d-=sL)<PI*oh/2){ const a=-PI/2+d/(oh/2); x=sL/2+Math.cos(a)*oh/2; y=oy+oh/2+Math.sin(a)*oh/2; } else if((d-=PI*oh/2)<sL){ x=sL/2-d; y=oy+oh; } else { d-=sL; const a=PI/2+d/(oh/2); x=-sL/2+Math.cos(a)*oh/2; y=oy+oh/2+Math.sin(a)*oh/2; }
+    ring.push([0,y,x]); }
+  [-1,1].forEach(sd=>{ const tr=new THREE.Mesh(udxVT(ring,()=>.07,{closed:true,seg:96,rad:10}),P(trim)); tr.position.set(-6.72+sd*.33,y0-.02,0); g.add(tr); });
+  const red=new THREE.Mesh(udxPuffBar(.64,.09,W-.1,.04),P(Rd)); red.position.set(-6.72,y0+.18,0); g.add(red);
+  const Rr=.6, tb=.3; [-1,1].forEach(sd=>{ const pts=[]; for(let i=0;i<48;i++){ const a=i/48*2*PI; pts.push([0,Math.sin(a)*Rr,Math.cos(a)*Rr]); }
+    const geo=udxVT(pts,()=>tb,{closed:true,seg:96,rad:22,up:[1,0,0],col:(t,ca,sa)=>(sa>.3&&Math.floor(t*8)%2)?Rd:wall});
+    const m=new THREE.Mesh(geo,udxVC(udxPVC('#ffffff',.45))); m.position.set(6.6,y0+Rr+tb-.04,sd*.97); g.add(m); });
+  udxBlowerAt(g,-5.6,-(W/2+1.3),-PI/2,[-5.6,.22,-(W/2+.42)],wall);
+  const A=g.userData.air; if(A){ A.box('cổng vào',[-7.05,y0-.05,-W/2],[-6.4,y0+1.85,W/2]); A.link('cổng vào','đệm đáy','chân vách hàn vào đệm');
+    [-1,1].forEach((sd,i)=>{ const id='vòng chui '+(i+1); A.box(id,[6.28,y0-.06,sd*.97-Rr-tb],[6.92,y0+2*(Rr+tb),sd*.97+Rr+tb]); A.link(id,'đệm đáy','vòng hàn chân vào sàn'); }); } }
+defNew('ud_obst_ry2b','Nhà hơi liên hoàn đỏ – vàng vòm xanh 2 module (bố cục theo ảnh liên hoàn đỏ – vàng; vòm và viền xanh dương; ~14 × 4 × 4,8 m – ước tính)',['nha hoi lien hoan','nha phao lien hoan','lien hoan do vang','vom xanh','vuot chuong ngai','obstacle course'],(g,h)=>{ udxObstRYc(g,{wall:'#f5c518',arch:['#1f6fd0','#1f6fd0'],trim:'#1f6fd0'}); });
+
+defParam('ud_bpad15','bpad','Đệm tâng bóng hơi bát giác nhiều màu, 8 quai cầm, bóng hơi (Ø 1,5 m theo NSX; cao vành ~0,42 m – ước tính)',['dem tang bong','dem hoi tang bong','tang bong hoi','tang bong team building','bouncing pad'],{},{ref:UDX40_SRC.bpad,dims:'verified'});
+defParam('ud_cater9','cater','Bánh xích hơi tập thể – đai hơi nhiều múi xanh ngọc, cả đội đứng trong vòng đai (đai dài 9,2 m, rộng 0,45 m theo NSX)',['banh xich','banh xich hoi','banh xich tap the','caterpillar','di bo banh xich'],{},{ref:UDX40_SRC.cater,dims:'verified'});
+defParam('ud_climb2','climbm','Núi hơi leo 2 làn – mặt leo vàng và xanh có bậc bám, chóp sọc cầu vồng, lưới an toàn (~9,4 × 5 × 6,5 m – ước tính)',['nui hoi','nui hoi leo','leo nui hoi','tuong leo hoi','climbing wall'],{},{ref:UDX40_SRC.climb,dims:'estimated'});
+defParam('ud_foos125','foos','Bi lắc người hơi – thành ống xanh, sàn xanh lá, 2 khung thành xám có lưới, 8 thanh ngang có dây cầm (12,5 × 6,5 × 2,5 m theo NSX)',['bi lac hoi','bi lac nguoi','bong da bi lac','human foosball','foosball'],{},{ref:UDX40_SRC.foos,dims:'verified'});
+
+/* kiểm định: chờ anh duyệt; ghi rõ mẫu cũ được thay */
+(function(){ const V='11/12 01:40', Q=(k,ref,dims,checks,rep)=>{ UDX_QA[k]={status:'PENDING_REVIEW',ver:V,dims,ref:[ref],checks:checks+' ; thay cho '+rep+' (mẫu cũ đã gỡ khỏi kho 11/12, dự án cũ vẫn dựng)',replaces:rep}; if(M3[k]) M3[k].replaces=rep; };
+  Q('ud_bpad15',UDX40_SRC.bpad,'verified','Đợt 40 mẫu tham số; vành hơi bát giác nhiều màu + mặt bạt căng + quai đai; Ø 1,5 m theo NSX, cao vành ước tính','gg_bouncepad');
+  Q('ud_cater9',UDX40_SRC.cater,'verified','Đợt 40 mẫu tham số; đai nhiều múi, chu vi đai = 9,2 m, rộng 0,45 m theo NSX; dáng vòng khi dựng ước tính','walkingtrack');
+  Q('ud_climb2',UDX40_SRC.climb,'estimated','Đợt 40 mẫu tham số; 2 làn leo, vách má, chóp cầu vồng, lưới; NSX không ghi kích thước','vic_climbtower');
+  Q('ud_foos125',UDX40_SRC.foos,'verified','Đợt 40 mẫu tham số; thành ống, sàn, 2 khung thành, thanh ngang + dây cầm; kích thước tổng theo NSX','vic_foosball');
+  Q('ud_obst_bw25',UDX40_SRC.bw,'estimated','Đợt 40; udxCourse liền khối + vây zíc zắc + ống trụ có khai báo khí; dài ~25 m theo LIST VIC, còn lại ước tính','vic_obstacle');
+  Q('ud_obst_ob16',UDX40_SRC.ob,'verified','Đợt 40; udxCourse liền khối + khung cửa sổ + tay vịn đỉnh; 16 × 4 m theo báo giá Diamond, bố cục theo ảnh Winway, cao ước tính','dm_obstacle16');
+  Q('ud_obst_ry2b','ảnh liên hoàn đỏ – vàng anh gửi 22:17 (audit/ref-dot39/lien_hoan_dv_*.png)','estimated','Đợt 40; cùng bố cục ud_obst_ry2, vòm + viền xanh dương','ud_obstacle_ryb'); })();
+
+/* ẩn khỏi kho theo bảng anh duyệt 11/12 (dự án cũ vẫn dựng được; khôi phục: bỏ mã khỏi danh sách này) */
+const UDX40_HIDE={obstaclecastle:'Ẩn 11/12 theo bảng giữ/sửa/ẩn anh duyệt: khung thanh + cột rời, không giống nhà hơi thật; dùng liên hoàn dựng theo ảnh (ud_obst_ry2, kt_obstacle14)',
+  ud_obstacle_ry:'Ẩn 11/12 theo bảng giữ/sửa/ẩn anh duyệt: bố cục khác ảnh liên hoàn đỏ – vàng thật anh gửi 22:17; thay bằng ud_obst_ry2'};
+/* anh 01:26: "những cái mà sai như #21, #39, #50 thì chủ động xóa luôn ở trong kho" → gỡ khỏi kho các mẫu cũ đã có mẫu mới thay (dự án cũ vẫn dựng, không xoá dữ liệu) */
+[['vic_obstacle','ud_obst_bw25','#21 dải mỏng vài khối chéo, không ra liên hoàn thật'],['dm_obstacle16','ud_obst_ob16','#39 liên hoàn cam thưa, chưa đúng hàng thật'],['gg_bouncepad','ud_bpad15','#50 dải cong + vòng đỏ, không giống đệm tâng bóng thật'],
+ ['walkingtrack','ud_cater9','#14 vòng ngắn bè, sai kích thước đai thật'],['vic_climbtower','ud_climb2','#24 tháp trụ mảnh, không giống núi hơi leo thật'],['vic_foosball','ud_foos125','#25 thiếu thanh ngang + dây cầm'],['ud_obstacle_ryb','ud_obst_ry2b','#107 bố cục tự đặt, không theo ảnh thật']]
+  .forEach(([k,nw,why])=>{ UDX40_HIDE[k]='Gỡ khỏi kho 11/12 01:26 theo yêu cầu anh: '+why+'; thay bằng '+nw; });
+/* #143, #144 (cổng chào rừng / vũ trụ): KHÔNG gỡ – đây là mẫu đã so ảnh gốc (UDX_PHOTO_VERIFIED), chỉ thiếu NHÂN VẬT trang trí, cần FILE THIẾT KẾ nhân vật mới làm lại được (gỡ sẽ mất mẫu dùng được). Giữ trong kho, đánh dấu cần bổ sung nhân vật ở UDX_QA.checks. */
+['ud_welcomearch_forest','ud_welcomearch_space'].forEach(k=>{ if(UDX_QA[k]) UDX_QA[k]=Object.assign({},UDX_QA[k],{note:'Cần file thiết kế nhân vật để dựng đủ như ảnh (anh 11/12)'}); });
+function udx40Hide(){ Object.keys(UDX40_HIDE).forEach(k=>[k,k+'__v2'].forEach(x=>{ if(M3[x]){ M3[x].alias=true; M3[x].hiddenReason=UDX40_HIDE[k]; } })); }
+/* udxApplyApprovals đặt lại trạng thái ẩn của bản __v2 chờ duyệt → ẩn lại sau mỗi lần chạy */
+udx40Hide(); udxApplyApprovals=(function(_a){ return function(){ const r=_a.apply(this,arguments); udx40Hide(); return r; }; })(udxApplyApprovals); setTimeout(udx40Hide,0);
+
+/* ===== ĐỢT 40 – CHỐNG COPY – PASTE NHANH (anh 01:33: "người khác không copy paste được")
+   LƯU Ý THẬT: app chạy trong trình duyệt nên về lý thuyết KHÔNG thể khoá tuyệt đối – muốn chạy thì trình duyệt phải tải mã về.
+   Lớp này chỉ CẢN người dùng thường (chuột phải, Xem nguồn, Lưu trang, mở DevTools, bôi đen – chép). Muốn chắc hơn phải xuất bản
+   bản rút gọn/rối mã (obfuscate) khi triển khai – xem HUONG-DAN-TRIEN-KHAI.md. Không chặn phím tắt của app (Ctrl+C/V/D/G, Ctrl+Shift+G). */
+(function(){ if(window.__udxGuard) return; window.__udxGuard=1;
+  var OWN='© UDIKA Event Studio – Bản quyền thuộc UDIKA. Mã nguồn không được sao chép, phát tán khi chưa được phép.';
+  try{ console.log('%c'+OWN,'background:#1f4e79;color:#fff;padding:6px 10px;border-radius:4px;font-weight:bold'); }catch(e){}
+  document.addEventListener('contextmenu',function(e){ var t=e.target; if(t&&/^(INPUT|TEXTAREA)$/.test(t.tagName)||t&&t.isContentEditable) return; e.preventDefault(); },{capture:true});
+  document.addEventListener('keydown',function(e){ var k=(e.key||'').toLowerCase();
+    if(e.key==='F12'){ e.preventDefault(); return; }
+    if(e.ctrlKey&&!e.shiftKey&&!e.altKey&&(k==='u'||k==='s')){ e.preventDefault(); return; }           /* Xem nguồn / Lưu trang */
+    if(e.ctrlKey&&e.shiftKey&&(k==='i'||k==='j'||k==='c')){ e.preventDefault(); return; }                /* DevTools (không trùng Ctrl+Shift+G của app) */
+  },{capture:true});
+  /* chặn bôi đen – chép phần giao diện, nhưng CHO phép chép trong ô nhập liệu và khi app tự xử lý (Ctrl+C đồ đã chọn) */
+  document.addEventListener('copy',function(e){ var t=e.target; if(t&&/^(INPUT|TEXTAREA)$/.test(t.tagName)||t&&t.isContentEditable) return; var s=(window.getSelection&&String(window.getSelection()))||''; if(s.length>120){ e.preventDefault(); try{ e.clipboardData.setData('text/plain',OWN); }catch(_){}} },{capture:true});
+})();
 /* ===================== ĐỢT 37 (10/12/2026 20:20 – 20:27) – GỌN, DỄ DÙNG CHO MỌI NGƯỜI =====================
    Anh yêu cầu 20:20: "rà soát làm sao để phần mềm của UDIKA nổi bật dễ sử dụng dễ thao tác cho tất cả mọi người … họ chỉ cần vẽ thôi
    vậy cần list đồ làm gì và bạn có thể tự động đặt lại tên các đạo cụ cho phù hợp cho ngắn lại và chuyên nghiệp"; 20:23: "khi mở phần mềm
@@ -11464,6 +11729,75 @@ Object.assign(UDX_SHORT,{ud_arch_start:['Cổng hơi START caro vàng đen','≈
   ud_bungee2:['Đường chạy dây chun 2 làn','10,6 × 3,3 × 2,4 m',0],ud_horserace4:['Đường đua ngựa gậy 4 làn','10 × 5 × 2,5 m',0],ud_hippo4:['Hà mã đớp bóng 4 nhánh','9 × 9 × 1,8 m',0],
   ud_gladarena:['Đấu trường đấu gậy trên bục','6 × 6 × 1,5 m',0],ud_sumoring:['Võ đài sumo có vòm','4,45 × 4,55 m',0],ud_rtube_red:['Ống hơi cưỡi đua 3 quai','2,8 × 0,5 m',0],
   ud_flycarpet:['Thảm bay kéo người','2,6 × 2 m',0],ud_curling:['Đường curling hơi','8,5 × 2 m',0]});
+
+/* Đợt 40: tên ngắn mẫu mới + đổi tên #36 (dm_plane trông như tên lửa chở người – mô hình, Asset ID giữ nguyên; tên cũ vẫn tìm được) */
+Object.assign(UDX_SHORT,{
+  ud_bpad15:['Đệm tâng bóng hơi','Ø 1,5 m',0],
+  ud_cater9:['Bánh xích hơi tập thể','đai 9,2 × 0,45 m',0],
+  ud_climb2:['Núi hơi leo 2 làn','9,4 × 5 × 6,5 m',1],
+  ud_foos125:['Bi lắc người hơi','12,5 × 6,5 × 2,5 m',0],
+  ud_obst_bw25:['Liên hoàn xanh trắng 25 m','25 × 3,6 × 4,4 m',1],
+  ud_obst_ob16:['Liên hoàn cam đen 16 m','16 × 4 m',0],
+  ud_obst_ry2b:['Liên hoàn đỏ vàng vòm xanh','14 × 4 × 4,8 m',1]});
+if(UDX_SHORT.dm_plane){ UDX_SHORT.dm_plane=['Tên lửa bơm hơi (máy bay)',UDX_SHORT.dm_plane[1],UDX_SHORT.dm_plane[2]]; }
+if(typeof M3!=='undefined'&&M3.dm_plane){ ['ten lua bom hoi','ten lua cho nguoi','may bay bom hoi'].forEach(w=>{ if(!M3.dm_plane.kw.includes(w)) M3.dm_plane.kw.push(w); }); }
+
+/* ===== ĐỢT 40 – COPY NHIỀU THEO Ý + PHÍM MŨI TÊN (anh 01:37)
+   "nhấp vào vật thể có nút xoá, nút copy: copy 1-2-3-4-5… hàng dọc hoặc ngang, trái/phải, chỉnh khoảng cách khi copy để paste; bổ sung tiện ích như app thiết kế khác".
+   - Thêm nút "⧉ Copy nhiều" vào khung chọn vật (cạnh ⧉ Nhân bản, 🗑 Xoá sẵn có). Mở bảng: số cột (ngang) × số hàng (dọc), phía, khoảng cách ngang/dọc (m) → tạo dãy / lưới bản sao.
+   - Phím mũi tên: nhích vật đang chọn (Shift = bước lớn); [ ] xoay 15°; Ctrl/⌘+D nhân bản; đã có Ctrl+Z/Y hoàn tác.
+   Không đổi mô hình; dùng lại it.place.inst như nút Nhân bản; tôn trọng giới hạn MAXI. */
+(function(){ if(window.__udxArray) return; window.__udxArray=1;
+
+function udxArrayAdd(opt){ const it=selItem&&selItem(); if(!it){ return; } ensurePlaced(it);
+  const k=Math.min(R.sel.k,it.place.inst.length-1), q=it.place.inst[k], key=modelOf(it), bs=baseSize(key);
+  const cols=Math.max(1,Math.min(24,Math.round(opt.cols||1))), rows=Math.max(1,Math.min(24,Math.round(opt.rows||1)));
+  const stepX=(bs.x*(q.sx||1))+ (+opt.gapX||0), stepZ=(bs.z*(q.sz||1))+ (+opt.gapZ||0), sgX=opt.leftX?-1:1, sgZ=opt.upZ?-1:1;
+  const want=cols*rows-1, room=MAXI-it.place.inst.length; if(room<=0){ modal(`<h2>Đã đạt giới hạn hiển thị</h2><p class="note">Mỗi loại tối đa ${MAXI} vật trên 3D. Tách bớt hoặc tăng số lượng trong danh sách đạo cụ.</p><div class="btns"><button class="btn" data-act="closemodal">Đóng</button></div>`); return; }
+  const add=[]; for(let ci=0;ci<cols;ci++) for(let cj=0;cj<rows;cj++){ if(!ci&&!cj) continue; if(add.length>=room) break;
+    const c=Object.assign({},q); delete c.lock; delete c.id; c.x=+((+q.x||0)+sgX*ci*stepX).toFixed(3); c.z=+((+q.z||0)+sgZ*cj*stepZ).toFixed(3); add.push(c); }
+  it.place.inst.push(...add); it.calc='fixed'; it.qty=it.place.inst.length; R.sel={id:it.id,k:k}; save(); try{ scheduleBuild(true); }catch(_){} refreshSel();
+  const cut=want>room; udxToast('Đã tạo '+add.length+' bản'+(cut?` (chạm giới hạn ${MAXI}, còn lại chưa tạo)`:'')); }
+
+function udxArrayDialog(){ const it=selItem&&selItem(); if(!it||!it.place){ return; } const bs=baseSize(modelOf(it));
+  modal(`<h2>⧉ Copy nhiều vật thể</h2>
+   <p class="note">Tạo một dãy hoặc lưới bản sao từ vật đang chọn. Khoảng cách là khe hở giữa 2 vật (m); 0 = sát nhau.</p>
+   <div class="r2" style="flex-wrap:wrap;gap:10px 14px;align-items:flex-end">
+     <label>Số cột (ngang)<br><input id="arrCols" type="number" min="1" max="24" value="3" style="width:72px"></label>
+     <label>Số hàng (dọc)<br><input id="arrRows" type="number" min="1" max="24" value="1" style="width:72px"></label>
+     <label>Khoảng cách ngang (m)<br><input id="arrGapX" type="number" step="0.1" value="0.3" style="width:92px"></label>
+     <label>Khoảng cách dọc (m)<br><input id="arrGapZ" type="number" step="0.1" value="0.3" style="width:92px"></label>
+     <label>Hàng ngang mọc về<br><select id="arrDirX"><option value="r">Phải →</option><option value="l">Trái ←</option></select></label>
+     <label>Hàng dọc mọc về<br><select id="arrDirZ"><option value="d">Dưới ↓</option><option value="u">Trên ↑</option></select></label>
+   </div>
+   <p class="note" id="arrInfo" style="margin-top:8px"></p>
+   <div class="btns"><button class="btn pri" data-act="udxArrayGo">Tạo bản sao</button><button class="btn" data-act="closemodal">Huỷ</button></div>`);
+  const upd=()=>{ const el=id=>document.getElementById(id); if(!el('arrCols')) return; const c=Math.max(1,Math.min(24,+el('arrCols').value||1)), r=Math.max(1,Math.min(24,+el('arrRows').value||1));
+    const sx=bs.x+(+el('arrGapX').value||0), sz=bs.z+(+el('arrGapZ').value||0), n=c*r-1;
+    el('arrInfo').innerHTML=`Thêm <b>${n}</b> bản (tổng ${c*r}). Vùng chiếm khoảng <b>${(bs.x+(c-1)*sx).toFixed(1)} × ${(bs.z+(r-1)*sz).toFixed(1)} m</b>.`+(it.place.inst.length+n>MAXI?` <span style="color:#c0392b">Vượt ${MAXI} vật/loại – sẽ tạo tới giới hạn.</span>`:''); };
+  setTimeout(()=>{ ['arrCols','arrRows','arrGapX','arrGapZ','arrDirX','arrDirZ'].forEach(id=>{ const e=document.getElementById(id); if(e){ e.addEventListener('input',upd); e.addEventListener('change',upd); } }); upd(); },30); }
+
+window.udxArrayAdd=udxArrayAdd; window.udxArrayDialog=udxArrayDialog;
+document.addEventListener('click',function(e){ const b=e.target.closest&&e.target.closest('[data-act="udxArray"],[data-act="udxArrayGo"]'); if(!b) return; e.preventDefault(); e.stopImmediatePropagation();
+  if(b.dataset.act==='udxArray'){ udxArrayDialog(); return; }
+  const g=id=>document.getElementById(id); udxArrayAdd({cols:+g('arrCols').value,rows:+g('arrRows').value,gapX:+g('arrGapX').value,gapZ:+g('arrGapZ').value,leftX:g('arrDirX').value==='l',upZ:g('arrDirZ').value==='u'}); $('.modal')&&$('.modal').remove(); },true);
+
+/* nút "⧉ Copy nhiều" chèn cạnh nút Nhân bản của khung chọn vật (dùng cùng chỗ udxSelExtras đã thêm Khoá/Ẩn) */
+if(typeof udxSelExtras==='function') udxSelExtras=(function(_e){ return function(){ const r=_e.apply(this,arguments); try{ const el=$('#seltool'); if(!el||el.hidden) return r; const it=selItem&&selItem(); if(!it||!it.place) return r;
+  const r1=el.querySelector('.r1'); if(r1&&!r1.querySelector('[data-act="udxArray"]')){ const dup=r1.querySelector('[data-act="seldup"]'), nb=document.createElement('button'); nb.dataset.act='udxArray'; nb.textContent='⧉⁺ Copy nhiều'; nb.title='Copy thành dãy / lưới: chọn số bản, hướng, khoảng cách';
+    if(dup) dup.insertAdjacentElement('afterend',nb); else r1.appendChild(nb); } }catch(_){} return r; }; })(udxSelExtras);
+
+/* phím mũi tên: nhích vật đang chọn; [ ] xoay; giữ nguyên Ctrl+Z/Y, Ctrl+D của app */
+let _nudgeT=null;
+document.addEventListener('keydown',function(e){ const el=$('#seltool'); if(!el||el.hidden||!R||!R.sel) return; const t=e.target; if(t&&(/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)||t.isContentEditable)) return; if(e.ctrlKey||e.metaKey||e.altKey) return;
+  const qs=(typeof udxSelInsts==='function')&&udxSelInsts(); if(!qs||!qs.length) return; const lk=qs.some(q=>q.lock); const step=e.shiftKey?0.5:0.1; let d=null, rot=0;
+  if(e.key==='ArrowLeft') d=['x',-step]; else if(e.key==='ArrowRight') d=['x',step]; else if(e.key==='ArrowUp') d=['z',-step]; else if(e.key==='ArrowDown') d=['z',step];
+  else if(e.key==='['||e.key===']') rot=(e.key==='['?-1:1)*Math.PI/12; else return;
+  e.preventDefault(); if(lk){ udxToast('Đối tượng đang khoá'); return; }
+  qs.forEach(q=>{ if(d) q[d[0]]=+((+q[d[0]]||0)+d[1]).toFixed(3); if(rot) q.r=+(((+q.r||0)+rot)).toFixed(4); });
+  try{ scheduleBuild(true); }catch(_){} clearTimeout(_nudgeT); _nudgeT=setTimeout(()=>{ save(); refreshSel(); },260); },true);
+
+})();
 /* ---------- khởi động đợt 37 (chạy sau khi mọi hàm ở trên đã có) ---------- */
 /* mở lần đầu (máy chưa có dự án nào): thay dự án mẫu bãi biển bằng sân trống. localStorage "udika_start_tpl" = mã mẫu để máy demo / kiểm thử mở bằng mẫu đó. */
 (function(){ try{ if(typeof FRESH==='undefined'||!FRESH||/^#xem=/.test(location.hash||'')) return; let tpl='blank'; try{ const t=localStorage.getItem('udika_start_tpl'); if(t&&TEMPLATES[t]) tpl=t; }catch(e){}
