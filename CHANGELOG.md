@@ -1,3 +1,9 @@
+## 2026.12.11-1545 – Đợt 44e: bóc tách thống kê → xuất Excel (GĐ2 đặc tả)
+
+- Nút **📊 Xuất Excel bóc tách** (cạnh Tải file Excel): gom đạo cụ theo khu vực → **Tên, Mã Asset, Kích thước (tự đo từ mô hình), Số lượng, Đơn vị, Đơn giá, Thành tiền (công thức =SL×Đơn giá), TỔNG CỘNG (SUM)**.
+- Xuất định dạng SpreadsheetML 2003 (.xls) – Excel mở được, có công thức thật, không cần thư viện ngoài.
+- Nghiệm thu t75: 7/7 ĐẠT.
+
 ## 2026.12.11-1530 – Đợt 44d: nhân vật người nam/nữ cho mọi mẫu kèm người
 
 - udxPerson tự xen kẽ **nam/nữ** + kiểu tóc (ngắn/dài/đuôi ngựa/búi) theo vị trí (ổn định, ~50/50), áp cho TẤT CẢ mẫu có người mà không phải sửa từng mẫu. Giữ áo bib chia đội của từng mẫu.

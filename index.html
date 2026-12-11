@@ -11922,6 +11922,56 @@ if(typeof udxSelExtras==='function') udxSelExtras=(function(_e){ return function
   document.addEventListener('contextmenu',function(e){ try{ if(typeof R==='undefined'||!R||!R.renderer) return; if(e.target!==R.renderer.domElement) return; e.preventDefault(); show(e.clientX,e.clientY); }catch(_){} });
 })();
 
+/* ===================== ĐỢT 44 – BÓC TÁCH THỐNG KÊ → XUẤT EXCEL (GĐ2 đặc tả) =====================
+   Gom đạo cụ theo khu vực/loại: Tên, Mã Asset, Kích thước (tự đo), SL, Đơn vị, Đơn giá, Thành tiền (công thức), Tổng.
+   Xuất định dạng SpreadsheetML 2003 (.xls) – Excel mở được, có công thức thật, không cần thư viện ngoài. */
+function udxBaseSizeStr(key){ try{ const b=baseSize(key); if(!b) return ''; const f=v=>(+v).toFixed(1).replace(/\.0$/,''); return `${f(b.x)}×${f(b.z)}${b.y?('×'+f(b.y)):''} m`; }catch(e){ return ''; } }
+function udxBomRows(){ const rows=[]; let n=0;
+  areaOrder().forEach(a=>S.items.filter(i=>(i.area||'Chung')===a).forEach(i=>{ const key=modelOf(i), has=!!M3[key];
+    rows.push({ stt:++n, area:a, name:i.name||'', code:(has&&typeof udxAssetVer==='function')?udxAssetVer(key):(key||''), size:has?udxBaseSizeStr(key):'', qty:itemTotal(i)||0, unit:i.unit||'cái', price:+i.price||0, note:[i.spec,i.note].filter(Boolean).join(' – ') }); })); return rows; }
+window.udxBomRows=udxBomRows;
+function udxBomXls(preview){ const rows=udxBomRows(); if(!rows.length){ try{udxToast('Chưa có đạo cụ để bóc tách');}catch(e){} return 0; }
+  const P=S.project||{}, esc=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  const C=(v,t,st,extra)=>`<Cell${st?` ss:StyleID="${st}"`:''}${extra||''}><Data ss:Type="${t||'String'}">${esc(v)}</Data></Cell>`;
+  const hdrs=['STT','Khu vực','Tên đạo cụ','Mã Asset','Kích thước','Số lượng','Đơn vị','Đơn giá','Thành tiền','Ghi chú'];
+  let xml='<?xml version="1.0" encoding="UTF-8"?>\n<?mso-application progid="Excel.Sheet"?>\n';
+  xml+='<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">';
+  xml+='<Styles>'
+     +'<Style ss:ID="t"><Font ss:Bold="1" ss:Size="14"/></Style>'
+     +'<Style ss:ID="h"><Font ss:Bold="1" ss:Color="#FFFFFF"/><Interior ss:Color="#1565C0" ss:Pattern="Solid"/><Alignment ss:Horizontal="Center" ss:Vertical="Center" ss:WrapText="1"/><Borders><Border ss:Position="Bottom" ss:LineStyle="Continuous"/><Border ss:Position="Top" ss:LineStyle="Continuous"/><Border ss:Position="Left" ss:LineStyle="Continuous"/><Border ss:Position="Right" ss:LineStyle="Continuous"/></Borders></Style>'
+     +'<Style ss:ID="b"><Borders><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Color="#BBBBBB"/><Border ss:Position="Left" ss:LineStyle="Continuous" ss:Color="#BBBBBB"/><Border ss:Position="Right" ss:LineStyle="Continuous" ss:Color="#BBBBBB"/></Borders></Style>'
+     +'<Style ss:ID="m"><NumberFormat ss:Format="#,##0"/><Borders><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Color="#BBBBBB"/><Border ss:Position="Left" ss:LineStyle="Continuous" ss:Color="#BBBBBB"/><Border ss:Position="Right" ss:LineStyle="Continuous" ss:Color="#BBBBBB"/></Borders></Style>'
+     +'<Style ss:ID="tot"><Font ss:Bold="1"/><NumberFormat ss:Format="#,##0"/><Interior ss:Color="#E8F0FE" ss:Pattern="Solid"/></Style>'
+     +'<Style ss:ID="totL"><Font ss:Bold="1"/><Alignment ss:Horizontal="Right"/><Interior ss:Color="#E8F0FE" ss:Pattern="Solid"/></Style>'
+     +'</Styles>';
+  xml+='<Worksheet ss:Name="Bóc tách đạo cụ"><Table>';
+  xml+='<Column ss:Width="34"/><Column ss:Width="90"/><Column ss:Width="200"/><Column ss:Width="70"/><Column ss:Width="90"/><Column ss:Width="60"/><Column ss:Width="50"/><Column ss:Width="80"/><Column ss:Width="90"/><Column ss:Width="160"/>';
+  xml+=`<Row><Cell ss:StyleID="t" ss:MergeAcross="9"><Data ss:Type="String">BẢNG BÓC TÁCH ĐẠO CỤ – ${esc(P.name||'Dự án')}</Data></Cell></Row>`;
+  xml+=`<Row><Cell ss:MergeAcross="9"><Data ss:Type="String">${esc([P.place,P.date,(P.pax?P.pax+' người':''),(typeof teamCount==='function'?teamCount()+' đội':'')].filter(Boolean).join('  ·  '))}</Data></Cell></Row>`;
+  xml+='<Row></Row>';
+  xml+='<Row ss:Height="30">'+hdrs.map(h=>C(h,'String','h')).join('')+'</Row>';
+  const first=5; // dòng dữ liệu đầu (1-based)
+  rows.forEach((r,i)=>{ const rn=first+i;
+    xml+='<Row>'+C(r.stt,'Number','b')+C(r.area,'String','b')+C(r.name,'String','b')+C(r.code,'String','b')+C(r.size,'String','b')
+       +C(r.qty,'Number','m')+C(r.unit,'String','b')+C(r.price,'Number','m')
+       +`<Cell ss:StyleID="m" ss:Formula="=RC[-3]*RC[-1]"><Data ss:Type="Number">${r.qty*r.price}</Data></Cell>`
+       +C(r.note,'String','b')+'</Row>'; });
+  const last=first+rows.length-1;
+  xml+='<Row>'+`<Cell ss:StyleID="totL" ss:MergeAcross="7"><Data ss:Type="String">TỔNG CỘNG</Data></Cell>`
+     +`<Cell ss:StyleID="tot" ss:Formula="=SUM(R${first}C9:R${last}C9)"><Data ss:Type="Number">${rows.reduce((s,r)=>s+r.qty*r.price,0)}</Data></Cell>`
+     +'<Cell ss:StyleID="tot"></Cell>'+'</Row>';
+  xml+='</Table></Worksheet></Workbook>';
+  if(preview) return xml;
+  const fn='boc-tach-dao-cu-'+((P.name||'du-an').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D').replace(/[^\w]+/g,'-').toLowerCase().replace(/^-|-$/g,''))+'.xls';
+  try{ const blob=new Blob(['﻿'+xml],{type:'application/vnd.ms-excel'}), a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=fn; document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); },150); }catch(e){ return 0; }
+  try{ udxToast('Đã xuất Excel bóc tách: '+rows.length+' dòng'); }catch(e){} return rows.length; }
+window.udxBomXls=udxBomXls;
+document.addEventListener('click',function(e){ const b=e.target.closest&&e.target.closest('[data-act="udxBomXls"]'); if(!b) return; e.preventDefault(); e.stopImmediatePropagation(); udxBomXls(); },true);
+/* chèn nút "📊 Xuất Excel bóc tách" cạnh nút Tải file Excel (CSV) trong tab Đạo cụ */
+(function(){ function addBtn(){ try{ const csv=document.querySelector('[data-act="csv"]'); if(csv&&!document.querySelector('[data-act="udxBomXls"]')){ const nb=document.createElement('button'); nb.className=csv.className; nb.dataset.act='udxBomXls'; nb.textContent='📊 Xuất Excel bóc tách'; nb.title='Bóc tách đạo cụ: mã, kích thước, số lượng, đơn giá, thành tiền, tổng – mở bằng Excel'; csv.insertAdjacentElement('afterend',nb); } }catch(e){} }
+  if(typeof render==='function') render=(function(_r){ return function(){ const x=_r.apply(this,arguments); setTimeout(addBtn,0); return x; }; })(render);
+  document.addEventListener('click',function(){ setTimeout(addBtn,30); }); setTimeout(addBtn,500); })();
+
 /* ===================== ĐỢT 41 (11/12 07:50) – MỞ RỘNG KHO CHÍNH THỨC + LOẠI MẪU KHÔNG ĐÚNG QUY CÁCH
    Anh 07:44 (A): mở rộng kho chính thức cho khách thấy cả thư viện; sửa mẫu lỗi trước rồi duyệt; cổng kiểm định vẫn đảm bảo không khối rời/lơ lửng/cạnh sắc.
    Anh 07:50: những sản phẩm đồ hơi KHÔNG đúng quy cách thì LOẠI; các mẫu đạt chuẩn (như ảnh) là chuẩn để rà soát.
