@@ -1,5 +1,117 @@
+## 2026.12.11-1615 – Đợt 44g: thước đo 2 điểm (hoàn tất GĐ1 đặc tả)
+
+- **📏 Thước đo** (menu ⋯ Thêm): bấm 2 điểm trên sân → vẽ đường + nhãn khoảng cách (m / cm). Raycast lên mặt sân, Esc để thoát.
+- Nghiệm thu t77. ✅ Hoàn tất toàn bộ Giai đoạn 1 của đặc tả nâng cấp.
+
+## 2026.12.11-1600 – Đợt 44f: Virtual Tour + xuất video (GĐ3 đặc tả)
+
+- **🎬 Tham quan / Xuất video** (menu 📤 Xuất): 5 chế độ camera — **Orbit** (xoay 360°), **Flycam** (bay trên cao), **Walkthrough** (đi trong sân, tầm mắt), **Overview** (toàn cảnh thu gần), Ngày/đêm. Dùng chính camera của app, không thêm vật thể/ánh sáng ngoài phương án.
+- **Xuất video** bằng MediaRecorder trên canvas: ưu tiên **MP4** (nếu trình duyệt hỗ trợ), nếu không WebM. Chọn thời lượng (15–60s) + FPS; tải file về.
+- Nghiệm thu t76: 7/7 ĐẠT (gồm ghi + xuất file MP4 thật).
+
+## 2026.12.11-1545 – Đợt 44e: bóc tách thống kê → xuất Excel (GĐ2 đặc tả)
+
+- Nút **📊 Xuất Excel bóc tách** (cạnh Tải file Excel): gom đạo cụ theo khu vực → **Tên, Mã Asset, Kích thước (tự đo từ mô hình), Số lượng, Đơn vị, Đơn giá, Thành tiền (công thức =SL×Đơn giá), TỔNG CỘNG (SUM)**.
+- Xuất định dạng SpreadsheetML 2003 (.xls) – Excel mở được, có công thức thật, không cần thư viện ngoài.
+- Nghiệm thu t75: 7/7 ĐẠT.
+
+## 2026.12.11-1530 – Đợt 44d: nhân vật người nam/nữ cho mọi mẫu kèm người
+
+- udxPerson tự xen kẽ **nam/nữ** + kiểu tóc (ngắn/dài/đuôi ngựa/búi) theo vị trí (ổn định, ~50/50), áp cho TẤT CẢ mẫu có người mà không phải sửa từng mẫu. Giữ áo bib chia đội của từng mẫu.
+- (Nối tiếp Đợt: dựng lại thân người ra dáng người – cổ/vai/eo/khuỷu/bàn tay/mặt – ở các commit trước.)
+
+## 2026.12.11-1520 – Đợt 44c: thay thế mẫu + menu chuột phải (GĐ1 đặc tả)
+
+- **Thay thế mẫu** (⇄ Đổi mẫu): đổi vật sang mẫu khác trong kho (có ô tìm kiếm), **giữ nguyên vị trí, góc, kích thước**. Nút trong khung chọn + trong menu chuột phải.
+- **Menu chuột phải theo ngữ cảnh**: chỉ bật lệnh phù hợp vùng chọn — 1 vật (Nhân bản / Copy nhiều / Đổi mẫu / Xoá), nhiều vật (thêm Gom nhóm / Căn trái–phải / Dàn đều), trống (Thêm từ thư viện). Lớp chống-copy vẫn chặn menu mặc định của trình duyệt.
+- Nghiệm thu t74: 8/8 ĐẠT.
+
+## 2026.12.11-1500 – Đợt 44b: căn chỉnh 9 kiểu + dàn đều 2 trục (GĐ1 đặc tả)
+
+- Khung chọn nhiều ⚙ thêm: **Căn mép trái/phải, giữa X; mép trên/dưới, giữa Z** và **Dàn đều X / Z** (hàm udxAlignSel). Căn theo mép bao hoặc theo tâm.
+- Nghiệm thu t73: 9 thao tác căn/dàn đều đúng toạ độ; đủ 8 nút UI (10/10 ĐẠT).
+
+## 2026.12.11-1430 – Đợt 44: nhân bản thông minh (Giai đoạn 1 – theo đặc tả nâng cấp)
+
+- **Nhân bản thông minh** (ưu tiên #1 của spec): nâng cấp "Copy nhiều" thành ma trận cột×hàng + 4 hướng, thêm:
+  - Kiểu khoảng cách **khe hở mép** / **tâm–tâm**.
+  - **Điểm neo**: từ vật gốc (góc) / căn giữa vật gốc.
+  - **Xoay mỗi bản** (độ) để tạo dãy xoay dần.
+  - **Cảnh báo chồng lấn** khi khoảng cách nhỏ hơn kích thước; xem trước số bản + vùng chiếm; chỉ ghi khi bấm Tạo; **Undo = 1 bước**.
+- **Nâng giới hạn hiển thị MAXI 24 → 200** để hỗ trợ layout sự kiện (nghiệm thu spec: 1 vật → 8×5 = 40 bản). *Lưu ý: event quy mô 800+ ghế cần dựng InstancedMesh (Giai đoạn 2) để đảm bảo hiệu năng.*
+- Nghiệm thu t71: 8×5=40, Undo về 1; tâm–tâm; chồng lấn; cắt tại MAXI. t58/t62 vẫn ĐẠT với MAXI mới (xếp bàn tiệc 25/25).
+- *Đồng bộ GitHub với main mới nhất đã thực hiện trước đó.*
+
 # CHANGELOG – UDIKA Event Studio
 
+## 2026.12.11-0752 – Đợt 41b: mở rộng kho chính thức cho khách + loại mẫu không đúng quy cách (anh chọn A)
+
+- **Mở rộng kho chính thức**: mọi mẫu đồ hơi đã qua kiểm định liền khối (1 khối hơi liền hoặc bộ nhiều món, không khối rời/lơ lửng, không cạnh sắc, hệ khí ĐẠT) nay là **chính thức – hiện cho khách** (kể cả chế độ ✏ Vẽ), không còn giới hạn "chỉ mẫu dựng theo ảnh của mình". Số mẫu chính thức tăng từ 14 → 40.
+- **Sửa 3 mẫu lỗi thật trước khi duyệt**: 2 cổng hơi 2 lớp (hạ chân khung vào đế — hết khối lơ lửng), hà mã đớp bóng (đổi bể giữa từ trụ đầu phẳng sang mặt bo cạnh — hết cạnh sắc). Đã xuất 6 góc.
+- **Loại khỏi kho 11 mẫu đơn không đúng quy cách** (khối rời/lơ lửng, hoặc trùng mẫu mới dựng theo ảnh thật): cổng lâu đài cầu vồng, đường hầm cầu vồng, nhà leo trượt cây dừa, ổ gà, cổng Giáng sinh, mê cung đỏ, liên hoàn có cầu trượt, liên hoàn trắng xanh (trùng mẫu mới), cổng mini caro, cây thông Noel, đưa bóng dây đai. Dự án cũ vẫn dựng, khôi phục được.
+- **Giữ ở Chờ duyệt 18 mẫu** (ẩn với khách, chưa loại — chờ anh quyết hoặc sửa tiếp): bể bơi 5×3/5×10, ông già Noel, cụm ông lùn, người tuyết, các biến thể "kèm người", và vài mẫu mới còn thiếu khai báo khí.
+- **Chờ ảnh**: nhà nhún con hổ, nhà bóng trong suốt (thiếu ảnh thật để đối chiếu).
+- KD-040, kiểm thử t72; t49/t52/t68/t69 cập nhật theo nghĩa kho chính thức mở rộng. Cổng phát hành ĐẠT.
+
+## 2026.12.11-0710 – Đợt 41: gắn thương hiệu UDIKA cho mọi tên hiển thị (anh 06:58)
+
+- Mọi tên mẫu hiển thị cho khách (tên ngắn trong kho + tên dài) **bỏ tên đơn vị khác** (Mai Sơn, Channal, Kuoye, Winway, Thùy Linh, Diamond…) và mã sản phẩm nhà sản xuất, rồi **gắn hậu tố " - UDIKA"** (ví dụ: *Bi lắc người hơi - UDIKA*). Kiểm tra: không còn tên đơn vị khác lọt ra tên hiển thị.
+- **Giữ nguyên** link nguồn và tờ đối chiếu trong hồ sơ kiểm định (UDX_QA.ref, audit/) — đây là hồ sơ truy xuất nội bộ cho đội kỹ thuật (⚙ Đầy đủ), khách hàng không thấy; và giữ **từ khoá tìm kiếm** cũ để vẫn tìm được bằng tên cũ.
+- KD-039, kiểm thử t66 (đo độ dài tên bỏ hậu tố " - UDIKA" để tên mô tả vẫn ngắn gọn). Cổng phát hành ĐẠT toàn bộ.
+
+> Lưu ý: yêu cầu "duyệt toàn bộ cho khách xem, đừng để chờ duyệt" CHƯA áp dụng — việc này mở rộng kho chính thức (đang chỉ gồm mẫu đã so ảnh thật) và khi thử đã phát hiện một số mẫu còn lỗi thật (2 cổng hơi 2 lớp có khối lơ lửng, 1 hà mã trụ đầu phẳng, 2 mẫu thiếu ảnh thật). Đã đo liền khối bổ sung 23 mẫu sạch, sẵn sàng duyệt khi anh quyết định mở rộng kho chính thức.
+
+## 2026.12.11-0140 – Đợt 40: sửa đồ hơi sai theo bảng anh duyệt + copy nhiều theo ý + chống copy mã (anh 01:05 – 01:38)
+
+**Sửa đồ hơi sai so với hàng thật** (anh xem bảng 154 mẫu: "#21, #50, #39 là chưa được, các cái khác ok", "triển khai đồng loạt", "những cái sai như #21/#39/#50… #4… #24 thì chủ động xoá luôn ở trong kho"):
+- Dựng **7 mẫu mới theo sản phẩm thật** (ảnh anh / trang nhà sản xuất xem qua Chrome, có link nguồn), hình khối 3D thật – mẫu tham số, vào mục *Chờ duyệt*:
+  - **Đệm tâng bóng hơi** (bát giác nhiều màu, mặt bạt căng, 8 quai đai, bóng hơi) – Mai Sơn, Ø 1,5 m → thay `gg_bouncepad` (#50).
+  - **Bánh xích hơi tập thể** (đai nhiều múi, cả đội đứng trong vòng) – Channal CHSP727, đai 9,2 × 0,45 m → thay `walkingtrack` (#14).
+  - **Núi hơi leo 2 làn** (mặt leo vàng/xanh có bậc bám, chóp sọc cầu vồng, lưới an toàn) – Thùy Linh No1 → thay `vic_climbtower` (#24).
+  - **Bi lắc người hơi** (thành ống, sàn, 2 khung thành có lưới, 8 thanh ngang có dây cầm) – Kuoye SP248, 12,5 × 6,5 × 2,5 m → thay `vic_foosball` (#25).
+  - **Liên hoàn xanh đậm – trắng – vàng ~25 m** (cổng vào, rừng cột, vây zíc zắc, ống trụ, 2 leo–trượt có vòm, 2 vòng chui) – Mai Sơn → thay `vic_obstacle` (#21).
+  - **Liên hoàn cam – đen 16 × 4 m** (cổng 2 cửa, 3 rừng cột, vách tròn đồng tâm, khung cửa sổ cột cam xà đen, leo–trượt có tay vịn) – Winway / báo giá Diamond → thay `dm_obstacle16` (#39).
+  - **Liên hoàn đỏ – vàng vòm xanh** (bố cục theo ảnh anh gửi 22:17, vòm + viền xanh dương) → thay `ud_obstacle_ryb` (#107).
+- **Gỡ khỏi kho các mẫu sai**: `obstaclecastle` (#4), `ud_obstacle_ry` (#106) và 7 mẫu cũ ở trên (kể cả bản `__v2`). Dự án cũ vẫn dựng đúng mã cũ, khôi phục được – **không xoá dữ liệu khách**.
+- **#36 `dm_plane`**: đổi tên ngắn thành "Tên lửa bơm hơi (máy bay)" (nhìn giống tên lửa chở người); giữ nguyên mô hình và Asset ID, tên cũ "máy bay bơm hơi" vẫn tìm được.
+- **#143/#144 cổng chào rừng / vũ trụ**: KHÔNG gỡ – đây là mẫu đã so ảnh gốc, chỉ thiếu *nhân vật trang trí*, cần **file thiết kế nhân vật** mới dựng đủ như ảnh; đánh dấu cần bổ sung trong kiểm định.
+- Mỗi mẫu có tờ so ảnh thật – 3D cùng góc + 6 góc ở `audit/dot40-sua-theo-duyet-1112/`; bảng đối chiếu toàn kho `audit/dot39-thu-vien-1012/so-sanh-toan-kho-do-hoi-1012.xlsx`. KD-036, kiểm thử t69.
+
+**Copy nhiều theo ý + phím tắt như app thiết kế** (anh 01:37): khung chọn vật thêm nút **⧉⁺ Copy nhiều** → chọn **số cột (ngang) × số hàng (dọc)**, **phía** (phải/trái, dưới/trên), **khoảng cách ngang/dọc (m)** → tạo dãy hoặc lưới bản sao (tối đa 24 vật/loại). **Phím mũi tên** nhích vật đang chọn (Shift = bước lớn), **[ ]** xoay 15°; giữ Ctrl+Z/Y hoàn tác, Ctrl+D nhân bản. KD-038, kiểm thử t71.
+
+**Chống copy mã nguồn** (anh 01:33): thêm dòng **bản quyền UDIKA** ở đầu tệp và **lớp cản** (chặn chuột phải, F12, Ctrl+U xem nguồn, Ctrl+S lưu trang, Ctrl+Shift+I/J/C DevTools, chặn bôi đen chép khối lớn) – không ảnh hưởng phím tắt của app và ô nhập. **Lưu ý thật: app chạy trong trình duyệt nên không thể khoá tuyệt đối** – muốn chắc phải xuất bản bản rút gọn/rối mã (obfuscate) khi triển khai, xem `HUONG-DAN-TRIEN-KHAI.md`. KD-037, kiểm thử t70.
+
+- Không đổi mô hình, Asset ID của mẫu cũ nào; builder cũ giữ nguyên. Thêm t69, t70, t71 vào cổng phát hành (gate ĐẠT toàn bộ). Chưa thử trên điện thoại thật.
+
+## 2026.12.10-2340 – Đợt 39: thư viện đạo cụ tham số, dựng theo sản phẩm thật (anh yêu cầu 22:12 – 22:30)
+- **Khảo sát 17 web nhà sản xuất** (Channal, Chinee, Aoqi, Kuoye, Tonle, Rainbow, Barry, Ruichen, Hongli, Ace, Minye, XiangHe, Winway, Asia, WL, YG, Qimoquan) + Facebook Thùy Linh qua Chrome của anh: **706 mẫu** (tên, mã, link, kích thước theo web hoặc ghi "web không ghi"), bỏ mẫu in nhân vật bản quyền. Spring Amusement không vào được (trang lỗi); link Qimoquan anh gửi báo lỗi hệ thống, trang 1 vào được. Bảng `audit/dot39-thu-vien-1012/khao-sat-dao-cu-NSX-1012.xlsx`.
+- **Mẫu tham số** (đề xuất của anh 22:29): 10 họ – cổng hơi chân choãi / đế hộp, cổng 2 lớp chữ A, xe tăng hơi, vòng hơi nhiều khúc, đường chạy nhiều làn (dây chun / đua ngựa), hà mã đớp bóng, đấu trường (đấu gậy / sumo), ống cưỡi đua, thảm kéo, curling. Bấm đạo cụ → 📐 Thông số: rộng, cao, đường kính thân, độ choãi, số làn / nhánh / khúc, màu từng phần, hoa văn caro / sọc, gắn logo. Dựng lại hình, ống vẫn tròn, không kéo méo; giá trị bị chặn trong khoảng hợp lý; ↺ Về mẫu gốc.
+- **20 mẫu thử** (Chờ duyệt): 12 theo ảnh anh gửi (5 cổng Thùy Linh, 4 xe tăng hơi, vòng cầu vồng 14 khúc, liên hoàn đỏ – vàng 2 module, quạt thổi vàng) + 8 theo trang nhà sản xuất có kích thước (chạy dây chun 2 làn 10,6 × 3,3 × 2,4 m, đua ngựa 4 làn 10 × 5 × 2,5 m, hà mã đớp bóng 9 × 9 × 1,8 m, đấu gậy 6 × 6 × 1,5 m, võ đài sumo 4,45 × 4,55 m, ống cưỡi 2,8 × 0,5 m, thảm bay 2,6 × 2 m, curling 8,5 × 2 × 0,2 m). Tờ so sánh ảnh – 3D cùng góc + 6 góc ở `audit/dot39-thu-vien-1012/`.
+- Mẫu cũ không đổi; chưa ẩn mẫu cũ sai (chờ anh xem đợt so sánh toàn kho). Kiểm thử mới t68 (13 mục) vào cổng. KD-035.
+
+## 2026.12.10-2220 – Đợt 38: nhìn thật hơn, đúng chất liệu (anh yêu cầu 21:36 – 22:03)
+- So cùng kiểu bố trí với ảnh phối cảnh anh gửi: UDIKA "ảo" chủ yếu do ánh sáng và nền (cỏ xanh chói phẳng, bóng ngắn nhạt, đồ không có bóng tiếp đất, bạt PVC mờ như giấy, nền xám) – KD-034.
+- **Nắng chiều thấp hơn**: bóng dài, đậm, ánh sáng trời dịu hơn nên khối rõ (ban ngày, không áp khi đang dùng trời HDRI có hướng nắng riêng, không áp trong hội trường).
+- **Mặt cỏ, cỏ sân bóng, cát vẽ lại** màu tự nhiên, nhiều lớp chi tiết (ngọn cỏ, lá khô; hạt cát, gợn gió) + **lớp loang lớn** phủ sân và xung quanh nên không còn lộ ô lặp.
+- **Bối cảnh gọn** (mặc định trên điện thoại / máy yếu): có trời và mặt cỏ / cát chạy tới chân trời thay cho nền xám trơn; vẫn nhẹ.
+- **Bóng tiếp đất** mềm dưới mọi đạo cụ và vật dựng sẵn cao từ 35 cm, tính theo phần chạm đất (cổng hơi có bóng ở 2 chân, không có vệt đen giữa cổng); vật nằm sát đất (gậy, vòng nằm, thảm) không có; đi theo khi kéo; không chặn chuột chọn / đặt đồ.
+- **Chất liệu đúng thực tế** (anh gửi ảnh bạt PVC 22:01, "khi vẽ thì tuân thủ đúng chất liệu" 22:03): bạt PVC bán bóng (độ nhám 0,56) có vân dệt chéo ~3,5 mm (thấy khi nhìn gần), sần lớp phủ ~1,2 cm và gợn căng ~30 cm tính theo kích thước thật, không theo UV nên không bị kéo giãn; chi tiết nhỏ hơn 2 điểm ảnh tự tắt nên nhìn xa không lấp lánh. Nhựa, cao su / xốp, kim loại giữ đúng vật liệu mẫu đã khai báo; vải / cờ / lưới / rèm mờ; ảnh in (backdrop, thiết kế của anh) giữ đúng màu tệp. Áp ngay khi dựng mô hình nên cảnh, ảnh nhỏ trong kho, Studio giống nhau. Quy tắc dựng mẫu mới: `docs/00-QUY-TAC-DUNG-MO-HINH.md` mục 8b.
+- **📷 Ảnh chụp và ảnh bàn giao**: dựng 8 lượt cộng dồn (nắng xê dịch rất nhỏ, lệch dưới 1 điểm ảnh) → cạnh mịn, bóng mềm; máy yếu tự giảm số lượt để không chờ lâu.
+- Không đổi hình khối, kích thước, Asset ID của mẫu nào. Kiểm thử mới t67 (11 mục, three r128 thật) vào cổng.
+- Ảnh trước / sau ở `audit/dot38-nhin-that-1012/`. Chưa thử trên điện thoại thật; tốc độ trên điện thoại thật chưa đo (bóng tiếp đất là 1 lần vẽ cho cả cảnh, shader bạt PVC thêm vài phép tính mỗi điểm ảnh).
+
+## 2026.12.10-2110 – Đợt 37: gọn, dễ dùng cho mọi người (anh yêu cầu 19:29 – 20:27)
+- **Mở phần mềm = sân trống** (KD-032): lần đầu mở và "+ Dự án mới" mặc định là *Sân trống* – không trạm game, không cổng chào, lều, sân khấu, bàn tiệc hay đạo cụ có sẵn. Mẫu Bãi biển / Sân cỏ / Hội trường vẫn chọn được ở "+ Dự án mới". Cổng chào, khu tập kết, lều nước – y tế, lều điều phối (ban ngày) và sân khấu, bàn tiệc, FOH (gala) đặt lại 1 chạm ở *Mặt bằng › Vật dựng sẵn*.
+- **Hai chế độ giao diện** (nút trên đầu trang, nhớ theo máy): **✏ Vẽ** (mặc định) chỉ còn 3 tab Dự án · Mặt bằng · Kho 3D; **⚙ Đầy đủ** giữ mọi chức năng như trước (Kho game, Danh sách đạo cụ cho hậu cần, quản lý / duyệt mẫu, quyền).
+- **Thanh công cụ 3D 1 hàng** (KD-033): ☀/☾ · ＋ Đạo cụ · 🌄 Nền & cảnh · 📤 Xuất · ↶ ↷ · ⋯. 📤 gom Chụp ảnh, Trình chiếu, Bàn giao, File .glb, độ phân giải ảnh; ⋯ gom góc nhìn, mặt bằng 2D, kéo chọn vùng (kèm kiểu chọn), tên đạo cụ, lưới, chế độ nhẹ, độ sáng. Nút "Kéo chọn vùng" và hộp kiểu chọn không còn nổi đè lên khung 3D (chỉ hiện nút tắt khi đang bật). Điện thoại: từ 4 hàng (~40% khung 3D) còn 1 hàng.
+- **Bảng chọn vật 1 hàng**: tên · ⟲ · ⧉ · 🗑 · ⚙ · ⋯ · ✕; ⋯ giữ Xem riêng 3D, Gỡ khỏi mặt bằng, Studio, Ẩn, Khoá.
+- **🌄 Nền & cảnh gọn một chỗ**: mẫu nhanh (Bãi biển, Resort sân cỏ, Công viên, Sân trường, Hội trường, Nền trơn), mặt sân, cảnh xung quanh chia 3 nhóm (Biển / Cỏ – công viên / Công trình), giờ nhanh (8:00 · 12:00 · 15:30 · 17:30) + thanh kéo, công tắc "Hiện cảnh xung quanh". Chọn một cảnh là tự hiện cảnh (trước đây phải tắt "Bối cảnh gọn" mới thấy). Cảnh thật HDRI, vật cảnh nền đã ẩn nằm ở "Nâng cao" (chế độ Đầy đủ). Tab Mặt bằng chỉ còn 1 dòng tóm tắt + "Đổi cảnh". Điện thoại: bảng cảnh mở từ dưới lên, không bị thanh công cụ che.
+- **Cây, nhà, dừa của cảnh nền không mọc đè lên trạm game, đạo cụ, vật dựng sẵn** (ảnh anh gửi 20:23): bỏ cây trong khu đã dùng (cả cây dựng hàng loạt), mặt biển / bãi cát giữ nguyên; trạm dời chỗ thì cảnh nền tự dựng lại 1 lần (sau 0,7 s).
+- **Tên đạo cụ ngắn, chuyên nghiệp** (582 mẫu): bỏ kích thước, chú thích, "(UDIKA GAME)", "bản sửa chờ duyệt" khỏi tên; giữ "– bộ N", "(kèm người)". Kích thước thành dòng nhỏ dưới tên, ghi rõ *ước tính* / *đo thật* / *chưa đối chiếu* (số ước tính không ghi thành đo thật). Tên dài cũ vẫn tìm được (cả theo kích thước trong tên cũ) và có nút "↺ Dùng lại tên dài" ở 🏷. Tên anh đã tự đổi trong kho được ưu tiên; "Bộ ném bóng rổ hơi", "Bộ trụ tròn lấy bóng" giữ đúng tên anh gọi. Không đổi Asset ID, không đổi mô hình; dự án cũ giữ tên món đã đặt. Bảng đối chiếu tên: `audit/dot37-gon-1012/doi-ten-kho-dot37.xlsx`.
+- **Kho 3D ở chế độ Vẽ**: bấm tên mẫu là đặt vào sân (đổi tên ở chế độ Đầy đủ); ẩn nhóm kỹ thuật, "Chờ duyệt", quyền, tạo / nhập mẫu, nút ⓘ, ✎ trên thẻ; "Placeholder" ghi "Mẫu tạm"; thẻ ngoài màn hình không vẽ (content-visibility) cho cuộn mượt hơn trên điện thoại. Thanh "Hở / Xếp" chỉ hiện khi SL > 1.
+- Dòng hướng dẫn "Kéo nền để xoay…" chỉ hiện 3 lần mở đầu, có nút ✕ tắt hẳn; thông báo lỗi 3D vẫn luôn hiện. Đầu trang điện thoại chỉ hiện biểu tượng 💾 (chữ đầy đủ khi giữ / di chuột). Sân trống ở chế độ Vẽ không báo ⚠ "Chưa chọn game trạm".
+- Không đổi mô hình đạo cụ nào. Kiểm thử mới t66 (32 mục) vào cổng. Bài t46, t51, t55, t63, t64 bấm nút ở chỗ mới (📤 / ⋯); t54 (đổi tên tại chỗ trong kho) mở ở chế độ Đầy đủ; t62–t64 mở bằng chế độ Đầy đủ + mẫu Bãi biển (`localStorage udika_start_tpl`) vì mở lần đầu nay là sân trống – nội dung kiểm giữ nguyên.
+- Chạy thật bằng three r128 (Chrome không giao diện, SwiftShader), điện thoại 390 × 844 và máy tính 1440 × 900: ảnh trước / sau ở `audit/dot37-gon-1012/`. Chưa thử trên điện thoại thật.
 ## 2026.12.10-2100 – Tải lại Studio và xử lý ảnh địa điểm
 
 - Gói web tách JavaScript theo mã băm để trình duyệt dùng lại khi mở Studio. Three.js, tài nguyên 3D và dữ liệu mẫu đi kèm gói triển khai.

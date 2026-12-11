@@ -7,6 +7,10 @@ from playwright.sync_api import sync_playwright
 mock=open(T+'mock.js').read(); ok=[]; bad=[]
 def check(name,cond,info=''):
   (ok if cond else bad).append(name); print(('ĐẠT  ' if cond else 'LỖI  ')+name, '' if cond else info)
+# Đợt 37 (10/12): nút "⬚ Kéo chọn vùng" chuyển vào bảng ⋯ của thanh công cụ 3D; khi đang bật thì nút tắt nổi trên khung hình.
+def box_toggle(pg):
+  if pg.locator('#udxBoxBtn').is_visible(): pg.locator('#udxBoxBtn').click()
+  else: pg.click('[data-udxmenu="more"]'); pg.click('#udxMenuMore [data-udx37="box"]')
 with sync_playwright() as p:
   b=p.chromium.launch(**CH,args=['--no-sandbox']); pg=b.new_page(viewport={'width':1400,'height':900}); errs=[]; pg.on('pageerror',lambda e:errs.append(str(e)))
   dlg=[]; pg.on('dialog',lambda d:(dlg.append(d.message),d.accept()))
@@ -28,12 +32,12 @@ with sync_playwright() as p:
   check('1. Shift + nhấp: mỗi lần thêm/bỏ 1 đối tượng khác loại, hiện "Đang chọn N đối tượng", không tự tạo nhóm', m1['n']==4 and 'Đang chọn 4 đối tượng' in m1['txt'] and m1b==3 and all(r[5] is None for r in pos()), [m1,m1b])
   # 2. kéo vùng (2D) giao khung / trọn khung + Shift cộng thêm
   pg.evaluate("()=>{ R.sel=null; R.multi=null; S.boxSel='inside'; }")
-  pg.click('#udxBoxBtn'); a,c=S2(-10.7,11.3),S2(-7.3,14.7); pg.mouse.move(*a); pg.mouse.down(); pg.mouse.move(*c,steps=6); pg.mouse.up(); pg.wait_for_timeout(250)
+  box_toggle(pg); a,c=S2(-10.7,11.3),S2(-7.3,14.7); pg.mouse.move(*a); pg.mouse.down(); pg.mouse.move(*c,steps=6); pg.mouse.up(); pg.wait_for_timeout(250)
   ins=pg.evaluate("()=>({n:udxSelList().length, panel:document.querySelector('#seltool').innerText})")
   pg.evaluate("()=>{ S.boxSel='cross'; }"); pg.keyboard.down('Shift'); a2,c2=S2(-6.3,11.7),S2(-5.5,14.2); pg.mouse.move(*a2); pg.mouse.down(); pg.mouse.move(*c2,steps=6); pg.mouse.up(); pg.keyboard.up('Shift'); pg.wait_for_timeout(250)
   cr=pg.evaluate("()=>({n:udxSelList().length, ids:udxSelList().map(s=>s.id+':'+s.k), panel:document.querySelector('#seltool').innerText})")
   check('2. Kéo vùng "trọn trong khung" lấy đúng 4 cây; Shift + kéo "giao khung" cộng thêm 2 bàn (không lấy vật ngoài vùng)', ins['n']==4 and cr['n']==6 and not any(x.startswith('t55far') for x in cr['ids']), [ins['n'],cr])
-  pg.click('#udxBoxBtn'); pg.wait_for_timeout(80)   # tắt chế độ kéo vùng (về xoay camera / kéo vật)
+  box_toggle(pg); pg.wait_for_timeout(80)   # tắt chế độ kéo vùng (về xoay camera / kéo vật)
   check('22:48 – Bảng kéo vùng chọn có 🗑 Xoá và ⧉ Nhân đôi', 'Xoá tất cả' in cr['panel'] and 'Nhân đôi' in cr['panel'], cr['panel'][:200])
   # nhân đôi từ bảng kéo vùng
   n0=pg.evaluate("()=>S.items.filter(i=>!/^t55far/.test(i.id)).reduce((s,i)=>s+(i.place?i.place.inst.length:0),0)")

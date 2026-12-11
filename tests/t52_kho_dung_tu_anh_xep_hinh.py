@@ -25,7 +25,8 @@ with sync_playwright() as p:
   check('Nhóm "Dựng từ ảnh của tôi" có đủ mẫu dựng tối 26/11 + bộ xếp hình cũ và mới', not d['missing'] and d['tet'] and d['my']>=45, d['missing'])
   check('Ô lọc kho chính thức đang bật mà nhóm này vẫn hiện đủ mọi mẫu (không còn "kho trống")', d['vis']==d['my'] and not d['notVis'], d['notVis'][:5])
   check('Mỗi mẫu trong nhóm có nhãn Chính thức / Chờ so sánh cùng góc', d['badges']==d['my'] and d['okb']>=1)
-  check('Kho chính thức = đúng các mẫu đã qua so sánh cùng góc (nhóm mới không tự tính vào chính thức)', d['official']==d['nver'], [d['official'],d['nver']])
+  # Đợt 41: kho chính thức mở rộng cho khách thấy cả thư viện đã kiểm định → official ⊇ nhóm ảnh thật (nver); vẫn gồm trọn nhóm ảnh thật
+  check('Kho chính thức (mở rộng Đợt 41) gồm trọn nhóm dựng theo ảnh thật và nhiều hơn thế', d['official']>=d['nver'], [d['official'],d['nver']])
   check('Tìm "xep hinh" ra bộ xếp hình cũ (dm_tetris) và bộ 3 khung mới', 'dm_tetris' in d['vis2'] and 'ud_tetris3_set' in d['vis2'], d['vis2'])
   check('Tìm khớp mẫu đang ẩn → báo số mẫu + nút hiện', d['hint'])
   check('"Kho của tôi" trống thì chỉ đường sang nhóm mẫu dựng từ ảnh', d['minehint'])

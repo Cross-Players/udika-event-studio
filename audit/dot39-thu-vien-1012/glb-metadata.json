@@ -1,0 +1,375 @@
+{
+ "ud_arch_start": {
+  "ten": "Cổng hơi START caro vàng đen",
+  "kich_thuoc_m": [
+   10.4,
+   4.111,
+   2.451
+  ],
+  "kich_thuoc_nguon": "ước tính",
+  "tham_chieu": "audit/ref-dot39/cong_hoi_thuy_linh_1.png, cong_hoi_thuy_linh_2.png (catalog Cổng hơi quảng cáo 2024 – Thùy Linh)",
+  "ho_tham_so": "arch",
+  "thong_so_mac_dinh": {
+   "W": 8,
+   "H": 4,
+   "D": 1,
+   "sp": 28,
+   "tp": 0.3,
+   "hump": 1,
+   "base": "pad",
+   "pat": "checker",
+   "patH": 0.55,
+   "c1": "#f2c21b",
+   "c2": "#1b1b1b",
+   "c3": "#f2c21b"
+  },
+  "file": "ud_arch_start.glb",
+  "dung_luong_kb": 761
+ },
+ "ud_arch_redchk": {
+  "ten": "Cổng hơi đỏ chân caro",
+  "kich_thuoc_m": [
+   10.4,
+   4.101,
+   2.451
+  ],
+  "kich_thuoc_nguon": "ước tính",
+  "tham_chieu": "audit/ref-dot39/cong_hoi_thuy_linh_1.png, cong_hoi_thuy_linh_2.png (catalog Cổng hơi quảng cáo 2024 – Thùy Linh)",
+  "ho_tham_so": "arch",
+  "thong_so_mac_dinh": {
+   "W": 8,
+   "H": 4,
+   "D": 1,
+   "sp": 28,
+   "tp": 0.3,
+   "hump": 0.8,
+   "base": "pad",
+   "pat": "checker",
+   "patH": 0.62,
+   "c1": "#e3262c",
+   "c2": "#f5c518",
+   "c3": "#e3262c"
+  },
+  "file": "ud_arch_redchk.glb",
+  "dung_luong_kb": 761
+ },
+ "ud_arch_racebox": {
+  "ten": "Cổng hơi cam đế hộp đen",
+  "kich_thuoc_m": [
+   9.4,
+   4.326,
+   2.676
+  ],
+  "kich_thuoc_nguon": "ước tính",
+  "tham_chieu": "audit/ref-dot39/cong_hoi_thuy_linh_1.png, cong_hoi_thuy_linh_2.png (catalog Cổng hơi quảng cáo 2024 – Thùy Linh)",
+  "ho_tham_so": "arch",
+  "thong_so_mac_dinh": {
+   "W": 8,
+   "H": 4.2,
+   "D": 1,
+   "sp": 16,
+   "tp": 0.2,
+   "hump": 1.2,
+   "base": "box",
+   "pat": "checker",
+   "patH": 0.18,
+   "c1": "#e8692a",
+   "c2": "#ffffff",
+   "c3": "#1b1b1b"
+  },
+  "file": "ud_arch_racebox.glb",
+  "dung_luong_kb": 795
+ },
+ "ud_arch2_win": {
+  "ten": "Cổng hơi 2 lớp vàng đỏ",
+  "kich_thuoc_m": [
+   8.976,
+   4.779,
+   3.101
+  ],
+  "kich_thuoc_nguon": "ước tính",
+  "tham_chieu": "audit/ref-dot39/cong_hoi_thuy_linh_1.png, cong_hoi_thuy_linh_2.png (catalog Cổng hơi quảng cáo 2024 – Thùy Linh)",
+  "ho_tham_so": "arch2",
+  "thong_so_mac_dinh": {
+   "W": 8,
+   "H": 4.2,
+   "D": 1,
+   "tilt": 20,
+   "rise": 0.55,
+   "c1": "#f6a623",
+   "c2": "#e8262e",
+   "c3": "#e8262e"
+  },
+  "file": "ud_arch2_win.glb",
+  "dung_luong_kb": 803
+ },
+ "ud_arch2_grow": {
+  "ten": "Cổng hơi 2 lớp đỏ xanh",
+  "kich_thuoc_m": [
+   8.976,
+   4.779,
+   3.101
+  ],
+  "kich_thuoc_nguon": "ước tính",
+  "tham_chieu": "audit/ref-dot39/cong_hoi_thuy_linh_1.png, cong_hoi_thuy_linh_2.png (catalog Cổng hơi quảng cáo 2024 – Thùy Linh)",
+  "ho_tham_so": "arch2",
+  "thong_so_mac_dinh": {
+   "W": 8,
+   "H": 4.2,
+   "D": 1,
+   "tilt": 20,
+   "rise": 0.55,
+   "c1": "#e3262c",
+   "c2": "#2f7fd8",
+   "c3": "#2f7fd8"
+  },
+  "file": "ud_arch2_grow.glb",
+  "dung_luong_kb": 803
+ },
+ "ud_tank_green": {
+  "ten": "Xe tăng hơi xanh lá",
+  "kich_thuoc_m": [
+   2.826,
+   2.112,
+   1.626
+  ],
+  "kich_thuoc_nguon": "ước tính",
+  "tham_chieu": "audit/ref-dot39/xe_tang_that_truoc.png, xe_tang_that_ben.png, xe_tang_thiet_ke_xanh.png, xe_tang_thiet_ke_den_cam.png",
+  "ho_tham_so": "tank",
+  "thong_so_mac_dinh": {},
+  "file": "ud_tank_green.glb",
+  "dung_luong_kb": 1037
+ },
+ "ud_tank_blue": {
+  "ten": "Xe tăng hơi xanh dương",
+  "kich_thuoc_m": [
+   2.826,
+   2.112,
+   1.626
+  ],
+  "kich_thuoc_nguon": "ước tính",
+  "tham_chieu": "audit/ref-dot39/xe_tang_that_truoc.png, xe_tang_that_ben.png, xe_tang_thiet_ke_xanh.png, xe_tang_thiet_ke_den_cam.png",
+  "ho_tham_so": "tank",
+  "thong_so_mac_dinh": {
+   "c1": "#2aa6e0",
+   "c4": "#c21fd6"
+  },
+  "file": "ud_tank_blue.glb",
+  "dung_luong_kb": 1037
+ },
+ "ud_tank_black": {
+  "ten": "Xe tăng hơi đen",
+  "kich_thuoc_m": [
+   2.826,
+   2.112,
+   1.626
+  ],
+  "kich_thuoc_nguon": "ước tính",
+  "tham_chieu": "audit/ref-dot39/xe_tang_that_truoc.png, xe_tang_that_ben.png, xe_tang_thiet_ke_xanh.png, xe_tang_thiet_ke_den_cam.png",
+  "ho_tham_so": "tank",
+  "thong_so_mac_dinh": {
+   "c1": "#1f1f1f",
+   "c4": "#f0d81c"
+  },
+  "file": "ud_tank_black.glb",
+  "dung_luong_kb": 1037
+ },
+ "ud_tank_orange": {
+  "ten": "Xe tăng hơi cam",
+  "kich_thuoc_m": [
+   2.826,
+   2.112,
+   1.626
+  ],
+  "kich_thuoc_nguon": "ước tính",
+  "tham_chieu": "audit/ref-dot39/xe_tang_that_truoc.png, xe_tang_that_ben.png, xe_tang_thiet_ke_xanh.png, xe_tang_thiet_ke_den_cam.png",
+  "ho_tham_so": "tank",
+  "thong_so_mac_dinh": {
+   "c1": "#f7871e",
+   "c4": "#e3262c"
+  },
+  "file": "ud_tank_orange.glb",
+  "dung_luong_kb": 1037
+ },
+ "ud_ring14": {
+  "ten": "Vòng hơi cầu vồng 14 khúc",
+  "kich_thuoc_m": [
+   3.588,
+   0.6,
+   3.532
+  ],
+  "kich_thuoc_nguon": "ước tính",
+  "tham_chieu": "audit/ref-dot39/vong_hoi_cau_vong.png",
+  "ho_tham_so": "ring",
+  "thong_so_mac_dinh": {},
+  "file": "ud_ring14.glb",
+  "dung_luong_kb": 416
+ },
+ "ud_obst_ry2": {
+  "ten": "Nhà hơi liên hoàn đỏ vàng 2 module",
+  "kich_thuoc_m": [
+   14.117,
+   4.953,
+   6.046
+  ],
+  "kich_thuoc_nguon": "ước tính",
+  "tham_chieu": "lien_hoan_dv_ben.png, lien_hoan_dv_cheo.png, lien_hoan_dv_cong_vao.png, lien_hoan_dv_loi_ra.png",
+  "ho_tham_so": "",
+  "thong_so_mac_dinh": {},
+  "file": "ud_obst_ry2.glb",
+  "dung_luong_kb": 5413
+ },
+ "ud_blower_y": {
+  "ten": "Quạt thổi đồ hơi",
+  "kich_thuoc_m": [
+   0.438,
+   0.525,
+   0.444
+  ],
+  "kich_thuoc_nguon": "ước tính",
+  "tham_chieu": "quat_thoi_vang.png",
+  "ho_tham_so": "",
+  "thong_so_mac_dinh": {},
+  "file": "ud_blower_y.glb",
+  "dung_luong_kb": 168
+ },
+ "ud_bungee2": {
+  "ten": "Đường chạy dây chun 2 làn",
+  "kich_thuoc_m": [
+   10.954,
+   2.512,
+   4.606
+  ],
+  "kich_thuoc_nguon": "theo trang nhà sản xuất",
+  "tham_chieu": "Chinee T3-5 Inflatable Bungee Run Challenge – chinee-inflatable.uk/product/t3-5-inflatable-sports (10,6 × 3,3 × 2,4 m)",
+  "ho_tham_so": "lanes",
+  "thong_so_mac_dinh": {},
+  "file": "ud_bungee2.glb",
+  "dung_luong_kb": 1235
+ },
+ "ud_horserace4": {
+  "ten": "Đường đua ngựa gậy 4 làn",
+  "kich_thuoc_m": [
+   10.384,
+   2.612,
+   6.226
+  ],
+  "kich_thuoc_nguon": "theo trang nhà sản xuất",
+  "tham_chieu": "Chinee T11-1118 Fun Derby Inflatable Horse Racing – chinee-inflatable.uk/product/t11-1118-inflatable-sports (10 × 5 × 2,5 m)",
+  "ho_tham_so": "lanes",
+  "thong_so_mac_dinh": {
+   "L": 10,
+   "W": 5,
+   "H": 2.5,
+   "n": 4,
+   "wall": "box",
+   "cord": "0",
+   "arch": "1",
+   "stripe": "1",
+   "c1": "#e3262c",
+   "c2": "#2f9fe0",
+   "c3": "#4cb8f0",
+   "c4": "#f5c518"
+  },
+  "file": "ud_horserace4.glb",
+  "dung_luong_kb": 1312
+ },
+ "ud_hippo4": {
+  "ten": "Hà mã đớp bóng 4 nhánh",
+  "kich_thuoc_m": [
+   8.655,
+   1.803,
+   8.655
+  ],
+  "kich_thuoc_nguon": "theo trang nhà sản xuất",
+  "tham_chieu": "Channal Inflatable Hungry Hippo Bungee – channalinflatables.com/product/hungry-hippo-bungee (9 × 9 × 1,8 m)",
+  "ho_tham_so": "hippo",
+  "thong_so_mac_dinh": {},
+  "file": "ud_hippo4.glb",
+  "dung_luong_kb": 3364
+ },
+ "ud_gladarena": {
+  "ten": "Đấu trường đấu gậy trên bục",
+  "kich_thuoc_m": [
+   7.826,
+   1.527,
+   6
+  ],
+  "kich_thuoc_nguon": "theo trang nhà sản xuất",
+  "tham_chieu": "Chinee T11-217 Inflatable Gladiator Arena – chinee-inflatable.uk/product/t11-217-inflatable-sports (6 × 6 × 1,5 m)",
+  "ho_tham_so": "arena",
+  "thong_so_mac_dinh": {},
+  "file": "ud_gladarena.glb",
+  "dung_luong_kb": 1380
+ },
+ "ud_sumoring": {
+  "ten": "Võ đài sumo có vòm",
+  "kich_thuoc_m": [
+   5.776,
+   2.556,
+   4.45
+  ],
+  "kich_thuoc_nguon": "theo trang nhà sản xuất",
+  "tham_chieu": "Chinee SS1-13 Sumo Ring (Incl. Mat) – chinee-inflatable.uk/product/ss1-13-sumo-ring-incl-mat (4,45 × 4,55 × 2,3 m)",
+  "ho_tham_so": "arena",
+  "thong_so_mac_dinh": {
+   "L": 4.55,
+   "W": 4.45,
+   "H": 1.05,
+   "ws": "box",
+   "k": 2,
+   "ped": 0,
+   "arch": "1",
+   "steps": "0",
+   "sticks": "0",
+   "c1": "#1b1b1b",
+   "c2": "#d7262c",
+   "c3": "#d7262c",
+   "c4": "#1b1b1b"
+  },
+  "file": "ud_sumoring.glb",
+  "dung_luong_kb": 1339
+ },
+ "ud_rtube_red": {
+  "ten": "Ống hơi cưỡi đua 3 quai",
+  "kich_thuoc_m": [
+   2.8,
+   0.632,
+   0.497
+  ],
+  "kich_thuoc_nguon": "theo trang nhà sản xuất",
+  "tham_chieu": "Channal Inflatable Racing Tube – channalinflatables.com/product/inflatable-racing-tube (2,8 × 0,5 m)",
+  "ho_tham_so": "rtube",
+  "thong_so_mac_dinh": {},
+  "file": "ud_rtube_red.glb",
+  "dung_luong_kb": 119
+ },
+ "ud_flycarpet": {
+  "ten": "Thảm bay kéo người",
+  "kich_thuoc_m": [
+   4.285,
+   0.989,
+   2
+  ],
+  "kich_thuoc_nguon": "theo trang nhà sản xuất",
+  "tham_chieu": "Channal Flying Carpet – channalinflatables.com/product/flying-carpet (2,6 × 2 m)",
+  "ho_tham_so": "carpet",
+  "thong_so_mac_dinh": {},
+  "file": "ud_flycarpet.glb",
+  "dung_luong_kb": 152
+ },
+ "ud_curling": {
+  "ten": "Đường curling hơi",
+  "kich_thuoc_m": [
+   8.5,
+   0.252,
+   2
+  ],
+  "kich_thuoc_nguon": "theo trang nhà sản xuất",
+  "tham_chieu": "Chinee T11-6003 Inflatable Curling Game – chinee-inflatable.uk/product/t11-6003-inflatable-curling-game (8,5 × 2 × 0,2 m)",
+  "ho_tham_so": "curling",
+  "thong_so_mac_dinh": {},
+  "file": "ud_curling.glb",
+  "dung_luong_kb": 318
+ }
+}

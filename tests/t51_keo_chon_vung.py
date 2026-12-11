@@ -7,6 +7,10 @@ from playwright.sync_api import sync_playwright
 mock=open(T+'mock.js').read(); ok=[]; bad=[]
 def check(name,cond,info=''):
   (ok if cond else bad).append(name); print(('ĐẠT  ' if cond else 'LỖI  ')+name, '' if cond else info)
+# Đợt 37 (10/12): nút "⬚ Kéo chọn vùng" chuyển vào bảng ⋯ của thanh công cụ 3D; khi đang bật thì nút tắt nổi trên khung hình.
+def box_toggle(pg):
+  if pg.locator('#udxBoxBtn').is_visible(): pg.locator('#udxBoxBtn').click()
+  else: pg.click('[data-udxmenu="more"]'); pg.click('#udxMenuMore [data-udx37="box"]')
 with sync_playwright() as p:
   b=p.chromium.launch(**CH,args=['--no-sandbox']); pg=b.new_page(viewport={'width':1400,'height':900}); errs=[]; pg.on('pageerror',lambda e:errs.append(str(e)))
   pg.route('**/*',lambda r: r.fulfill(body=mock,content_type='application/javascript') if 'three' in r.request.url else (r.abort() if r.request.url.startswith('http') else r.continue_()))
@@ -19,7 +23,7 @@ with sync_playwright() as p:
     setView2d('2d'); await new Promise(r=>setTimeout(r,250)); plan2dRefresh(); const cv=document.querySelector('#plan2d canvas'), rc=cv.getBoundingClientRect(), dpr=cv.width/rc.width, tf=PLAN.tf;
     const S2=(x,z)=>[rc.left+(tf.ox+x*tf.sc)/dpr, rc.top+(tf.oz+z*tf.sc)/dpr]; return {a:S2(-12,-7), b:S2(-4,-2), btn:!!document.getElementById('udxBoxBtn')}; }""")
   check('Có nút "⬚ Kéo chọn vùng" trên khung hình', d['btn'])
-  pg.click('#udxBoxBtn'); pg.wait_for_timeout(200)
+  box_toggle(pg); pg.wait_for_timeout(200)
   pg.mouse.move(d['a'][0],d['a'][1]); pg.mouse.down(); pg.mouse.move((d['a'][0]+d['b'][0])/2,(d['a'][1]+d['b'][1])/2,steps=4); pg.mouse.move(d['b'][0],d['b'][1],steps=4); pg.mouse.up(); pg.wait_for_timeout(300)
   s=pg.evaluate("()=>({box:UDX_BOX&&{items:UDX_BOX.items.length,ids:UDX_BOX.items.map(q=>q.id)}, panel:!document.getElementById('seltool').hidden&&document.getElementById('seltool').innerText})")
   print(json.dumps(s,ensure_ascii=False)[:400])

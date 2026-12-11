@@ -352,5 +352,91 @@
   ],
   "quy_tac": "mẫu dự án phải có đủ mọi khoá trong PKEYS (khoá thêm ở đợt sau như envDel, venue, bdLib để null), không lưu giá trị undefined",
   "test": "t65"
+ },
+ {
+  "id": "KD-032",
+  "ten": "Mở phần mềm đã có sẵn trạm game, cổng chào, lều, sân khấu và đạo cụ – không phải sân trống",
+  "vi_du": [
+   "10/12 20:23 anh gửi ảnh mặc định: mẫu bãi biển 36×33 m có sẵn trạm game, cây dừa mọc đè lên trạm. Anh: \"khi mở phần mềm thì chỉ có sân trống chứ không có các vật thể sẵn\""
+  ],
+  "quy_tac": "mở lần đầu và \"+ Dự án mới\" mặc định = Sân trống: không game trạm, không đạo cụ, mọi vật dựng sẵn (FXN) ở trạng thái chưa đặt (S.fx[k].del); vật dựng sẵn đặt lại 1 chạm ở Mặt bằng › Vật dựng sẵn; mẫu có sẵn vẫn chọn được. Cảnh nền (cây, nhà, dừa) không mọc trong khu trạm game / đạo cụ / vật dựng sẵn.",
+  "test": "t66"
+ },
+ {
+  "id": "KD-033",
+  "ten": "Giao diện rối: thanh công cụ 4 hàng che ~40% khung 3D trên điện thoại, nút trùng nhau, tên đạo cụ dài như bản thử nghiệm",
+  "vi_du": [
+   "10/12 19:29 anh: \"có cần bỏ cái nào thừa trùng lặp nhau đi ko để cho nhẹ và không bị rối khi thiết kế\"",
+   "10/12 20:20 anh: \"mọi người vẫn đang bảo nhiều rút bị rối … họ chỉ cần vẽ thôi … đặt lại tên các đạo cụ cho ngắn lại và chuyên nghiệp chuẩn không hiện tại là nhìn như kiểu thử nghiệm\""
+  ],
+  "quy_tac": "chế độ ✏ Vẽ mặc định (3 tab), ⚙ Đầy đủ giữ mọi chức năng; thanh công cụ 3D 1 hàng (📤 Xuất, ⋯ Thêm), bảng chọn vật 1 hàng, cảnh quan chỉ ở 🌄 Nền; mỗi chức năng một chỗ. Tên mẫu trong kho ngắn (không ghi kích thước, chú thích trong tên), kích thước thành dòng riêng ghi ước tính / đo thật / chưa đối chiếu; tên cũ giữ để tìm và dùng lại; tên anh tự đổi trong kho được ưu tiên.",
+  "test": "t66"
+ },
+ {
+  "id": "KD-034",
+  "ten": "Đạo cụ và cảnh nhìn \"ảo\": cỏ xanh chói phẳng, bóng ngắn nhạt, đồ không có bóng tiếp đất, bạt PVC mờ như giấy, nền xám trơn",
+  "vi_du": [
+   "10/12 21:36 anh gửi 4 ảnh phối cảnh: \"giải pháp nào để cho đạo cụ ở trong kho nó nhìn thật hơn không bị ảo\"",
+   "10/12 22:01 anh gửi ảnh bạt PVC: \"nhìn chất liệu bạt PVC để biết nhìn độ xù xì\"; 22:03: \"để khi bạn vẽ thì tuân thủ đúng chất liệu\""
+  ],
+  "quy_tac": "nắng chiều thấp, bóng dài đậm; cỏ / cát màu tự nhiên + lớp loang chống lặp ô; bóng tiếp đất dưới đạo cụ cao ≥ 35 cm; bạt PVC bán bóng (độ nhám 0,56) có vân dệt chéo ~3,5 mm + sần ~1,2 cm + gợn căng ~30 cm theo kích thước thật; nhựa / cao su / kim loại giữ đúng chất liệu đã khai báo; ảnh in giữ đúng màu tệp; bối cảnh gọn có trời + mặt sân tới chân trời; ảnh chụp cộng dồn nhiều lượt. Dựng mẫu mới theo docs mục 8b.",
+  "test": "t67"
+ },
+ {
+  "id": "KD-035",
+  "ten": "Đạo cụ trong kho không khớp sản phẩm thật (không có xe tăng hơi, vòng hơi cầu vồng, liên hoàn đỏ – vàng, cổng hơi Thùy Linh sai dáng; quạt thổi cam tự vẽ) và mỗi mẫu là khối cố định – muốn to/nhỏ phải kéo giãn làm méo ống",
+  "vi_du": [
+   "10/12 22:12 anh: \"những đạo cụ bạn tự tìm và so sánh với thực tế để bỏ những đạo cụ bị sai\"; 22:12 \"kể cả các nhà phao hơi liên hoàn kiểm tra phải đúng với thực tế không được tạo sai\"",
+   "10/12 22:15–22:24 anh gửi ảnh xe tăng hơi, liên hoàn đỏ vàng, vòng tròn hơi, catalog cổng hơi Thùy Linh, quạt thổi vàng; 22:27 bản nhiệm vụ thư viện 3D; 22:29 đề xuất mô hình 3D tham số"
+  ],
+  "quy_tac": "Mẫu mới dựng theo ảnh thật (ảnh anh gửi hoặc trang sản phẩm nhà sản xuất xem qua Chrome), hình khối 3D thật – không chiếu ảnh 2D; mỗi họ đạo cụ là 1 khuôn tham số (UDX_FAM) với thông số kích thước / màu từng phần / hoa văn / ô logo, mẫu trong kho = bộ thông số theo sản phẩm thật (defParam), ghi rõ nguồn và kích thước theo web NSX hay ước tính; món đã đặt chỉnh thông số lưu it.pp → mã phái sinh, không kéo méo; mẫu mới vào Chờ duyệt (PENDING_REVIEW) tới khi anh duyệt; không in chữ/logo NSX (KD-006), bỏ mẫu nhân vật bản quyền (KD-019).",
+  "test": "t68"
+ },
+ {
+  "id": "KD-036",
+  "ten": "Mẫu đồ hơi cũ trong kho sai so với hàng thật (liên hoàn xanh trắng thành dải mỏng, liên hoàn cam thưa, đệm tâng bóng thành dải cong, bánh xích ngắn bè, núi hơi leo thành trụ mảnh, bi lắc thiếu thanh ngang, nhà hơi vượt chướng ngại là khung thanh rời) mà vẫn nằm trong kho",
+  "vi_du": [
+   "11/12 01:05 anh xem bảng 12 mẫu đề xuất ẩn/sửa: \"#21, #50, #39 là chưa được các cái khác ok\"; 01:08 \"triển khai đồng loạt như những cái đã ok\"",
+   "01:26 \"những cái mà sai như #21, #39, #50 thì chủ động xóa luôn ở trong kho\"; 01:28 \"cả cái #4 cũng sai cái #24 cũng thế\""
+  ],
+  "quy_tac": "Mẫu sai so với hàng thật: dựng mẫu MỚI theo ảnh anh / trang NSX có link (không sửa đè builder cũ), rồi gỡ mẫu cũ khỏi kho (alias + hiddenReason, cả bản __v2; UDX40_HIDE ẩn lại sau udxApplyApprovals) – dự án cũ vẫn dựng đúng mã cũ, không xoá dữ liệu khách. Mẫu mới ghi replaces = mã cũ trong UDX_QA. Đổi tên chỉ đổi tên ngắn (UDX_SHORT), tên cũ vẫn tìm được.",
+  "test": "t69"
+ },
+ {
+  "id": "KD-037",
+  "ten": "Ai mở trang / xem nguồn cũng copy-paste được toàn bộ mã nguồn phần mềm, và thiếu lớp cản sao chép như sản phẩm thương mại",
+  "vi_du": [
+   "11/12 01:33 anh: \"làm sao để người khác nhìn thấy và muốn lấy code để làm ứng dụng phần mềm này không thể copy paste được\""
+  ],
+  "quy_tac": "Thêm dòng bản quyền UDIKA ở đầu tệp + lớp cản (__udxGuard): chặn chuột phải, F12, Ctrl+U (xem nguồn), Ctrl+S (lưu trang), Ctrl+Shift+I/J/C (DevTools), chặn bôi đen chép khối lớn; KHÔNG chặn phím tắt của app (Ctrl+Z/Y, Ctrl+C/V/D/G, Ctrl+Shift+G) và vẫn gõ được trong ô nhập. LƯU Ý: app chạy trong trình duyệt nên KHÔNG khoá tuyệt đối được – muốn chắc phải xuất bản bản rút gọn/rối mã (obfuscate) khi triển khai (HUONG-DAN-TRIEN-KHAI.md).",
+  "test": "t70"
+ },
+ {
+  "id": "KD-038",
+  "ten": "Chọn vật thể chỉ nhân bản được từng cái; thiếu lệnh copy thành dãy/lưới theo ý (số bản, hướng, khoảng cách) và phím tắt tiện dụng như các app thiết kế khác",
+  "vi_du": [
+   "11/12 01:37 anh: \"nhấp vào vật thể có nút xoá, nút copy: copy 1-2-3-4-5… hàng dọc hoặc ngang bên trái/phải, tuỳ chỉnh và điều chỉnh khoảng cách khi copy để paste; bổ sung thêm các cái như những ứng dụng thiết kế khác đã tối ưu\""
+  ],
+  "quy_tac": "Khung chọn vật có nút ⧉⁺ Copy nhiều → bảng số cột (ngang) × số hàng (dọc), phía (phải/trái, dưới/trên), khoảng cách ngang/dọc (m) → tạo dãy hoặc lưới bản sao (tôn trọng giới hạn MAXI=24/loại). Phím mũi tên nhích vật đang chọn (Shift = bước lớn), [ ] xoay 15°; giữ Ctrl+Z/Y hoàn tác, Ctrl+D nhân bản. Không đổi mô hình, dùng lại it.place.inst.",
+  "test": "t71"
+ },
+ {
+  "id": "KD-039",
+  "ten": "Tên mẫu trong kho chưa gắn thương hiệu UDIKA và còn lẫn tên đơn vị khác / mã sản phẩm nhà sản xuất – không phù hợp bản thương mại khách hàng xem",
+  "vi_du": [
+   "11/12 06:58 anh: \"đặt tên tất cả đều là UDIKA nhé đừng có tên là các đơn vị khác. Ví dụ: Bi lắc người - UDIKA\""
+  ],
+  "quy_tac": "brand41 (chạy khi tải): tên hiển thị cho khách (UDX_SHORT[k][0] + M3[k].n) BỎ tên đơn vị khác (Mai Sơn, Channal, Kuoye, Winway, Thùy Linh, Diamond…) và mã NSX (CHSP/SP/OB/T7…), rồi gắn hậu tố ' - UDIKA'. Link nguồn/đối chiếu trong UDX_QA.ref và audit/ GIỮ NGUYÊN (hồ sơ truy xuất nội bộ, ⚙ Đầy đủ, khách không thấy). Từ khoá tìm kiếm (kw) giữ nguyên để vẫn tìm bằng tên cũ. Kiểm tra độ dài tên (KD-033) đo phần mô tả, bỏ hậu tố ' - UDIKA'.",
+  "test": "t66"
+ },
+ {
+  "id": "KD-040",
+  "ten": "Kho chính thức chỉ gồm mẫu dựng theo ảnh của mình nên khách không thấy cả thư viện; và còn lẫn mẫu đồ hơi không đúng quy cách (khối rời/lơ lửng/cạnh sắc)",
+  "vi_du": [
+   "11/12 07:44 anh chọn (A): mở rộng kho chính thức cho khách thấy cả thư viện đã kiểm định",
+   "07:50 anh: những sản phẩm đồ hơi không đúng quy cách thì loại; mẫu đạt chuẩn (như ảnh gửi) là chuẩn rà soát"
+  ],
+  "quy_tac": "Chuẩn 'đúng quy cách' = đo liền khối three.js thật: 1 khối hơi liền (hoặc là BỘ nhiều món khai báo trong report.sets), KHÔNG khối rời/lơ lửng, KHÔNG cạnh sắc (trụ đầu phẳng/hộp cạnh vuông bo mềm), hệ khí ĐẠT, có trong quality/reports/lien-khoi-do-hoi-*.json. approve41: mẫu Chờ duyệt đạt chuẩn → AUTO_APPROVED (udxOfficial → hiện ở kho chính thức cho khách, cả ✏ Vẽ); mẫu đơn bị rời/lơ lửng rõ hoặc trùng mẫu mới → ẩn (alias+hiddenReason, dự án cũ vẫn dựng); mẫu chưa đạt (bể bơi, nhân vật Noel, biến thể 'kèm người', thiếu khai báo khí) giữ ở Chờ duyệt (UDX_KEEP41) để anh quyết/sửa tiếp. Sửa trước khi duyệt: arch2 hạ chân khung vào đế (hết khối lơ lửng), hippo đổi bể từ trụ phẳng sang LatheGeometry bo cạnh. udxOfficial = AUTO_APPROVED & !recheck → kho chính thức mở rộng (t49/t52 sửa theo nghĩa mới). Test t72.",
+  "test": "t72"
  }
 ]
