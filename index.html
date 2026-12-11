@@ -10017,12 +10017,21 @@ function udxEvenSel(ax,L){ L=L||udxSelList(); ax=ax==='x'||ax==='z'?ax:udxMainAx
   const a=F[0].q[ax], b=F[F.length-1].q[ax]; F.forEach((f,i)=>{ f.q[ax]=+(a+(b-a)*i/(F.length-1)).toFixed(3); }); udxDone(L); return true; }
 function udxLineSel(ax,L){ L=L||udxSelList(); ax=ax==='x'||ax==='z'?ax:udxMainAxis(L); const o=ax==='x'?'z':'x', F=L.map(udxFoot).filter(f=>f&&!f.q.lock); if(F.length<2) return false;
   const m=F.reduce((s,f)=>s+f.q[o],0)/F.length; F.forEach(f=>{ f.q[o]=+m.toFixed(3); }); udxDone(L); return true; }
+/* ĐỢT 44: căn chỉnh 9 kiểu – căn mép/giữa theo X & Z (edge-align + center) */
+function udxAlignSel(mode,L){ L=L||udxSelList(); const F=L.map(udxFoot).filter(f=>f&&!f.q.lock); if(F.length<2) return false;
+  if(mode==='cx'||mode==='mz'){ const ax=mode==='cx'?'x':'z', m=F.reduce((s,f)=>s+f.q[ax],0)/F.length; F.forEach(f=>{ f.q[ax]=+m.toFixed(3); }); }
+  else { const ax=(mode==='lx'||mode==='rx')?'x':'z', h=ax==='x'?'hx':'hz', mn=(mode==='lx'||mode==='tz');
+    const edge=mn?Math.min(...F.map(f=>f.q[ax]-f[h])):Math.max(...F.map(f=>f.q[ax]+f[h]));
+    F.forEach(f=>{ f.q[ax]=+((mn?edge+f[h]:edge-f[h])).toFixed(3); }); }
+  udxDone(L); return true; }
+window.udxAlignSel=udxAlignSel;
 refreshSel=(function(_r){ return function(){ _r.apply(this,arguments); try{ const box=document.querySelector('#mxMore > div'); if(!box||document.querySelector('#mxLift')) return; const L=udxSelList(); if(L.length<2) return;
     const ax=udxMainAxis(L), len=udxExtent(L,ax), d=document.createElement('div'); d.id='mxMore2'; d.style.cssText='display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px;border-top:1px dashed #8884;padding-top:6px';
     d.innerHTML=`<label>Nâng / hạ cả cụm<input id="mxLift" type="number" step=".1" min="0" value="0.5" style="width:56px"></label><em>m</em><button data-mx2="up">⬆ Nâng</button><button data-mx2="down">⬇ Hạ</button>
       <label>Nghiêng trước/sau<input id="mxTx" type="number" step="5" value="0" style="width:50px"></label><label>trái/phải<input id="mxTz" type="number" step="5" value="0" style="width:50px"></label><em>°</em><button data-mx2="tilt" title="Mỗi vật nghiêng tại chỗ thêm số độ này">↻ Nghiêng từng vật</button>
       <label>Tổng dài<input id="mxLen" type="number" step=".1" min=".1" value="${f2(len)}" style="width:62px"></label><em>m</em><select id="mxAx" style="width:auto;min-width:0;display:inline-block;font-size:12px;padding:3px 6px"><option value="auto">theo chiều dài cụm (${ax.toUpperCase()})</option><option value="x">theo X</option><option value="z">theo Z</option></select><button data-mx2="len" title="Giãn / thu khoảng cách giữa các vật cho tổng chiều dài đúng số mét (không đổi cỡ đạo cụ)">↔ Đặt tổng dài</button>
-      <button data-mx2="even" title="Khoảng cách giữa các vật bằng nhau (giữ 2 vật ở đầu)">⇹ Giãn đều</button><button data-mx2="line" title="Đưa các vật về cùng một đường thẳng">▬ Xếp thẳng hàng</button>`;
+      <button data-mx2="even" title="Khoảng cách giữa các vật bằng nhau (giữ 2 vật ở đầu)">⇹ Giãn đều</button><button data-mx2="line" title="Đưa các vật về cùng một đường thẳng">▬ Xếp thẳng hàng</button>
+      <span style="flex-basis:100%;height:0"></span><span style="font-size:12px;opacity:.8">Căn:</span><button data-mx3="lx" title="Căn mép trái">⬅ Trái</button><button data-mx3="cx" title="Căn giữa theo ngang (X)">↔ Giữa X</button><button data-mx3="rx" title="Căn mép phải">Phải ➡</button><button data-mx3="tz" title="Căn mép trên">⬆ Trên</button><button data-mx3="mz" title="Căn giữa theo dọc (Z)">↕ Giữa Z</button><button data-mx3="bz" title="Căn mép dưới">Dưới ⬇</button><span style="font-size:12px;opacity:.8;margin-left:4px">Dàn đều:</span><button data-mx3="dx" title="Dàn đều theo ngang (X)">⇹ X</button><button data-mx3="dz" title="Dàn đều theo dọc (Z)">⇳ Z</button>`;
     box.parentNode.appendChild(d); }catch(e){ console.warn('mxMore2',e); } }; })(refreshSel);
 document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('[data-mx2]'); if(!b) return; e.preventDefault(); e.stopImmediatePropagation();
   const a=b.dataset.mx2, L=udxSelList(), v=id=>parseFloat(String(($('#'+id)||{}).value||'0').replace(',','.'))||0, ax=($('#mxAx')||{}).value||'auto';
@@ -10031,6 +10040,10 @@ document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closes
   if(a==='len'){ const r=udxLengthSel(v('mxLen'),ax,L); udxToast(r.ok?`Tổng chiều dài cụm theo ${r.ax.toUpperCase()}: ${f2(r.len)} m`:r.why); }
   if(a==='even'){ if(!udxEvenSel(ax,L)) udxToast('Cần chọn ít nhất 3 vật để giãn đều'); }
   if(a==='line'){ if(!udxLineSel(ax,L)) udxToast('Cần chọn ít nhất 2 vật'); } },true);
+document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('[data-mx3]'); if(!b) return; e.preventDefault(); e.stopImmediatePropagation();
+  const a=b.dataset.mx3, L=udxSelList();
+  if(a==='dx'||a==='dz'){ if(!udxEvenSel(a==='dx'?'x':'z',L)) udxToast('Cần chọn ít nhất 3 vật để dàn đều'); }
+  else { if(!udxAlignSel(a,L)) udxToast('Cần chọn ít nhất 2 vật để căn'); } },true);
 
 /* ---------- 4) CẢNH XUNG QUANH TỪ ẢNH 360° ---------- */
 const PANO={mem:{},tex:{},CH:900000};

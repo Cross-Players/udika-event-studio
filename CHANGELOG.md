@@ -1,3 +1,8 @@
+## 2026.12.11-1500 – Đợt 44b: căn chỉnh 9 kiểu + dàn đều 2 trục (GĐ1 đặc tả)
+
+- Khung chọn nhiều ⚙ thêm: **Căn mép trái/phải, giữa X; mép trên/dưới, giữa Z** và **Dàn đều X / Z** (hàm udxAlignSel). Căn theo mép bao hoặc theo tâm.
+- Nghiệm thu t73: 9 thao tác căn/dàn đều đúng toạ độ; đủ 8 nút UI (10/10 ĐẠT).
+
 ## 2026.12.11-1430 – Đợt 44: nhân bản thông minh (Giai đoạn 1 – theo đặc tả nâng cấp)
 
 - **Nhân bản thông minh** (ưu tiên #1 của spec): nâng cấp "Copy nhiều" thành ma trận cột×hàng + 4 hướng, thêm:
