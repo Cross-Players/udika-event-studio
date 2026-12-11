@@ -12041,6 +12041,35 @@ document.addEventListener('click',function(e){ const b=e.target.closest&&e.targe
   setTimeout(addBtn,600); document.addEventListener('click',function(){ setTimeout(addBtn,40); });
 })();
 
+/* ===================== ĐỢT 44 – THƯỚC ĐO 2 ĐIỂM (GĐ1 đặc tả) =====================
+   Bấm 2 điểm trên sân → vẽ đường + nhãn khoảng cách (m / cm). Dùng raycast lên mặt phẳng sân (y=0). */
+(function(){ if(window.__udxMeasure44) return; window.__udxMeasure44=1;
+  var active=false, pts=[], grp=null;
+  var ray=new THREE.Raycaster(), v=new THREE.Vector2(), pl=new THREE.Plane(new THREE.Vector3(0,1,0),0);
+  function ground(e){ if(!R||!R.renderer||!R.camera) return null; var r=R.renderer.domElement.getBoundingClientRect(); v.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1); ray.setFromCamera(v,R.camera); var hp=new THREE.Vector3(); pl.constant=0; return ray.ray.intersectPlane(pl,hp)?hp:null; }
+  function clearLine(){ if(grp&&grp.parent) grp.parent.remove(grp); grp=null; try{ wake3D(300); }catch(e){} }
+  window.udxMeasureClear=clearLine;
+  function draw(a,b,dist){ clearLine(); if(!R||!R.scene) return; grp=new THREE.Group();
+    grp.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(a.x,0.06,a.z),new THREE.Vector3(b.x,0.06,b.z)]),new THREE.LineBasicMaterial({color:0xff5533})));
+    [a,b].forEach(function(p){ var s=new THREE.Mesh(new THREE.SphereGeometry(0.16,12,10),new THREE.MeshBasicMaterial({color:0xff5533})); s.position.set(p.x,0.1,p.z); grp.add(s); });
+    try{ var cv=document.createElement('canvas'); cv.width=256; cv.height=72; var cx=cv.getContext('2d'); cx.fillStyle='rgba(255,85,51,.96)'; if(cx.roundRect){ cx.beginPath(); cx.roundRect(6,6,244,60,12); cx.fill(); } else cx.fillRect(6,6,244,60); cx.fillStyle='#fff'; cx.font='bold 36px Arial'; cx.textAlign='center'; cx.textBaseline='middle'; cx.fillText(dist.toFixed(2)+' m',128,38);
+      var sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(cv),depthTest:false,depthWrite:false})); sp.position.set((a.x+b.x)/2,1.6,(a.z+b.z)/2); sp.scale.set(3.2,0.9,1); grp.add(sp); }catch(e){}
+    R.scene.add(grp); try{ wake3D(700); }catch(e){} }
+  window.udxMeasureDraw=function(ax,az,bx,bz){ var a=new THREE.Vector3(ax,0,az), b=new THREE.Vector3(bx,0,bz), d=Math.hypot(ax-bx,az-bz); draw(a,b,d); return d; };
+  window.udxMeasureDist=function(ax,az,bx,bz){ return Math.hypot(ax-bx,az-bz); };
+  function onClick(e){ if(!active) return; var p=ground(e); if(!p) return; e.preventDefault(); e.stopImmediatePropagation(); pts.push(p);
+    if(pts.length===2){ var d=pts[0].distanceTo(pts[1]); draw(pts[0],pts[1],d); try{ udxToast('📏 Khoảng cách: '+d.toFixed(2)+' m  ('+Math.round(d*100)+' cm)'); }catch(x){} pts=[]; }
+    else { try{ udxToast('Đã đặt điểm đầu – bấm điểm thứ hai (Esc để thoát)'); }catch(x){} } }
+  function setActive(on){ active=on; var cv=R&&R.renderer&&R.renderer.domElement; if(cv) cv.style.cursor=on?'crosshair':''; pts=[]; try{ udxToast(on?'📏 Chế độ đo: bấm 2 điểm trên sân':'Đã tắt thước đo'); }catch(e){} }
+  window.udxMeasure=function(){ setActive(!active); }; window.udxMeasureActive=function(){ return active; };
+  document.addEventListener('pointerdown',function(e){ try{ if(active&&R&&R.renderer&&e.target===R.renderer.domElement) onClick(e); }catch(x){} },true);
+  document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&active) setActive(false); });
+  document.addEventListener('click',function(e){ var b=e.target.closest&&e.target.closest('[data-act="udxMeasure"]'); if(b){ e.preventDefault(); e.stopImmediatePropagation(); window.udxMeasure(); } },true);
+  function addBtn(){ try{ var out=document.getElementById('udxMenuMore')||document.getElementById('udxMenuOut'); if(out&&!out.querySelector('[data-act="udxMeasure"]')){ var nb=document.createElement('button'); nb.dataset.act='udxMeasure'; nb.textContent='📏 Thước đo'; nb.title='Đo khoảng cách 2 điểm trên sân (m / cm)'; nb.className=(out.querySelector('button')||{}).className||'btn'; out.appendChild(nb); } }catch(e){} }
+  if(typeof render==='function') render=(function(_r){ return function(){ var x=_r.apply(this,arguments); setTimeout(addBtn,0); return x; }; })(render);
+  setTimeout(addBtn,680); document.addEventListener('click',function(){ setTimeout(addBtn,45); });
+})();
+
 /* ===================== ĐỢT 41 (11/12 07:50) – MỞ RỘNG KHO CHÍNH THỨC + LOẠI MẪU KHÔNG ĐÚNG QUY CÁCH
    Anh 07:44 (A): mở rộng kho chính thức cho khách thấy cả thư viện; sửa mẫu lỗi trước rồi duyệt; cổng kiểm định vẫn đảm bảo không khối rời/lơ lửng/cạnh sắc.
    Anh 07:50: những sản phẩm đồ hơi KHÔNG đúng quy cách thì LOẠI; các mẫu đạt chuẩn (như ảnh) là chuẩn để rà soát.

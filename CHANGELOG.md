@@ -1,3 +1,8 @@
+## 2026.12.11-1615 – Đợt 44g: thước đo 2 điểm (hoàn tất GĐ1 đặc tả)
+
+- **📏 Thước đo** (menu ⋯ Thêm): bấm 2 điểm trên sân → vẽ đường + nhãn khoảng cách (m / cm). Raycast lên mặt sân, Esc để thoát.
+- Nghiệm thu t77. ✅ Hoàn tất toàn bộ Giai đoạn 1 của đặc tả nâng cấp.
+
 ## 2026.12.11-1600 – Đợt 44f: Virtual Tour + xuất video (GĐ3 đặc tả)
 
 - **🎬 Tham quan / Xuất video** (menu 📤 Xuất): 5 chế độ camera — **Orbit** (xoay 360°), **Flycam** (bay trên cao), **Walkthrough** (đi trong sân, tầm mắt), **Overview** (toàn cảnh thu gần), Ngày/đêm. Dùng chính camera của app, không thêm vật thể/ánh sáng ngoài phương án.
