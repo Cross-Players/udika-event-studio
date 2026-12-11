@@ -1,3 +1,8 @@
+## 2026.12.11-1530 – Đợt 44d: nhân vật người nam/nữ cho mọi mẫu kèm người
+
+- udxPerson tự xen kẽ **nam/nữ** + kiểu tóc (ngắn/dài/đuôi ngựa/búi) theo vị trí (ổn định, ~50/50), áp cho TẤT CẢ mẫu có người mà không phải sửa từng mẫu. Giữ áo bib chia đội của từng mẫu.
+- (Nối tiếp Đợt: dựng lại thân người ra dáng người – cổ/vai/eo/khuỷu/bàn tay/mặt – ở các commit trước.)
+
 ## 2026.12.11-1520 – Đợt 44c: thay thế mẫu + menu chuột phải (GĐ1 đặc tả)
 
 - **Thay thế mẫu** (⇄ Đổi mẫu): đổi vật sang mẫu khác trong kho (có ô tìm kiếm), **giữ nguyên vị trí, góc, kích thước**. Nút trong khung chọn + trong menu chuột phải.

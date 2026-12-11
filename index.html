@@ -2985,7 +2985,7 @@ defPending('kt_obstacle14','Nhà hơi liên hoàn sắc màu 2 cổng vòm (14×
 /* ===== KIỂM ĐỊNH 25/11 – đợt sửa 3: người minh họa cho đạo cụ phải có người mới ra hình; xếp hình hơi; nhà hơi liên hoàn sắc màu ===== */
 /* người minh họa ~1,65 m nhìn về +z. o: {shirt, pants, cap, vest, arms:'down'|'front'|'shoulders'|'up', skin, hair, h} — hình khối đơn giản, không phải người thật */
 function udxPerson(g,x,z,o={}){ const p=new THREE.Group(); p.position.set(x,0,z); if(o.ry) p.rotation.y=o.ry; g.add(p);
-  const fem=!!o.female, s=(o.h||(fem?1.60:1.70))/1.68,
+  const _hh=Math.round(Math.abs((x||0)*13.7+(z||0)*7.3+((o.vest&&o.vest.length)||0)*3)), fem=(o.female!==undefined)?!!o.female:(_hh%2===1), s=(o.h||(fem?1.60:1.70))/1.68,
     WM=udxPerson.wm||(udxPerson.wm=new WeakMap()), PM=WM.get(g)||(WM.set(g,{}),WM.get(g)), M=c=>PM[c]||(PM[c]=VINYL(c)),
     sk=M(o.skin||(fem?'#f4d0a8':'#ecc19a')), sh=M(o.shirt||(fem?'#ec9ab4':'#e0e0e0')), pa=M(o.pants||(fem?'#2d4a7a':'#34538a')), hairC=M(o.hair||'#161616');
   const cap=(a,b,r,m,seg)=>{ const A=new THREE.Vector3(...a).multiplyScalar(s), B=new THREE.Vector3(...b).multiplyScalar(s), L=A.distanceTo(B), R=r*s;
@@ -3011,7 +3011,7 @@ function udxPerson(g,x,z,o={}){ const p=new THREE.Group(); p.position.set(x,0,z)
   [-1,1].forEach(e=>{ ball(.016,M('#242424'), e*.04,1.70,.088, 1,1.15,.6); ball(.0075,M('#ffffff'),e*.04,1.702,.094,1,1,.5); }); /* mắt */
   ball(.014,sk, 0,1.678,.1, .9,.9,1.2);                                                         /* mũi */
   const browC=M('#3a2a1e'); [-1,1].forEach(e=>ball(.012,hairC, e*.04,1.722,.086, 1.4,.4,.6));    /* chân mày */
-  const hs=o.hairStyle||(fem?'long':(Math.random,'short'));
+  const hs=o.hairStyle||(fem?['long','ponytail','bun'][_hh%3]:'short');
   const hr=new THREE.Mesh(new THREE.SphereGeometry(.112*s,16,12,0,PI*2,0,PI*(fem?.6:.52)),hairC); hr.scale.set(1.02,1.08,1.04); hr.position.set(0,1.70*s,-.004*s); p.add(hr);
   if(hs==='long'){ const bk=new THREE.Mesh(new THREE.CylinderGeometry(.1*s,.075*s,.26*s,14),hairC); bk.scale.z=.55; bk.position.set(0,1.57*s,-.055*s); p.add(bk); ball(.1,hairC,0,1.68,-.05,1,.7,.7); }
   else if(hs==='ponytail'){ ball(.07,hairC,0,1.7,-.06,1,1,.8); const pt=new THREE.Mesh(new THREE.CylinderGeometry(.038*s,.022*s,.26*s,10),hairC); pt.position.set(0,1.58*s,-.11*s); pt.rotation.x=-.45; p.add(pt); }
