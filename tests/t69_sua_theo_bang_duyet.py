@@ -28,7 +28,8 @@ with sync_playwright() as p:
         vc:(()=>{ let n=0; g.traverse(o=>{ if(o.isMesh&&o.geometry&&o.geometry.index) n+=o.geometry.index.count/3; }); return Math.round(n); })()}; }); return out; }""",KEYS)
   miss=[k for k in KEYS if 'miss' in a[k] or 'err' in a[k]]
   check('7 mẫu sửa (Đợt 40) có trong kho và dựng được, không lỗi', not miss and not errs, [miss,[a[k] for k in miss],errs[:2]])
-  check('Mẫu sửa là mẫu MỚI ở mục Chờ duyệt, có tên ngắn, ghi mẫu cũ được thay và nguồn đối chiếu (link)', all(a[k].get('pend') and a[k].get('short') and a[k].get('qa')=='PENDING_REVIEW' and a[k].get('rep')==NEW[k] and ('http' in a[k].get('ref','') or 'ảnh' in a[k].get('ref','')) for k in KEYS), {k:(a[k].get('pend'),a[k].get('short'),a[k].get('qa'),a[k].get('rep')) for k in KEYS})
+  # Đợt 41: 7 mẫu sửa đã duyệt chính thức (hiện cho khách); vẫn là mẫu MỚI, ghi mẫu cũ được thay + nguồn
+  check('Mẫu sửa đã duyệt chính thức, có tên ngắn, ghi mẫu cũ được thay và nguồn đối chiếu (link)', all(not a[k].get('pend') and a[k].get('short') and a[k].get('qa','').startswith('AUTO_APPROVED') and a[k].get('rep')==NEW[k] and ('http' in a[k].get('ref','') or 'ảnh' in a[k].get('ref','')) for k in KEYS), {k:(a[k].get('pend'),a[k].get('qa'),a[k].get('rep')) for k in KEYS})
   check('Đáy chạm đất y = 0', all(abs(a[k].get('y0',9))<=0.06 for k in KEYS), {k:a[k].get('y0') for k in KEYS})
   check('Hệ khí hợp lệ (udxAirCheck) – không khoang rời, khoang kín có van', all(a[k].get('air') for k in KEYS), {k:a[k].get('airErr') for k in KEYS if not a[k].get('air')})
   check('3 nhà hơi liên hoàn dựng bằng udxCourse và qua kiểm tra đường chạy (không chồng lấn, không chặn lối)', all(a[k].get('course') is True for k in COURSE), {k:a[k].get('courseErr') for k in COURSE})

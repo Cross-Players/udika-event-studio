@@ -1,6 +1,6 @@
 {
  "ver": "2026.11.26-1900",
- "measured_on": "2026-12-11 07:10 +07 (bổ sung mẫu Đợt 39–40 sạch)",
+ "measured_on": "2026-12-11 07:59 +07 (Đợt 41 mở rộng kho chính thức)",
  "legend": {
   "a/b/b2": "[số cụm khối hơi, cụm rời: R=rời trên đất L=lơ lửng D=gắn qua dây/khung V=món rời có van, cạnh sắc: B=hộp C=trụ đầu phẳng, mối nối hờ, hệ khí 1=ĐẠT 0=chưa khai báo, minY (m)]",
   "a": "sau sửa (bản sẽ dùng)",
@@ -36,7 +36,9 @@
   "ud_wallclimb_set5",
   "vic_giantball",
   "vic_hurdle",
-  "vic_teamshoe"
+  "vic_teamshoe",
+  "ud_batball",
+  "ud_tetris3_set"
  ],
  "manual": [
   "dm_slidebig",
@@ -2745,21 +2747,12 @@
     2,
     "R1",
     "",
-    0,
+    2,
     0,
     0
    ],
-   "v": "v1",
-   "b": [
-    2,
-    "R1",
-    "",
-    0,
-    0,
-    null
-   ],
-   "b2": null,
-   "n": "Bóng hơi 2 m có tay cầm (bộ 2)"
+   "v": "đợt41 bộ nhiều món",
+   "n": "Bóng hơi tay cầm 2 m – bộ 2 - UDIKA"
   },
   "ud_ringrafts": {
    "a": [
@@ -2787,21 +2780,12 @@
     1,
     "",
     "",
+    1,
     0,
-    1,
-    0
+    -0.0
    ],
-   "v": "v1",
-   "b": [
-    1,
-    "",
-    "",
-    0,
-    1,
-    null
-   ],
-   "b2": null,
-   "n": "Gậy hơi sọc – 1 gậy"
+   "v": "đợt41 (đo three.js thật)",
+   "n": "Gậy hơi sọc vàng–đen–đỏ - UDIKA"
   },
   "ud_airstick_band": {
    "a": [
@@ -2829,84 +2813,48 @@
     1,
     "",
     "",
-    0,
     1,
+    0,
     0
    ],
-   "v": "v1",
-   "b": [
-    1,
-    "",
-    "",
-    0,
-    1,
-    null
-   ],
-   "b2": null,
-   "n": "Ống trụ hơi trơn vàng – 1 ống"
+   "v": "đợt41 (đo three.js thật)",
+   "n": "Ống trụ hơi vàng (1 ống) - UDIKA"
   },
   "ud_airtube26_1": {
    "a": [
     1,
     "",
     "",
+    1,
     0,
-    1,
-    0
+    -0.0
    ],
-   "v": "v1",
-   "b": [
-    1,
-    "",
-    "",
-    0,
-    1,
-    null
-   ],
-   "b2": null,
-   "n": "Ống hơi cưỡi 2,6 m – 1 ống"
+   "v": "đợt41 (đo three.js thật)",
+   "n": "Ống hơi cưỡi 2,6 m (1 ống) - UDIKA"
   },
   "ud_airtubes26": {
    "a": [
     10,
     "R9",
     "",
-    0,
-    0,
-    0
-   ],
-   "v": "v1",
-   "b": [
     10,
-    "R9",
-    "",
     0,
-    0,
-    null
+    -0.0
    ],
-   "b2": null,
-   "n": "Ống hơi cưỡi 2,6 m (bộ 10 ống)"
+   "v": "đợt41 bộ nhiều món",
+   "n": "Ống hơi cưỡi 2,6 m – bộ 10 - UDIKA"
   },
   "ud_airtube15_1": {
    "a": [
     1,
     "",
     "",
-    0,
     1,
+    0,
     0
    ],
-   "v": "v1",
-   "b": [
-    1,
-    "",
-    "",
-    0,
-    1,
-    null
-   ],
-   "b2": null,
-   "n": "Ống hơi màu 1,5 m – 1 ống"
+   "v": "đợt41 (đo three.js thật)",
+   "n": "Ống hơi màu 1,5 m (1 ống) - UDIKA"
   },
   "ud_horsestick_1": {
    "a": [
@@ -3072,21 +3020,12 @@
     3,
     "R2",
     "",
-    0,
-    0,
-    0
-   ],
-   "v": "v1",
-   "b": [
     3,
-    "R2",
-    "",
     0,
-    0,
-    null
+    -0.0
    ],
-   "b2": null,
-   "n": "Ngựa hơi nhún – bộ 3 con"
+   "v": "đợt41 bộ nhiều món",
+   "n": "Ngựa hơi nhún – bộ 3 - UDIKA"
   },
   "ud_obstacle_ry": {
    "a": [
@@ -3261,21 +3200,12 @@
     3,
     "R2",
     "",
-    0,
+    3,
     0,
     0
    ],
-   "v": "v1",
-   "b": [
-    3,
-    "R2",
-    "",
-    0,
-    0,
-    null
-   ],
-   "n": "Bộ ống trụ hơi trơn vàng (3 ống – đã là cụm chọn từng ống)",
-   "b2": null
+   "v": "đợt41 bộ nhiều món",
+   "n": "Bộ ống trụ hơi trơn vàng - UDIKA"
   },
   "ud_airtubes15": {
    "a": [
@@ -4000,8 +3930,8 @@
     0,
     -0.011
    ],
-   "v": "đợt40-11/12 (đo trên three.js thật)",
-   "n": "Cổng hơi START caro vàng đen"
+   "v": "đợt41 (đo three.js thật)",
+   "n": "Cổng hơi START caro vàng đen - UDIKA"
   },
   "ud_arch_redchk": {
    "a": [
@@ -4012,8 +3942,8 @@
     0,
     -0.011
    ],
-   "v": "đợt40-11/12 (đo trên three.js thật)",
-   "n": "Cổng hơi đỏ chân caro"
+   "v": "đợt41 (đo three.js thật)",
+   "n": "Cổng hơi đỏ chân caro - UDIKA"
   },
   "ud_arch_racebox": {
    "a": [
@@ -4024,8 +3954,8 @@
     0,
     -0.016
    ],
-   "v": "đợt40-11/12 (đo trên three.js thật)",
-   "n": "Cổng hơi cam đế hộp đen"
+   "v": "đợt41 (đo three.js thật)",
+   "n": "Cổng hơi cam đế hộp đen - UDIKA"
   },
   "ud_tank_green": {
    "a": [
@@ -4036,8 +3966,8 @@
     0,
     0
    ],
-   "v": "đợt40-11/12 (đo trên three.js thật)",
-   "n": "Xe tăng hơi xanh lá"
+   "v": "đợt41 (đo three.js thật)",
+   "n": "Xe tăng hơi xanh lá - UDIKA"
   },
   "ud_tank_blue": {
    "a": [
@@ -4048,8 +3978,8 @@
     0,
     0
    ],
-   "v": "đợt40-11/12 (đo trên three.js thật)",
-   "n": "Xe tăng hơi xanh dương"
+   "v": "đợt41 (đo three.js thật)",
+   "n": "Xe tăng hơi xanh dương - UDIKA"
   },
   "ud_tank_black": {
    "a": [
@@ -4060,8 +3990,8 @@
     0,
     0
    ],
-   "v": "đợt40-11/12 (đo trên three.js thật)",
-   "n": "Xe tăng hơi đen"
+   "v": "đợt41 (đo three.js thật)",
+   "n": "Xe tăng hơi đen - UDIKA"
   },
   "ud_tank_orange": {
    "a": [
@@ -4072,8 +4002,8 @@
     0,
     0
    ],
-   "v": "đợt40-11/12 (đo trên three.js thật)",
-   "n": "Xe tăng hơi cam"
+   "v": "đợt41 (đo three.js thật)",
+   "n": "Xe tăng hơi cam - UDIKA"
   },
   "ud_ring14": {
    "a": [
@@ -4084,8 +4014,8 @@
     0,
     0
    ],
-   "v": "đợt40-11/12 (đo trên three.js thật)",
-   "n": "Vòng hơi cầu vồng 14 khúc"
+   "v": "đợt41 (đo three.js thật)",
+   "n": "Vòng hơi cầu vồng 14 khúc - UDIKA"
   },
   "ud_obst_ry2": {
    "a": [
@@ -4096,8 +4026,8 @@
     0,
     -0.003
    ],
-   "v": "đợt40-11/12 (đo trên three.js thật)",
-   "n": "Nhà hơi liên hoàn đỏ vàng 2 module"
+   "v": "đợt41 (đo three.js thật)",
+   "n": "Nhà hơi liên hoàn đỏ vàng 2 module - UDIKA"
   },
   "ud_bungee2": {
    "a": [
@@ -4108,8 +4038,8 @@
     0,
     -0.002
    ],
-   "v": "đợt40-11/12 (đo trên three.js thật)",
-   "n": "Đường chạy dây chun 2 làn"
+   "v": "đợt41 (đo three.js thật)",
+   "n": "Đường chạy dây chun 2 làn - UDIKA"
   },
   "ud_horserace4": {
    "a": [
@@ -4120,8 +4050,8 @@
     0,
     -0.002
    ],
-   "v": "đợt40-11/12 (đo trên three.js thật)",
-   "n": "Đường đua ngựa gậy 4 làn"
+   "v": "đợt41 (đo three.js thật)",
+   "n": "Đường đua ngựa gậy 4 làn - UDIKA"
   },
   "ud_gladarena": {
    "a": [
@@ -4132,8 +4062,8 @@
     0,
     -0.002
    ],
-   "v": "đợt40-11/12 (đo trên three.js thật)",
-   "n": "Đấu trường đấu gậy trên bục"
+   "v": "đợt41 (đo three.js thật)",
+   "n": "Đấu trường đấu gậy trên bục - UDIKA"
   },
   "ud_sumoring": {
    "a": [
@@ -4144,8 +4074,8 @@
     0,
     -0.002
    ],
-   "v": "đợt40-11/12 (đo trên three.js thật)",
-   "n": "Võ đài sumo có vòm"
+   "v": "đợt41 (đo three.js thật)",
+   "n": "Võ đài sumo có vòm - UDIKA"
   },
   "ud_rtube_red": {
    "a": [
@@ -4156,8 +4086,8 @@
     0,
     0
    ],
-   "v": "đợt40-11/12 (đo trên three.js thật)",
-   "n": "Ống hơi cưỡi đua 3 quai"
+   "v": "đợt41 (đo three.js thật)",
+   "n": "Ống hơi cưỡi đua 3 quai - UDIKA"
   },
   "ud_curling": {
    "a": [
@@ -4168,8 +4098,8 @@
     0,
     0
    ],
-   "v": "đợt40-11/12 (đo trên three.js thật)",
-   "n": "Đường curling hơi"
+   "v": "đợt41 (đo three.js thật)",
+   "n": "Đường curling hơi - UDIKA"
   },
   "ud_bpad15": {
    "a": [
@@ -4180,8 +4110,8 @@
     0,
     -0.0
    ],
-   "v": "đợt40-11/12 (đo trên three.js thật)",
-   "n": "Đệm tâng bóng hơi"
+   "v": "đợt41 (đo three.js thật)",
+   "n": "Đệm tâng bóng hơi - UDIKA"
   },
   "ud_cater9": {
    "a": [
@@ -4192,8 +4122,8 @@
     0,
     -0.021
    ],
-   "v": "đợt40-11/12 (đo trên three.js thật)",
-   "n": "Bánh xích hơi tập thể"
+   "v": "đợt41 (đo three.js thật)",
+   "n": "Bánh xích hơi tập thể - UDIKA"
   },
   "ud_climb2": {
    "a": [
@@ -4204,8 +4134,8 @@
     0,
     -0.005
    ],
-   "v": "đợt40-11/12 (đo trên three.js thật)",
-   "n": "Núi hơi leo 2 làn"
+   "v": "đợt41 (đo three.js thật)",
+   "n": "Núi hơi leo 2 làn - UDIKA"
   },
   "ud_foos125": {
    "a": [
@@ -4216,8 +4146,8 @@
     0,
     -0.005
    ],
-   "v": "đợt40-11/12 (đo trên three.js thật)",
-   "n": "Bi lắc người hơi"
+   "v": "đợt41 (đo three.js thật)",
+   "n": "Bi lắc người hơi - UDIKA"
   },
   "ud_obst_bw25": {
    "a": [
@@ -4228,8 +4158,8 @@
     0,
     -0.003
    ],
-   "v": "đợt40-11/12 (đo trên three.js thật)",
-   "n": "Liên hoàn xanh trắng 25 m"
+   "v": "đợt41 (đo three.js thật)",
+   "n": "Liên hoàn xanh trắng 25 m - UDIKA"
   },
   "ud_obst_ob16": {
    "a": [
@@ -4240,8 +4170,8 @@
     0,
     -0.003
    ],
-   "v": "đợt40-11/12 (đo trên three.js thật)",
-   "n": "Liên hoàn cam đen 16 m"
+   "v": "đợt41 (đo three.js thật)",
+   "n": "Liên hoàn cam đen 16 m - UDIKA"
   },
   "ud_obst_ry2b": {
    "a": [
@@ -4252,8 +4182,68 @@
     0,
     -0.003
    ],
-   "v": "đợt40-11/12 (đo trên three.js thật)",
-   "n": "Liên hoàn đỏ vàng vòm xanh"
+   "v": "đợt41 (đo three.js thật)",
+   "n": "Liên hoàn đỏ vàng vòm xanh - UDIKA"
+  },
+  "ud_batball": {
+   "a": [
+    2,
+    "R1",
+    "",
+    2,
+    0,
+    -0.078
+   ],
+   "v": "đợt41 bộ nhiều món",
+   "n": "Chày hơi + bóng hơi cam–trắng - UDIKA"
+  },
+  "ud_tetris3_set": {
+   "a": [
+    4,
+    "R3",
+    "",
+    4,
+    0,
+    -0.094
+   ],
+   "v": "đợt41 bộ nhiều món",
+   "n": "Bộ xếp hình hơi 3 khung cam - UDIKA"
+  },
+  "ud_arch2_win": {
+   "a": [
+    1,
+    "",
+    "",
+    1,
+    0,
+    -0.015
+   ],
+   "v": "đợt41 (đo three.js thật)",
+   "n": "Cổng hơi 2 lớp vàng đỏ - UDIKA"
+  },
+  "ud_arch2_grow": {
+   "a": [
+    1,
+    "",
+    "",
+    1,
+    0,
+    -0.015
+   ],
+   "v": "đợt41 (đo three.js thật)",
+   "n": "Cổng hơi 2 lớp đỏ xanh - UDIKA"
+  },
+  "ud_hippo4": {
+   "a": [
+    1,
+    "",
+    "",
+    1,
+    0,
+    -0.003
+   ],
+   "v": "đợt41 (đo three.js thật)",
+   "n": "Hà mã đớp bóng 4 nhánh - UDIKA"
   }
  },
  "not_inflatable": [

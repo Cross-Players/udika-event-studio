@@ -1,5 +1,14 @@
 # CHANGELOG – UDIKA Event Studio
 
+## 2026.12.11-0752 – Đợt 41b: mở rộng kho chính thức cho khách + loại mẫu không đúng quy cách (anh chọn A)
+
+- **Mở rộng kho chính thức**: mọi mẫu đồ hơi đã qua kiểm định liền khối (1 khối hơi liền hoặc bộ nhiều món, không khối rời/lơ lửng, không cạnh sắc, hệ khí ĐẠT) nay là **chính thức – hiện cho khách** (kể cả chế độ ✏ Vẽ), không còn giới hạn "chỉ mẫu dựng theo ảnh của mình". Số mẫu chính thức tăng từ 14 → 40.
+- **Sửa 3 mẫu lỗi thật trước khi duyệt**: 2 cổng hơi 2 lớp (hạ chân khung vào đế — hết khối lơ lửng), hà mã đớp bóng (đổi bể giữa từ trụ đầu phẳng sang mặt bo cạnh — hết cạnh sắc). Đã xuất 6 góc.
+- **Loại khỏi kho 11 mẫu đơn không đúng quy cách** (khối rời/lơ lửng, hoặc trùng mẫu mới dựng theo ảnh thật): cổng lâu đài cầu vồng, đường hầm cầu vồng, nhà leo trượt cây dừa, ổ gà, cổng Giáng sinh, mê cung đỏ, liên hoàn có cầu trượt, liên hoàn trắng xanh (trùng mẫu mới), cổng mini caro, cây thông Noel, đưa bóng dây đai. Dự án cũ vẫn dựng, khôi phục được.
+- **Giữ ở Chờ duyệt 18 mẫu** (ẩn với khách, chưa loại — chờ anh quyết hoặc sửa tiếp): bể bơi 5×3/5×10, ông già Noel, cụm ông lùn, người tuyết, các biến thể "kèm người", và vài mẫu mới còn thiếu khai báo khí.
+- **Chờ ảnh**: nhà nhún con hổ, nhà bóng trong suốt (thiếu ảnh thật để đối chiếu).
+- KD-040, kiểm thử t72; t49/t52/t68/t69 cập nhật theo nghĩa kho chính thức mở rộng. Cổng phát hành ĐẠT.
+
 ## 2026.12.11-0710 – Đợt 41: gắn thương hiệu UDIKA cho mọi tên hiển thị (anh 06:58)
 
 - Mọi tên mẫu hiển thị cho khách (tên ngắn trong kho + tên dài) **bỏ tên đơn vị khác** (Mai Sơn, Channal, Kuoye, Winway, Thùy Linh, Diamond…) và mã sản phẩm nhà sản xuất, rồi **gắn hậu tố " - UDIKA"** (ví dụ: *Bi lắc người hơi - UDIKA*). Kiểm tra: không còn tên đơn vị khác lọt ra tên hiển thị.

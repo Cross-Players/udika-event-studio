@@ -3941,7 +3941,7 @@ function udxCourseCheck(g){ const J=g&&g.userData&&g.userData.udxCourse; if(!J) 
       nhấp đúp chọn riêng 1 chiếc trong nhóm, Shift + nhấp chọn nhiều.
    3) Hiện phiên bản ứng dụng, three.js, mã đối tượng, Asset ID và mã phiên bản mẫu đang dùng.
    4) Gỡ khỏi kho các mẫu trùng (vẫn dựng được trong dự án cũ, không xoá dữ liệu khách). ===== */
-const APP_VERSION='2026.12.11-0710';
+const APP_VERSION='2026.12.11-0752';
 function udxAssetVer(key){ const m=M3[key]; if(!m||!m.b) return '–'; const s=m.b.toString(); let h=2166136261; for(let i=0;i<s.length;i++){ h^=s.charCodeAt(i); h=Math.imul(h,16777619); } return (h>>>0).toString(16).padStart(8,'0').slice(0,6); }
 function udxIsApproved(key){ try{ return !!(LM[key]&&LM[key].approved); }catch(e){ return false; } }
 function udxApplyApprovals(){ try{ LM; }catch(e){ return; }
@@ -10740,7 +10740,7 @@ udxFam('arch2',{n:'Cổng hơi 2 lớp',ps:[
   {id:'fan',t:'sel',l:'Quạt thổi',opts:[['1','Có'],['0','Không']],def:'1'},{id:'logo',t:'logo',l:'Logo trên xà'}],
   b:(g,P)=>{ const W=P.W, H=P.H, D=P.D, dz=D*.72, bh=.32, xb=W/2-D/2, yt=H-D/2, ch=D*1.3, tl=P.tilt*PI/180;
     const frame=(col,zf,yTop,tilt)=>{ const zAt=y=>zf-Math.max(0,y-bh)*Math.tan(tilt), P3=(x,y)=>[x,y,zAt(y)], c=Math.cos(tilt), s=Math.sin(tilt);
-      const pts=udxPolyRound([P3(-xb,bh+.05),P3(-xb,yTop-ch),P3(-xb+ch,yTop),P3(xb-ch,yTop),P3(xb,yTop-ch),P3(xb,bh+.05)],D*.35,6,.2), Lt=udxPathLen(pts);
+      const pts=udxPolyRound([P3(-xb,bh*.45),P3(-xb,yTop-ch),P3(-xb+ch,yTop),P3(xb-ch,yTop),P3(xb,yTop-ch),P3(xb,bh*.45)],D*.35,6,.2), Lt=udxPathLen(pts);
       const sm=udxShade(col,-.06); g.add(new THREE.Mesh(udxVarTube(pts,t=>(D/2)*udxDome(t,(D*.3)/Lt),{seg:Math.ceil(Lt/.08),rad:24,sx:1,sy:dz/D,sup:3.2,up:[0,s,c],col:(t,ca,sa)=>Math.abs(ca)<.05?sm:col}),udxPPMat())); return zAt; };
     const zA=frame(P.c1,D*.2,yt,0), zB=frame(P.c2,-D*.45,yt+P.rise,tl); const zback=zB(yt+P.rise);
     [-1,1].forEach(s=>{ const L=(D*.2+D*.6)-(-D*.45-D*.9), p=new THREE.Mesh(udxPuffBar(D*1.5,bh,L,.1),udxPVC(P.c3,.5)); p.rotation.y=0; p.position.set(s*xb,bh/2,(D*.8+(-D*1.35))/2); g.add(p); });
@@ -10915,7 +10915,8 @@ udxFam('hippo',{n:'Hà mã đớp bóng dây chun',ps:[
   {id:'c5',t:'col',l:'Màu hồ giữa',def:'#2f6fd8'},{id:'c6',t:'col',l:'Màu viền hồ',def:'#e8742a'},{id:'c7',t:'col',l:'Màu chân đế',def:'#2f8a3c'},{id:'fan',t:'sel',l:'Quạt thổi',opts:[['1','Có'],['0','Không']],def:'1'}],
   b:(g,P)=>{ const n=Math.round(P.n), Rp=P.pool/2, Lr=P.D/2-Rp+.15, Wl=Math.min(2.4,2*Rp*Math.sin(PI/n)*1.35), H=P.H, bh=.3, A=udxAirRec(), cols=[P.p1,P.p2,P.p3,P.p4,P.p1,P.p2];
     /* hồ giữa: đệm tròn + gờ viền + thành trong */
-    const pool=new THREE.Mesh(new THREE.CylinderGeometry(Rp,Rp,bh+.1,40),udxPVC(P.c5,.5)); pool.position.y=(bh+.1)/2; g.add(pool);
+    const _pp=[[0,0],[Rp-.06,0],[Rp,.06],[Rp,bh+.04],[Rp-.06,bh+.1],[0,bh+.1]].map(q=>new THREE.Vector2(q[0],q[1]));
+    const pool=new THREE.Mesh(new THREE.LatheGeometry(_pp,48),udxPVC(P.c5,.5)); g.add(pool);
     udxRoundTube(g,(()=>{ const p=[]; for(let i=0;i<48;i++){ const a=i/48*2*PI; p.push([Math.cos(a)*(Rp-.1),bh+.3,Math.sin(a)*(Rp-.1)]); } return p; })(),.24,P.c6,{closed:true});
     udxRoundTube(g,(()=>{ const p=[]; for(let i=0;i<48;i++){ const a=i/48*2*PI; p.push([Math.cos(a)*(Rp*.62),bh+.12,Math.sin(a)*(Rp*.62)]); } return p; })(),.13,udxShade(P.c5,.08),{closed:true});
     A.box('hồ giữa',[-Rp,0,-Rp],[Rp,bh+.55,Rp]);
@@ -11797,6 +11798,34 @@ document.addEventListener('keydown',function(e){ const el=$('#seltool'); if(!el|
   qs.forEach(q=>{ if(d) q[d[0]]=+((+q[d[0]]||0)+d[1]).toFixed(3); if(rot) q.r=+(((+q.r||0)+rot)).toFixed(4); });
   try{ scheduleBuild(true); }catch(_){} clearTimeout(_nudgeT); _nudgeT=setTimeout(()=>{ save(); refreshSel(); },260); },true);
 
+})();
+
+/* ===================== ĐỢT 41 (11/12 07:50) – MỞ RỘNG KHO CHÍNH THỨC + LOẠI MẪU KHÔNG ĐÚNG QUY CÁCH
+   Anh 07:44 (A): mở rộng kho chính thức cho khách thấy cả thư viện; sửa mẫu lỗi trước rồi duyệt; cổng kiểm định vẫn đảm bảo không khối rời/lơ lửng/cạnh sắc.
+   Anh 07:50: những sản phẩm đồ hơi KHÔNG đúng quy cách thì LOẠI; các mẫu đạt chuẩn (như ảnh) là chuẩn để rà soát.
+   Chuẩn "đúng quy cách" = đo liền khối trên three.js thật: 1 khối hơi liền (hoặc là BỘ nhiều món), KHÔNG khối rời/lơ lửng, KHÔNG cạnh sắc, hệ khí ĐẠT, có trong báo cáo liền khối.
+   - DUYỆT (hiện cho khách ở cả ✏ Vẽ): mọi mẫu Chờ duyệt đạt chuẩn (trừ các danh sách dưới). Anh vẫn tự bỏ duyệt từng mẫu (LM[key].approved === false).
+   - LOẠI khỏi kho (ẩn, dự án cũ vẫn dựng, khôi phục được): mẫu đơn bị rời/lơ lửng rõ hoặc TRÙNG mẫu mới tốt hơn.
+   - GIỮ Ở "CHỜ DUYỆT" (ẩn với khách, chưa loại – chờ anh quyết / cần bổ sung): bể bơi, nhân vật Noel, biến thể "kèm người", mẫu mới thiếu khai báo khí. ===================== */
+(function(){ if(window.__udxOfficial41) return; window.__udxOfficial41=1;
+  const BAD=/INSUFFICIENT_REFERENCE|NEEDS_REWORK|AUTO_REWORK|LICENSE_BLOCKED|BLOCKED/;
+  // mẫu đơn vẽ sai (khối rời/lơ lửng) hoặc trùng mẫu mới tốt hơn → loại khỏi kho
+  const REMOVE={ud_castlerainbow:'cổng lâu đài cầu vồng: 6 khối rời rạc, không liền khối',ud_rainbowtunnel:'đường hầm cầu vồng: 5 khối rời',ud_palmslide:'nhà leo trượt cây dừa: khối rời + cạnh sắc',ud_nestpad:'ổ gà khổng lồ: 5 khối rời',ud_xmasarch:'cổng Giáng sinh: 6 khối rời + cạnh sắc',ud_airmaze_red:'mê cung đỏ đen: vách rời',ud_obstacle_slide:'liên hoàn có cầu trượt: khối rời (đã có liên hoàn mới dựng theo ảnh thật)',ud_obstacle_bw:'liên hoàn trắng xanh: khối rời – TRÙNG mẫu mới Liên hoàn xanh trắng 25 m',ud_checkminiarch:'cổng mini caro: khối rời',ud_xmastree:'cây thông Noel: khối rời (ngôi sao/đế tách)',ud_beltball:'đưa bóng bằng dây đai: 9 khối rời'};
+  // chưa đạt chuẩn nhưng chưa loại – giữ ở Chờ duyệt (khách không thấy) để anh quyết hoặc em sửa tiếp
+  const KEEP=['ud_ringrafts','ud_gnomes','ud_santa','ud_pool53','ud_pool510','dm_teampants_nguoi','ud_beltball_nguoi','ud_ringraft_1','ud_snowman','ud_holeraft4','ud_airstick_band','ud_airtubes15','ud_airmaze_orange','ud_handleball_1','giantball_1','ud_tankloop_nguoi','ud_stringtower_nguoi','ud_flycarpet'];
+  const KEEPSET=new Set(KEEP);
+  window.UDX_REMOVE41=REMOVE; window.UDX_KEEP41=KEEP;
+  // LOẠI: ẩn khỏi kho (alias + lý do), cả bản __v2
+  Object.keys(REMOVE).forEach(k=>[k,k+'__v2'].forEach(x=>{ if(M3[x]){ M3[x].alias=true; M3[x].hiddenReason='Loại 11/12 (không đúng quy cách): '+REMOVE[k]; } }));
+  // DUYỆT: mẫu Chờ duyệt đạt chuẩn, trừ REMOVE / KEEP / trạng thái xấu
+  const off=Object.keys(M3).filter(k=>(M3[k].pendingNew||M3[k].pending)&&!M3[k].alias&&!k.endsWith('__v2')&&!k.includes('~')&&!REMOVE[k]&&!KEEPSET.has(k)&&!(UDX_QA[k]&&BAD.test(UDX_QA[k].status||'')));
+  window.UDX_OFFICIAL=window.UDX_OFFICIAL||{}; off.forEach(k=>{ UDX_OFFICIAL[k]=1; if(UDX_APPROVED.indexOf(k)<0) UDX_APPROVED.push(k); });
+  if(typeof udxIsApproved==='function') udxIsApproved=(function(_f){ return function(key){ try{ if(window.UDX_OFFICIAL&&UDX_OFFICIAL[key]){ const m=LM[key]; if(m&&m.approved===false) return false; return true; } }catch(e){} return _f.apply(this,arguments); }; })(udxIsApproved);
+  function apply(){ Object.keys(REMOVE).forEach(k=>[k,k+'__v2'].forEach(x=>{ if(M3[x]){ M3[x].alias=true; if(!M3[x].hiddenReason) M3[x].hiddenReason='Loại 11/12 (không đúng quy cách)'; } }));
+    off.forEach(k=>{ const m=M3[k]; if(m){ if(LM[k]&&LM[k].approved===false) return; m.pendingNew=false; } const q=UDX_QA[k]; if(q&&q.status==='PENDING_REVIEW'){ q.status=(q.dims==='verified')?'AUTO_APPROVED_VERIFIED':'AUTO_APPROVED_ESTIMATED'; q.approvedBatch='Đợt 41 11/12 – mở rộng kho chính thức (đã qua kiểm định liền khối)'; } });
+    KEEP.forEach(k=>{ const q=UDX_QA[k]; if(q&&!q.note) q.note='Chưa đạt chuẩn để hiện cho khách (khối rời/cạnh sắc hoặc thiếu khai báo khí) – chờ anh quyết hoặc sửa tiếp'; }); }
+  apply();
+  ['udxApplyApprovals','udx40Hide'].forEach(fn=>{ if(typeof window[fn]==='function') window[fn]=(function(_a){ return function(){ const r=_a.apply(this,arguments); apply(); return r; }; })(window[fn]); });
 })();
 
 /* ===================== ĐỢT 41 (11/12 06:58) – GẮN THƯƠNG HIỆU UDIKA CHO MỌI TÊN

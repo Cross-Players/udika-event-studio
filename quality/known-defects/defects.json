@@ -428,5 +428,15 @@
   ],
   "quy_tac": "brand41 (chạy khi tải): tên hiển thị cho khách (UDX_SHORT[k][0] + M3[k].n) BỎ tên đơn vị khác (Mai Sơn, Channal, Kuoye, Winway, Thùy Linh, Diamond…) và mã NSX (CHSP/SP/OB/T7…), rồi gắn hậu tố ' - UDIKA'. Link nguồn/đối chiếu trong UDX_QA.ref và audit/ GIỮ NGUYÊN (hồ sơ truy xuất nội bộ, ⚙ Đầy đủ, khách không thấy). Từ khoá tìm kiếm (kw) giữ nguyên để vẫn tìm bằng tên cũ. Kiểm tra độ dài tên (KD-033) đo phần mô tả, bỏ hậu tố ' - UDIKA'.",
   "test": "t66"
+ },
+ {
+  "id": "KD-040",
+  "ten": "Kho chính thức chỉ gồm mẫu dựng theo ảnh của mình nên khách không thấy cả thư viện; và còn lẫn mẫu đồ hơi không đúng quy cách (khối rời/lơ lửng/cạnh sắc)",
+  "vi_du": [
+   "11/12 07:44 anh chọn (A): mở rộng kho chính thức cho khách thấy cả thư viện đã kiểm định",
+   "07:50 anh: những sản phẩm đồ hơi không đúng quy cách thì loại; mẫu đạt chuẩn (như ảnh gửi) là chuẩn rà soát"
+  ],
+  "quy_tac": "Chuẩn 'đúng quy cách' = đo liền khối three.js thật: 1 khối hơi liền (hoặc là BỘ nhiều món khai báo trong report.sets), KHÔNG khối rời/lơ lửng, KHÔNG cạnh sắc (trụ đầu phẳng/hộp cạnh vuông bo mềm), hệ khí ĐẠT, có trong quality/reports/lien-khoi-do-hoi-*.json. approve41: mẫu Chờ duyệt đạt chuẩn → AUTO_APPROVED (udxOfficial → hiện ở kho chính thức cho khách, cả ✏ Vẽ); mẫu đơn bị rời/lơ lửng rõ hoặc trùng mẫu mới → ẩn (alias+hiddenReason, dự án cũ vẫn dựng); mẫu chưa đạt (bể bơi, nhân vật Noel, biến thể 'kèm người', thiếu khai báo khí) giữ ở Chờ duyệt (UDX_KEEP41) để anh quyết/sửa tiếp. Sửa trước khi duyệt: arch2 hạ chân khung vào đế (hết khối lơ lửng), hippo đổi bể từ trụ phẳng sang LatheGeometry bo cạnh. udxOfficial = AUTO_APPROVED & !recheck → kho chính thức mở rộng (t49/t52 sửa theo nghĩa mới). Test t72.",
+  "test": "t72"
  }
 ]

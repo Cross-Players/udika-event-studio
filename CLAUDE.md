@@ -75,3 +75,11 @@ Các bước bắt buộc:
 - brand41 (chạy lúc tải, trước e.js): tên hiển thị (UDX_SHORT[k][0] + M3[k].n) bỏ tên đơn vị khác + mã NSX, gắn hậu tố ' - UDIKA'. Dùng window.udxBrand41(name) cho tên thêm sau. Regex ký tự `[–;,\-]` phải để `-` cuối lớp (tránh "Range out of order"). KD-039, test t66 (đo độ dài bỏ ' - UDIKA').
 - GIỮ link nguồn/đối chiếu trong UDX_QA.ref + audit/ (hồ sơ truy xuất nội bộ). Giữ kw để tìm theo tên cũ.
 - CHƯA làm (chờ anh quyết): "duyệt toàn bộ cho khách xem" – đã thử thấy đụng quy tắc kho chính thức (mặc định chỉ hiện mẫu đã so ảnh thật, UDX_PHOTO_VERIFIED) và phát hiện mẫu còn lỗi thật (arch2_win/grow khối lơ lửng, hippo4 trụ đầu phẳng, tiger/clear thiếu ảnh). Đã đo liền khối bổ sung 23 mẫu sạch vào quality/reports/lien-khoi-do-hoi-20261211-0710.json để sẵn sàng duyệt khi anh đồng ý mở rộng kho chính thức.
+
+## Đợt 41b (11/12 07:50) – mở rộng kho chính thức + loại mẫu không đúng quy cách
+- Chuẩn "đúng quy cách" = đo liền khối three.js thật (udxInflAudit): 1 khối hơi liền HOẶC bộ nhiều món (report.sets), KHÔNG khối rời/lơ lửng, KHÔNG cạnh sắc, khí ĐẠT, CÓ trong quality/reports/lien-khoi-do-hoi-*.json (tên tệp phải SẮP CUỐI: dùng YYYYMMDD-HHMM, vì gate lấy [-1] lexical).
+- approve41 (Đợt 41): mẫu Chờ duyệt đạt chuẩn → AUTO_APPROVED (udxOfficial=AUTO_APPROVED&!recheck → kho chính thức cho khách, cả ✏ Vẽ). UDX_REMOVE41 = mẫu đơn rời/lơ lửng/trùng → ẩn (alias+hiddenReason). UDX_KEEP41 = chưa đạt nhưng chưa loại → giữ pendingNew. Tôn trọng LM[key].approved===false.
+- Sửa mẫu lỗi (mẫu Chờ duyệt được sửa trực tiếp vì chưa dùng trong dự án official): arch2 chân khung P3(_,bh*.45) cho chạm đế (hết lơ lửng); bể hà mã = LatheGeometry bo cạnh thay CylinderGeometry (hết TRỤ_ĐẦU_PHẲNG).
+- Mở rộng kho chính thức đổi nghĩa t49/t52 (view mặc định = mọi mẫu udxOfficial, gồm trọn UDX_PHOTO_VERIFIED). Test t72 (KD-040).
+- Bộ nhiều món: ghi vào report.sets + 'a'[1]='R<n>' để gate không coi là khối rời.
+- CHƯA làm: ~400 mẫu gốc cũ chưa gắn AUTO_APPROVED nên mặc định (qaOnly ON) khách thấy ~132 thẻ; nếu anh muốn khách thấy TOÀN BỘ thì cân nhắc đổi mặc định qaOnly=OFF hoặc duyệt nốt mẫu gốc (cần rà quy cách).

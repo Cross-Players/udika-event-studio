@@ -25,7 +25,10 @@ with sync_playwright() as p:
       out[k]={pend:!!m.pendingNew, appr:(typeof udxIsApproved==='function'&&udxIsApproved(k)), fam:m.fam||'', qa:(UDX_QA[k]||{}).status||'', short:!!(UDX_SHORT[k]), y0:+b.min.y.toFixed(3), sx:+s.x.toFixed(2), sy:+s.y.toFixed(2), sz:+s.z.toFixed(2), air:ac?ac.ok:null, airErr:ac?ac.err.slice(0,2):[], course:cc?cc.ok:null, vc:(()=>{ let n=0; g.traverse(o=>{ if(o.isMesh&&o.geometry&&o.geometry.index) n+=o.geometry.index.count/3; }); return Math.round(n); })()}; }); return out; }""",KEYS)
   miss=[k for k in KEYS if 'miss' in a[k] or 'err' in a[k]]
   check('20 mẫu thử Đợt 39 có trong kho và dựng được (không lỗi)', not miss and not errs, [miss,errs[:2]])
-  check('Mẫu mới nằm ở mục Chờ duyệt (không đè mẫu đang dùng), có tên ngắn và trạng thái kiểm định', all(a[k].get('pend') and a[k].get('short') and a[k].get('qa') for k in KEYS), {k:(a[k].get('pend'),a[k].get('short'),a[k].get('qa')) for k in KEYS if not (a[k].get('pend') and a[k].get('short') and a[k].get('qa'))})
+  # Đợt 41: mẫu đạt chuẩn đã duyệt chính thức (hiện cho khách); flycarpet chưa đạt chuẩn giữ ở Chờ duyệt
+  KEEP68={'ud_flycarpet'}
+  okf=lambda k: a[k].get('short') and a[k].get('qa') and ((k in KEEP68)==bool(a[k].get('pend'))) and ((k in KEEP68) or a[k].get('qa','').startswith('AUTO_APPROVED'))
+  check('Mẫu đạt chuẩn đã duyệt chính thức, có tên ngắn; mẫu chưa đạt (flycarpet) còn ở Chờ duyệt', all(okf(k) for k in KEYS), {k:(a[k].get('pend'),a[k].get('qa')) for k in KEYS if not okf(k)})
   check('18 mẫu là mẫu tham số (quạt thổi và liên hoàn đỏ–vàng dựng cố định theo ảnh); đáy chạm đất y = 0', all(a[k].get('fam') for k in KEYS if k not in ('ud_blower_y','ud_obst_ry2')) and all(abs(a[k].get('y0',9))<=0.06 for k in KEYS), {k:(a[k].get('fam'),a[k].get('y0')) for k in KEYS if not (abs(a[k].get('y0',9))<=0.06 and (a[k].get('fam') or k in ('ud_blower_y','ud_obst_ry2')))})
   infl=[k for k in KEYS if k not in ('ud_blower_y','ud_flycarpet')]
   check('Đồ hơi: hệ khí hợp lệ (udxAirCheck) – không khoang rời, cửa thông khí có tiếp xúc', all(a[k].get('air') for k in infl), {k:a[k].get('airErr') for k in infl if not a[k].get('air')})
