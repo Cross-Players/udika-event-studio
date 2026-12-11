@@ -68,6 +68,10 @@
 - Dòng hướng dẫn "Kéo nền để xoay…" chỉ hiện 3 lần mở đầu, có nút ✕ tắt hẳn; thông báo lỗi 3D vẫn luôn hiện. Đầu trang điện thoại chỉ hiện biểu tượng 💾 (chữ đầy đủ khi giữ / di chuột). Sân trống ở chế độ Vẽ không báo ⚠ "Chưa chọn game trạm".
 - Không đổi mô hình đạo cụ nào. Kiểm thử mới t66 (32 mục) vào cổng. Bài t46, t51, t55, t63, t64 bấm nút ở chỗ mới (📤 / ⋯); t54 (đổi tên tại chỗ trong kho) mở ở chế độ Đầy đủ; t62–t64 mở bằng chế độ Đầy đủ + mẫu Bãi biển (`localStorage udika_start_tpl`) vì mở lần đầu nay là sân trống – nội dung kiểm giữ nguyên.
 - Chạy thật bằng three r128 (Chrome không giao diện, SwiftShader), điện thoại 390 × 844 và máy tính 1440 × 900: ảnh trước / sau ở `audit/dot37-gon-1012/`. Chưa thử trên điện thoại thật.
+## 2026.12.10-2100 – Tải lại Studio và xử lý ảnh địa điểm
+
+- Gói web tách JavaScript theo mã băm để trình duyệt dùng lại khi mở Studio. Three.js, tài nguyên 3D và dữ liệu mẫu đi kèm gói triển khai.
+- Ảnh địa điểm chỉ được dọn nền khi có vùng cần xử lý và hình dạng vùng thay đổi.
 
 ## 2026.12.10-2030 – Đợt 36: kiểm tra phương án, bàn giao 1 nút, trình chiếu, xếp bàn tiệc (anh yêu cầu 20:15)
 - **🔎 Kiểm tra phương án + sửa 1 nút** (tab Mặt bằng, trên mục Cảnh báo; số mục cộng vào ô ⚠ trên đầu trang). Xét đạo cụ của chế độ đang xem (ban ngày / gala):

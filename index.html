@@ -3970,7 +3970,7 @@ function udxCourseCheck(g){ const J=g&&g.userData&&g.userData.udxCourse; if(!J) 
       nhấp đúp chọn riêng 1 chiếc trong nhóm, Shift + nhấp chọn nhiều.
    3) Hiện phiên bản ứng dụng, three.js, mã đối tượng, Asset ID và mã phiên bản mẫu đang dùng.
    4) Gỡ khỏi kho các mẫu trùng (vẫn dựng được trong dự án cũ, không xoá dữ liệu khách). ===== */
-const APP_VERSION='2026.12.11-0752';
+const APP_VERSION='2026.12.11-1430';
 function udxAssetVer(key){ const m=M3[key]; if(!m||!m.b) return '–'; const s=m.b.toString(); let h=2166136261; for(let i=0;i<s.length;i++){ h^=s.charCodeAt(i); h=Math.imul(h,16777619); } return (h>>>0).toString(16).padStart(8,'0').slice(0,6); }
 function udxIsApproved(key){ try{ return !!(LM[key]&&LM[key].approved); }catch(e){ return false; } }
 function udxApplyApprovals(){ try{ LM; }catch(e){ return; }
@@ -5711,13 +5711,20 @@ function vFitSite(){ const B=vBndM(); let w,d; if(B){ const xs=B.map(p=>p[0]), z
   S.site.w=Math.max(10,Math.round(w)); S.site.d=Math.max(10,Math.round(d)); }
 
 /* ---------- nền đất đã "dọn": vùng nhà / cây / vật cản được tô bằng màu nền quanh nó → xoá cây, tháo nhà thì thấy mặt đất, không còn hình cây dán trên nền ---------- */
-function vClean(){ const P=VEN.proc; if(!P||!S.venue) return; const W=P.width, H=P.height, c=document.createElement('canvas'); c.width=W; c.height=H; const x=c.getContext('2d'); x.drawImage(P,0,0);
+function vClean(){
+  const P=VEN.proc; if(!P||!S.venue) return;
+  const masks=S.venue.objs.filter(o=>VSOLID[o.t]&&o.t!=='fence'&&o.t!=='wall'&&
+    (o.t==='tree'?o.c&&o.r>0:o.pts&&o.pts.length>=3));
+  const sig=JSON.stringify(masks.map(o=>o.t==='tree'?[o.t,o.c,o.r]:[o.t,o.pts]));
+  if(VEN.cleanSource===P&&VEN.cleanSig===sig) return;
+  if(!masks.length){ VEN.clean=P; VEN.cleanSource=P; VEN.cleanSig=sig; return; }
+  const W=P.width, H=P.height, c=document.createElement('canvas'); c.width=W; c.height=H; const x=c.getContext('2d'); x.drawImage(P,0,0);
   const sd=x.getImageData(0,0,W,H).data, samp=(pts)=>{ const R=[],G=[],B=[]; pts.forEach(([px,py])=>{ px|=0; py|=0; if(px<0||py<0||px>=W||py>=H) return; const i=(py*W+px)*4; R.push(sd[i]); G.push(sd[i+1]); B.push(sd[i+2]); }); const md=a=>{ a.sort((p,q)=>p-q); return a.length?a[a.length>>1]:180; }; return [md(R),md(G),md(B)]; };
   const ring=(poly,grow)=>{ const cx=poly.reduce((a,p)=>a+p[0],0)/poly.length, cy=poly.reduce((a,p)=>a+p[1],0)/poly.length, out=[]; for(let i=0;i<poly.length;i++){ const a=poly[i], b=poly[(i+1)%poly.length]; for(let t=0;t<1;t+=.1){ const px=a[0]+(b[0]-a[0])*t, py=a[1]+(b[1]-a[1])*t, dx=px-cx, dy=py-cy, l=Math.hypot(dx,dy)||1; out.push([px+dx/l*grow,py+dy/l*grow]); } } return out; };
   const noise=(col)=>{ const t=document.createElement('canvas'); t.width=t.height=64; const g=t.getContext('2d'), id=g.createImageData(64,64); for(let i=0;i<64*64;i++){ const n=(Math.random()-.5)*16; id.data[i*4]=col[0]+n; id.data[i*4+1]=col[1]+n; id.data[i*4+2]=col[2]+n; id.data[i*4+3]=255; } g.putImageData(id,0,0); return x.createPattern(t,'repeat'); };
-  S.venue.objs.filter(o=>VSOLID[o.t]&&o.t!=='fence'&&o.t!=='wall').forEach(o=>{ let poly; if(o.t==='tree'){ poly=[]; for(let i=0;i<20;i++){ const a=i/20*PI*2; poly.push([o.c[0]+Math.cos(a)*o.r*1.08,o.c[1]+Math.sin(a)*o.r*1.08]); } } else poly=o.pts; if(!poly||poly.length<3) return;
+  masks.forEach(o=>{ let poly; if(o.t==='tree'){ poly=[]; for(let i=0;i<20;i++){ const a=i/20*PI*2; poly.push([o.c[0]+Math.cos(a)*o.r*1.08,o.c[1]+Math.sin(a)*o.r*1.08]); } } else poly=o.pts;
     const col=samp(ring(poly,6)); x.save(); x.fillStyle=noise(col); x.beginPath(); poly.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1])); x.closePath(); x.lineWidth=5; x.strokeStyle=x.fillStyle; x.fill(); x.stroke(); x.restore(); });
-  VEN.clean=c; }
+  VEN.clean=c; VEN.cleanSource=P; VEN.cleanSig=sig; }
 
 /* ---------- nhận diện tự động (đề xuất – người dùng duyệt / sửa từng vùng) ----------
    Ảnh thu nhỏ ≤ 640 px. Thực vật: G vượt R rõ, đủ bão hoà, không quá lam (ảnh vệ tinh thường ngả xanh lam nên không dùng ExG thuần). Tán cây = thực vật tối hoặc nhiều vân (độ lệch chuẩn cục bộ cao); cỏ = thực vật sáng, mịn.
@@ -5793,7 +5800,11 @@ function opt_keepOutside(){ return !!(S.venue&&S.venue.detOut); }
 
 /* ---------- dựng 3D ---------- */
 function vTex(cv){ const t=new THREE.CanvasTexture(cv); t.encoding=THREE.sRGBEncoding; try{ t.anisotropy=Math.min(16,R.renderer.capabilities.getMaxAnisotropy()); }catch(e){ t.anisotropy=8; } t.needsUpdate=true; return t; }
-function vTexOf(kind){ const k=kind+VEN.ver; if(VEN['t_'+kind]&&VEN['tk_'+kind]===k) return VEN['t_'+kind]; const t=vTex(kind==='clean'?VEN.clean:VEN.proc); VEN['t_'+kind]=t; VEN['tk_'+kind]=k; return t; }
+function vTexOf(kind){
+  const source=kind==='clean'?VEN.clean:VEN.proc, key='t_'+kind, cached=VEN[key];
+  if(cached&&cached.image===source) return cached;
+  return VEN[key]=vTex(source);
+}
 /* gán UV theo toạ độ ảnh cho các đỉnh (x,z thế giới) */
 function vUVs(geo,g0){ const P=geo.attributes.position, m=vMpp(), o=vOrigin(), Wp=VEN.proc.width, Hp=VEN.proc.height, v=new THREE.Vector3();
   const old=geo.attributes.uv, uv=new Float32Array(P.count*2); if(old&&g0) uv.set(old.array.slice(0,P.count*2)); const a=g0?g0.start:0, b=g0?g0.start+g0.count:P.count;
@@ -5856,7 +5867,7 @@ buildGround=(function(_g){ return function(W,night){ if(vBeachView()) return vBe
 /* đổi địa điểm (ảnh / tỷ lệ / vùng / chuyển dự án) → dựng lại nền */
 buildInner=(function(_b){ return function(){ const v=S.venue, k=v&&v.on?[v.id,v.img&&v.img.key,VEN.ver,vMpp().toFixed(6),JSON.stringify(v.bnd),VEN.cleanSig||'',!!VEN.proc,vBeachView()].join('|'):'off';
   if(k!==VEN.key){ VEN.key=k; ENVC=null; } if(v&&v.on&&v.img&&!VEN.proc){ vEnsureImage(); } return _b.apply(this,arguments); }; })(buildInner);
-function vRefresh(full){ vClean(); VEN.cleanSig=JSON.stringify((S.venue&&S.venue.objs||[]).filter(o=>VSOLID[o.t]).map(o=>[o.id,o.t,o.c,o.r,o.pts])); VEN.ver++; save(); scheduleBuild(full!==false?undefined:true); }
+function vRefresh(full){ vClean(); VEN.ver++; save(); scheduleBuild(full!==false?undefined:true); }
 
 /* Ảnh chụp ngang chỉ cung cấp mẫu vân. Hình học bãi biển dùng hệ mét của sân hiện tại. */
 function vBeachSand(source){
