@@ -1,3 +1,8 @@
+## 2026.12.11-1620 – Sửa trình chiếu và kiểm định kho
+
+- Esc và nút thoát kết thúc trình chiếu theo trạm, khôi phục camera và chế độ đang làm việc. Chế độ xem cho khách giữ toàn màn hình.
+- Quyết định duyệt thủ công được lưu riêng trong hồ sơ mẫu. Bộ lọc kho chính thức chỉ hiện mẫu đạt đối chiếu ảnh cùng góc. Những mã đã loại vẫn dựng khi mở dự án cũ.
+
 ## 2026.12.11-1615 – Đợt 44g: thước đo 2 điểm (hoàn tất GĐ1 đặc tả)
 
 - **📏 Thước đo** (menu ⋯ Thêm): bấm 2 điểm trên sân → vẽ đường + nhãn khoảng cách (m / cm). Raycast lên mặt sân, Esc để thoát.

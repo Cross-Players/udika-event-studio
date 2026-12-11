@@ -3970,17 +3970,19 @@ function udxCourseCheck(g){ const J=g&&g.userData&&g.userData.udxCourse; if(!J) 
       nhấp đúp chọn riêng 1 chiếc trong nhóm, Shift + nhấp chọn nhiều.
    3) Hiện phiên bản ứng dụng, three.js, mã đối tượng, Asset ID và mã phiên bản mẫu đang dùng.
    4) Gỡ khỏi kho các mẫu trùng (vẫn dựng được trong dự án cũ, không xoá dữ liệu khách). ===== */
-const APP_VERSION='2026.12.11-1430';
+const APP_VERSION='2026.12.11-1620';
 function udxAssetVer(key){ const m=M3[key]; if(!m||!m.b) return '–'; const s=m.b.toString(); let h=2166136261; for(let i=0;i<s.length;i++){ h^=s.charCodeAt(i); h=Math.imul(h,16777619); } return (h>>>0).toString(16).padStart(8,'0').slice(0,6); }
 function udxIsApproved(key){ try{ return !!(LM[key]&&LM[key].approved); }catch(e){ return false; } }
 function udxApplyApprovals(){ try{ LM; }catch(e){ return; }
   Object.keys(UDX_PENDING).forEach(key=>{ const v2=key+'__v2', on=udxIsApproved(key); if(!M3[key]||!M3[v2]) return; const want=on?M3[v2].b:UDX_BASE[key];
     M3[v2].alias=on; if(want&&M3[key].b!==want){ M3[key].b=want; try{ delete BASE[key]; delete PAL[key]; }catch(e){} try{ bumpModel(key); }catch(e){} } });
   Object.keys(M3).forEach(k=>{ const m=M3[k]; if(m.pendingNew||m._pn){ m._pn=true; m.pendingNew=!udxIsApproved(k); } }); }
-async function udxSetApproved(key,on){ const meta=lm(key); meta.approved=on?{at:Date.now(),ver:udxAssetVer(UDX_PENDING[key]?key+'__v2':key)}:null; meta.updatedAt=Date.now(); LM[key]=meta; saveLMLocal();
+async function udxSetApproved(key,on){
+  if(on&&udxApprovalBlocked(key)) return;
+  const meta=lm(key); meta.approved=on?{at:Date.now(),ver:udxAssetVer(UDX_PENDING[key]?key+'__v2':key)}:false; meta.updatedAt=Date.now(); LM[key]=meta; saveLMLocal();
   if(DBX){ try{ await DBX.collection('libmeta').doc(key).set(JSON.parse(JSON.stringify({...meta,photos:Object.fromEntries(Object.entries(meta.photos||{}).map(([v,p])=>[v,{chunks:p.chunks,bg:p.bg,t:p.t}]))}))); }catch(e){} }
   udxApplyApprovals(); if(S.tab==='lib') render(); }
-function udxApprBtn(k){ const m=M3[k]; if(!m) return ''; const st='style="font-size:11px;padding:2px 6px;margin-top:3px"';
+function udxApprBtn(k){ const m=M3[k]; if(!m||udxApprovalBlocked(k)) return ''; const st='style="font-size:11px;padding:2px 6px;margin-top:3px"';
   if(k.endsWith('__v2')) return `<button ${st} data-udxappr="${k.slice(0,-4)}" data-on="1" title="Thay bản đang dùng bằng bản sửa này cho mọi dự án">✓ Duyệt bản sửa</button>`;
   if(m.pendingNew) return `<button ${st} data-udxappr="${k}" data-on="1">✓ Duyệt mẫu mới</button>`;
   if((UDX_PENDING[k]||m._pn)&&udxIsApproved(k)) return `<button ${st} data-udxappr="${k}" data-on="0" title="Quay về bản trước khi duyệt">↺ Bỏ duyệt</button>`;
@@ -4026,8 +4028,17 @@ const UDX_QA={
   ud_strapnet:{status:'INSUFFICIENT_REFERENCE',ver:'kiểm định 18:49',dims:'estimated',ref:['ảnh thật đợt kiểm định'],checks:'ảnh tham chiếu chưa gắn mã trong kho để đối chiếu lại'} };
 const UDX_QA_LABEL={AUTO_APPROVED_VERIFIED:'Duyệt kỹ thuật – kích thước đã xác minh',AUTO_APPROVED_ESTIMATED:'Duyệt kỹ thuật – kích thước ước tính',NEEDS_REWORK:'Cần sửa tiếp',INSUFFICIENT_REFERENCE:'Thiếu ảnh/thông số đối chiếu',LICENSE_BLOCKED:'Thiếu quyền sử dụng'};
 /* duyệt: chủ sản phẩm (libmeta) ưu tiên; nếu chưa quyết định thì theo trạng thái tự động */
-udxIsApproved=function(key){ try{ const m=LM[key]; if(m&&m.approved===false) return false; if(m&&m.approved) return true; }catch(e){ return false; } const q=UDX_QA[key]; return !!(q&&/^AUTO_APPROVED/.test(q.status)); };
-udxSetApproved=(function(_s){ return async function(key,on){ await _s(key,on); if(!on){ const meta=lm(key); meta.approved=false; LM[key]=meta; saveLMLocal(); } }; })(udxSetApproved);
+function udxApprovalBlocked(key){
+  const base=key.replace(/__v2$/,'');
+  const q=UDX_QA[key]||UDX_QA[base];
+  return !!(window.UDX_REMOVE41?.[base]||window.UDX_USER_REMOVE_1211?.[base]||window.UDX_USER_REMOVE_KHO?.[base]||
+    (q&&/^(NEEDS_REWORK|AUTO_REWORK|INSUFFICIENT_REFERENCE|LICENSE_BLOCKED|BLOCKED)$/.test(q.status)));
+}
+udxIsApproved=function(key){
+  if(udxApprovalBlocked(key)) return false;
+  const m=LM[key], q=UDX_QA[key];
+  return m?.approved===false?false:!!(m?.approved||(q&&/^AUTO_APPROVED/.test(q.status)));
+};
 /* ghim đạo cụ cũ vào bản cũ */
 function udxV1(key){ const k1=key+'__v1'; if(!M3[k1]&&M3[key]&&UDX_BASE[key]) M3[k1]=Object.assign({},M3[key],{key:k1,b:UDX_BASE[key],alias:true,n:M3[key].n+' – bản trước (giữ cho dự án cũ)',pendingNew:false}); return M3[k1]?k1:null; }
 /* dấu phiên bản: lần đầu mở một dự án bằng bản build này, đạo cụ chưa có dấu = làm bằng bản trước; về sau đạo cụ mới thêm chưa có dấu = bản hiện hành */
@@ -5603,8 +5614,8 @@ setInterval(()=>{ try{ udxRingInit(); }catch(e){} },800);
 (function(){ Object.keys(UDX_QA).forEach(k=>{ const q=UDX_QA[k]; if(q&&/^(NEEDS_REWORK|AUTO_REWORK)$/.test(q.status)&&M3[k]&&!M3[k].alias){ M3[k].alias=true; M3[k].hiddenReason='Ẩn khỏi kho chính thức 26/11 19:17: '+q.status; } }); })();
 /* 19:36: MẶC ĐỊNH kho chính thức chỉ hiện mẫu đã kiểm định đạt; mẫu chưa đối chiếu ảnh chỉ hiện khi bỏ chọn lọc (có nhãn cảnh báo) */
 function udxLibQaOnly(){ return S.libQaOnly!==false; }
-libMatch=(function(_m){ return function(k){ if(udxLibQaOnly()&&!(M3[k]&&M3[k].custom)){ const q=UDX_QA[k]; if(!(q&&/^AUTO_APPROVED/.test(q.status))) return false; } return _m.apply(this,arguments); }; })(libMatch);
-vLib=(function(_v){ return function(){ let h=_v.apply(this,arguments); const nOk=Object.keys(M3).filter(k=>!M3[k].alias&&UDX_QA[k]&&/^AUTO_APPROVED/.test(UDX_QA[k].status)).length;
+libMatch=(function(_m){ return function(k){ if(udxLibQaOnly()&&!M3[k]?.custom&&!udxOfficial(k)) return false; return _m.apply(this,arguments); }; })(libMatch);
+vLib=(function(_v){ return function(){ let h=_v.apply(this,arguments); const nOk=Object.keys(M3).filter(k=>!M3[k].alias&&udxOfficial(k)).length;
   return h.replace('<label class="libn">',`<label class="libn" title="Chỉ hiện mẫu đã đối chiếu ảnh thật và qua cổng kiểm định"><input type="checkbox" id="libqa" ${udxLibQaOnly()?'checked':''}> Chỉ mẫu đã kiểm định đạt (${nOk})</label><label class="libn">`).replace('<div class="cats"',`<div class="note" style="margin:6px 0;padding:6px 8px;border:1px solid var(--line);border-radius:8px">${udxLibQaOnly()?`Kho đang chỉ hiện <b>${nOk}</b> mẫu đã đối chiếu ảnh và qua kiểm định. Các mẫu khác <b>chưa được đối chiếu ảnh thật</b>, có thể sai – bỏ chọn ô "Chỉ mẫu đã kiểm định đạt" nếu cần dùng tạm.`:`⚠ Đang hiện cả mẫu <b>chưa đối chiếu ảnh thật</b> – có thể sai hình, màu, cấu tạo; dùng tạm và báo lại mẫu sai.`}</div><div class="cats"`); }; })(vLib);
 document.addEventListener('change',e=>{ if(e.target&&e.target.id==='libqa'){ S.libQaOnly=e.target.checked; try{ saveUI(); }catch(_){} try{ render(); }catch(_){} } });
 
@@ -6413,8 +6424,7 @@ const UDX_PHOTO_VERIFIED=['ud_welcomearch_castle','ud_welcomearch_candy','ud_wel
 var UDX_RECHECK=[];
 (function(){ if(typeof UDX_QA==='undefined') return; Object.keys(UDX_QA).forEach(k=>{ const q=UDX_QA[k]; if(!q||!/^AUTO_APPROVED/.test(q.status)||UDX_PHOTO_VERIFIED.includes(k)) return;
   q.recheck='26/11 20:30: duyệt theo luật cũ, chưa có ảnh gốc đặt cạnh bản 3D cùng góc → làm lại theo ảnh rồi mới vào kho chính thức'; UDX_RECHECK.push(k); }); })();
-const udxOfficial=k=>!!(UDX_QA[k]&&/^AUTO_APPROVED/.test(UDX_QA[k].status)&&!UDX_QA[k].recheck);
-libMatch=(function(_m){ return function(k){ if(udxLibQaOnly()&&!(M3[k]&&M3[k].custom)&&UDX_QA[k]&&UDX_QA[k].recheck) return false; return _m.apply(this,arguments); }; })(libMatch);
+const udxOfficial=k=>UDX_PHOTO_VERIFIED.includes(k)&&udxIsApproved(k)&&/^AUTO_APPROVED/.test(UDX_QA[k]?.status||'');
 vLib=(function(_v){ return function(){ const n=Object.keys(M3).filter(k=>!M3[k].alias&&udxOfficial(k)).length; return _v.apply(this,arguments).replace(/Chỉ mẫu đã kiểm định đạt \(\d+\)/,`Chỉ mẫu đã đặt cạnh ảnh gốc cùng góc và khớp (${n})`); }; })(vLib);
 VIEWS.lib=vLib;
 
@@ -8819,7 +8829,10 @@ function lmDefault(key){ const m=M3[key], u=m&&m.custom?UM[m.id]:null;
   return {status:key==='decorarch'||(u&&u.kind==='billboard')?'billboard':'placeholder',code:'',group:'',dims:null,weight:'',stock:'',price:'',guide:'',photos:{}}; }
 function lm(key){ return {...lmDefault(key),...(LM[key]||{})}; }
 function saveLMLocal(){ try{ const o={}; Object.entries(LM).forEach(([k,v])=>{ const c={...v,photos:{}}; Object.entries(v.photos||{}).forEach(([vw,p])=>{ c.photos[vw]={...p}; if(DBX) delete c.photos[vw].data; }); o[k]=c; }); localStorage.setItem('udika_libmeta',JSON.stringify(o)); }catch(e){} }
-function statusBadge(key,small){ const s=STATUS[lm(key).status]||STATUS.placeholder; return `<span class="sbadge${small?' sm':''}" style="--c:${s[1]}" title="${esc(s[2])}">${s[0]}</span>`; }
+function statusBadge(key,small){
+  if(UDX_QA[key]?.userApproved&&!udxOfficial(key)&&LM[key]?.approved!==false)
+    return '<span class="sbadge'+(small?' sm':'')+'" style="--c:#b66b00" title="Đã ghi nhận duyệt thủ công, chờ đủ điều kiện vào kho chính thức">Đã duyệt thủ công</span>';
+  const s=STATUS[lm(key).status]||STATUS.placeholder; return `<span class="sbadge${small?' sm':''}" style="--c:${s[1]}" title="${esc(s[2])}">${s[0]}</span>`; }
 async function loadPhoto(key,view){
   const id=key+'|'+view; if(PH[id]) return PH[id];
   const p=lm(key).photos[view]; if(!p) return null;
@@ -10461,7 +10474,7 @@ vProject=(function(_v){ return function(){ let h=_v.apply(this,arguments); try{ 
 /* ---------- 3) TRÌNH CHIẾU: camera tự bay qua từng trạm game / khu vực ---------- */
 /* màn hình dọc (điện thoại): khung nhìn hẹp ngang → lùi camera xa hơn cho vừa khu cần xem */
 function udxAspK(){ const vp=$('#vp'), a=vp&&vp.clientHeight?vp.clientWidth/vp.clientHeight:1.6; return a<1.2?Math.min(2.2,Math.pow(1.3/a,.75)):1; }
-const TOUR={on:false,k:1,stops:[],i:0,ph:'move',t0:0,from:null,paused:false,end:false,raf:0,move:2600,hold:4300,save:null};
+const TOUR={on:false,k:1,stops:[],i:0,ph:'move',t0:0,from:null,paused:false,end:false,raf:0,move:2600,hold:4300,save:null,modeTimer:0};
 function udxFxPos(n){ if(S.fx&&S.fx[n]&&S.fx[n].del) return null; const g=R&&R.props.find(o=>o.userData&&o.userData.fx===n); return g?{x:g.position.x,z:g.position.z}:null; }
 /* cụm đạo cụ đặt tự do: gom theo khu (it.area); khu "Chung" thì mỗi món lớn (≥ 2,5 m hoặc đồ hơi có quạt) là một điểm dừng */
 function udxTourClusters(mode,SG){ const names=new Set((SG||[]).map(g=>g.name)), A={}, out=[];
@@ -10516,18 +10529,18 @@ function udxTourTick(now){ if(!TOUR.on) return; TOUR.raf=requestAnimationFrame(u
     if(u>=1){ TOUR.ph='hold'; TOUR.t0=now; } }
   else { const u=Math.min(1,el/TOUR.hold); orbit.theta=s.theta+(s.drift||0)*u; camUpdate(); udxTourBar(u);
     if(u>=1){ if(TOUR.i<TOUR.stops.length-1) udxTourGo(TOUR.i+1); else { TOUR.paused=true; TOUR.end=true; udxTourCap(); } } } }
-function udxTourStart(){ if(!R){ udxToast('Khung 3D chưa chạy trên máy này'); return; } udxTourStop(true); const stops=udxTourStops(S.mode); if(!stops.length) return;
+function udxTourStart(){ if(!R){ udxToast('Khung 3D chưa chạy trên máy này'); return; } udxPresentationStop(true); const stops=udxTourStops(S.mode); if(!stops.length) return;
   TOUR.save={tx:orbit.tx,tz:orbit.tz,r:orbit.r,theta:orbit.theta,phi:orbit.phi,mode:S.mode}; TOUR.stops=stops; TOUR.on=true; TOUR.paused=false; TOUR.end=false;
   if(R){ R.sel=null; R.multi=null; scheduleBuild(true); } document.body.classList.add('udx-full','udx-touring'); resize(); udxTourUI(); udxTourGo(0); cancelAnimationFrame(TOUR.raf); TOUR.raf=requestAnimationFrame(udxTourTick); }
-function udxTourStop(silent){ const was=TOUR.on; TOUR.on=false; cancelAnimationFrame(TOUR.raf); $('#udxTour')?.remove(); $('#udxTourCtl')?.remove(); document.body.classList.remove('udx-touring');
-  if(!UDX_VIEW) document.body.classList.remove('udx-full'); if(!was) return; resize(); if(!silent&&TOUR.save&&!UDX_VIEW){ const {mode,...o}=TOUR.save; if(mode&&S.mode!==mode){ S.mode=mode; saveUI(); scheduleBuild(true); render(); } Object.assign(orbit,o); camUpdate(); } }
+function udxPresentationStop(silent){ if(!TOUR.on) return; TOUR.on=false; cancelAnimationFrame(TOUR.raf); clearTimeout(TOUR.modeTimer); $('#udxTour')?.remove(); $('#udxTourCtl')?.remove(); document.body.classList.remove('udx-touring');
+  if(!UDX_VIEW) document.body.classList.remove('udx-full'); resize(); if(!silent&&TOUR.save&&!UDX_VIEW){ const {mode,...o}=TOUR.save; if(mode&&S.mode!==mode){ S.mode=mode; saveUI(); scheduleBuild(true); render(); } Object.assign(orbit,o); camUpdate(); } }
 function udxTourMode(m){ TOUR.end=false; TOUR.paused=true; S.mode=m; saveUI(); scheduleBuild(true); render();
-  setTimeout(()=>{ if(buildTimer){ clearTimeout(buildTimer); buildTimer=null; build(); } TOUR.stops=udxTourStops(m); TOUR.paused=false; udxTourGo(0); },180); }
+  clearTimeout(TOUR.modeTimer); TOUR.modeTimer=setTimeout(()=>{ if(!TOUR.on) return; if(buildTimer){ clearTimeout(buildTimer); buildTimer=null; build(); } TOUR.stops=udxTourStops(m); TOUR.paused=false; udxTourGo(0); },180); }
 document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('[data-tour]'); if(!b) return; e.preventDefault(); e.stopPropagation(); const a=b.dataset.tour;
-  if(a==='stop') return udxTourStop(); if(a==='pause'){ if(TOUR.end) return; TOUR.paused=!TOUR.paused; if(!TOUR.paused) udxTourGo(TOUR.i); else udxTourCap(); return; }
+  if(a==='stop') return udxPresentationStop(); if(a==='pause'){ if(TOUR.end) return; TOUR.paused=!TOUR.paused; if(!TOUR.paused) udxTourGo(TOUR.i); else udxTourCap(); return; }
   if(a==='next'){ TOUR.paused=false; udxTourGo(TOUR.i+1); return; } if(a==='prev'){ TOUR.paused=false; udxTourGo(TOUR.i-1); return; }
   if(a==='again'){ TOUR.paused=false; udxTourGo(0); return; } if(a==='gala') return udxTourMode('night'); if(a==='day') return udxTourMode('day'); },true);
-document.addEventListener('keydown',e=>{ if(!TOUR.on) return; if(e.key==='Escape'){ e.preventDefault(); udxTourStop(); } else if(e.key===' '){ e.preventDefault(); if(!TOUR.end){ TOUR.paused=!TOUR.paused; if(!TOUR.paused) udxTourGo(TOUR.i); else udxTourCap(); } }
+document.addEventListener('keydown',e=>{ if(!TOUR.on) return; if(e.key==='Escape'){ e.preventDefault(); udxPresentationStop(); } else if(e.key===' '){ e.preventDefault(); if(!TOUR.end){ TOUR.paused=!TOUR.paused; if(!TOUR.paused) udxTourGo(TOUR.i); else udxTourCap(); } }
   else if(e.key==='ArrowRight'){ e.preventDefault(); TOUR.paused=false; udxTourGo(TOUR.i+1); } else if(e.key==='ArrowLeft'){ e.preventDefault(); TOUR.paused=false; udxTourGo(TOUR.i-1); } },true);
 /* người xem tự kéo xoay khung 3D trong lúc trình chiếu → tạm dừng, bấm ▶ để chạy tiếp */
 document.addEventListener('pointerdown',e=>{ if(!TOUR.on||TOUR.paused) return; const vp=$('#vp'); if(vp&&vp.contains(e.target)){ TOUR.paused=true; udxTourCap(); } },true);
@@ -10586,7 +10599,7 @@ async function udxSheet(shots){ const W=1920, pad=56, gap=24, cols=3, tw=(W-2*pa
   x.fillStyle='#c9d1ee'; x.font=`500 22px ${F}`; x.fillText('Xem 3D xoay được trên điện thoại: mở link UDIKA gửi kèm (có nút ▶ Trình chiếu).',pad,H-44);
   x.textAlign='right'; x.fillStyle='#8f99bd'; x.font=`500 18px ${F}`; const dd=new Date(); x.fillText(`Lập ngày ${String(dd.getDate()).padStart(2,'0')}/${String(dd.getMonth()+1).padStart(2,'0')}/${dd.getFullYear()}`,W-pad,H-44); x.textAlign='left';
   return c.toDataURL('image/jpeg',.88); }
-async function udxHandover(){ if(!R){ noteModal('Chưa bàn giao được','Khung 3D chưa chạy trên máy này nên chưa chụp được ảnh.'); return; } udxTourStop(true);
+async function udxHandover(){ if(!R){ noteModal('Chưa bàn giao được','Khung 3D chưa chạy trên máy này nên chưa chụp được ảnh.'); return; } udxPresentationStop(true);
   modal(`<h2 style="margin-top:0">📦 Bàn giao cho khách</h2><p class="note" id="udxHP">Đang chuẩn bị…</p><div class="udxhbar"><i id="udxHB"></i></div>`);
   const prog=(t,f)=>{ const p=document.getElementById('udxHP'); if(p) p.textContent=t; const b=document.getElementById('udxHB'); if(b) b.style.width=Math.round(f*100)+'%'; }, tick=()=>new Promise(r=>setTimeout(r,30));
   const mode0=S.mode, sel0=R.sel, multi0=R.multi, orb0={tx:orbit.tx,tz:orbit.tz,r:orbit.r,theta:orbit.theta,phi:orbit.phi}, sh=R.sun.shadow, om=sh.mapSize.x, shots=[];
@@ -10650,7 +10663,7 @@ function udxViewerFail(e){ UDX_VIEW=UDX_VIEW||{fail:true}; const vw=$('#vpwrap')
   const old=/nodecomp/.test(String(e&&e.message));
   d.innerHTML=`<div class="vbn" style="max-width:560px"><b style="font-size:18px">Không mở được phương án 3D</b><small style="white-space:normal;font-size:14px;margin:8px 0 12px">${old?'Trình duyệt này đã cũ nên chưa giải nén được link. Hãy mở link bằng Chrome hoặc Safari bản mới.':'Link có thể đã bị cắt mất đuôi khi gửi qua tin nhắn. Nhờ người gửi chép lại đủ link, hoặc gửi file xem-3d-tren-dien-thoai.html trong gói bàn giao.'}</small></div><button data-udx="vexit">Mở UDIKA Studio</button>`; vw.appendChild(d); }
 document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('[data-udx],[data-udxm],[data-udxc]'); if(!b) return; e.preventDefault(); const D=b.dataset;
-  if(D.udxm){ if(TOUR.on) udxTourStop(true); S.mode=D.udxm; scheduleBuild(true); render(); camPreset('3d'); orbit.r*=udxAspK(); camUpdate(); document.querySelectorAll('[data-udxm]').forEach(x=>x.classList.toggle('on',x.dataset.udxm===S.mode)); return; }
+  if(D.udxm){ if(TOUR.on) udxPresentationStop(true); S.mode=D.udxm; scheduleBuild(true); render(); camPreset('3d'); orbit.r*=udxAspK(); camUpdate(); document.querySelectorAll('[data-udxm]').forEach(x=>x.classList.toggle('on',x.dataset.udxm===S.mode)); return; }
   if(D.udxc){ camPreset(D.udxc); if(UDX_VIEW){ orbit.r*=udxAspK(); camUpdate(); } return; }
   const a=D.udx; if(a==='tour') return udxTourStart(); if(a==='hand') return udxHandover();
   if(a==='vexit'){ history.replaceState(null,'',location.pathname+location.search); location.reload(); return; }
@@ -12070,73 +12083,48 @@ document.addEventListener('click',function(e){ const b=e.target.closest&&e.targe
   setTimeout(addBtn,680); document.addEventListener('click',function(){ setTimeout(addBtn,45); });
 })();
 
-/* ===================== ĐỢT 41 (11/12 07:50) – MỞ RỘNG KHO CHÍNH THỨC + LOẠI MẪU KHÔNG ĐÚNG QUY CÁCH
-   Anh 07:44 (A): mở rộng kho chính thức cho khách thấy cả thư viện; sửa mẫu lỗi trước rồi duyệt; cổng kiểm định vẫn đảm bảo không khối rời/lơ lửng/cạnh sắc.
-   Anh 07:50: những sản phẩm đồ hơi KHÔNG đúng quy cách thì LOẠI; các mẫu đạt chuẩn (như ảnh) là chuẩn để rà soát.
-   Chuẩn "đúng quy cách" = đo liền khối trên three.js thật: 1 khối hơi liền (hoặc là BỘ nhiều món), KHÔNG khối rời/lơ lửng, KHÔNG cạnh sắc, hệ khí ĐẠT, có trong báo cáo liền khối.
-   - DUYỆT (hiện cho khách ở cả ✏ Vẽ): mọi mẫu Chờ duyệt đạt chuẩn (trừ các danh sách dưới). Anh vẫn tự bỏ duyệt từng mẫu (LM[key].approved === false).
-   - LOẠI khỏi kho (ẩn, dự án cũ vẫn dựng, khôi phục được): mẫu đơn bị rời/lơ lửng rõ hoặc TRÙNG mẫu mới tốt hơn.
-   - GIỮ Ở "CHỜ DUYỆT" (ẩn với khách, chưa loại – chờ anh quyết / cần bổ sung): bể bơi, nhân vật Noel, biến thể "kèm người", mẫu mới thiếu khai báo khí. ===================== */
-(function(){ if(window.__udxOfficial41) return; window.__udxOfficial41=1;
-  const BAD=/INSUFFICIENT_REFERENCE|NEEDS_REWORK|AUTO_REWORK|LICENSE_BLOCKED|BLOCKED/;
-  // mẫu đơn vẽ sai (khối rời/lơ lửng) hoặc trùng mẫu mới tốt hơn → loại khỏi kho
-  const REMOVE={ud_castlerainbow:'cổng lâu đài cầu vồng: 6 khối rời rạc, không liền khối',ud_rainbowtunnel:'đường hầm cầu vồng: 5 khối rời',ud_palmslide:'nhà leo trượt cây dừa: khối rời + cạnh sắc',ud_nestpad:'ổ gà khổng lồ: 5 khối rời',ud_xmasarch:'cổng Giáng sinh: 6 khối rời + cạnh sắc',ud_airmaze_red:'mê cung đỏ đen: vách rời',ud_obstacle_slide:'liên hoàn có cầu trượt: khối rời (đã có liên hoàn mới dựng theo ảnh thật)',ud_obstacle_bw:'liên hoàn trắng xanh: khối rời – TRÙNG mẫu mới Liên hoàn xanh trắng 25 m',ud_checkminiarch:'cổng mini caro: khối rời',ud_xmastree:'cây thông Noel: khối rời (ngôi sao/đế tách)',ud_beltball:'đưa bóng bằng dây đai: 9 khối rời'};
-  // chưa đạt chuẩn nhưng chưa loại – giữ ở Chờ duyệt (khách không thấy) để anh quyết hoặc em sửa tiếp
-  const KEEP=['ud_ringrafts','ud_gnomes','ud_santa','ud_pool53','ud_pool510','dm_teampants_nguoi','ud_beltball_nguoi','ud_ringraft_1','ud_snowman','ud_holeraft4','ud_airstick_band','ud_airtubes15','ud_airmaze_orange','ud_handleball_1','giantball_1','ud_tankloop_nguoi','ud_stringtower_nguoi','ud_flycarpet'];
-  const KEEPSET=new Set(KEEP);
-  window.UDX_REMOVE41=REMOVE; window.UDX_KEEP41=KEEP;
-  // LOẠI: ẩn khỏi kho (alias + lý do), cả bản __v2
-  Object.keys(REMOVE).forEach(k=>[k,k+'__v2'].forEach(x=>{ if(M3[x]){ M3[x].alias=true; M3[x].hiddenReason='Loại 11/12 (không đúng quy cách): '+REMOVE[k]; } }));
-  // DUYỆT: mẫu Chờ duyệt đạt chuẩn, trừ REMOVE / KEEP / trạng thái xấu
-  const off=Object.keys(M3).filter(k=>(M3[k].pendingNew||M3[k].pending)&&!M3[k].alias&&!k.endsWith('__v2')&&!k.includes('~')&&!REMOVE[k]&&!KEEPSET.has(k)&&!(UDX_QA[k]&&BAD.test(UDX_QA[k].status||'')));
-  window.UDX_OFFICIAL=window.UDX_OFFICIAL||{}; off.forEach(k=>{ UDX_OFFICIAL[k]=1; if(UDX_APPROVED.indexOf(k)<0) UDX_APPROVED.push(k); });
-  if(typeof udxIsApproved==='function') udxIsApproved=(function(_f){ return function(key){ try{ if(window.UDX_OFFICIAL&&UDX_OFFICIAL[key]){ const m=LM[key]; if(m&&m.approved===false) return false; return true; } }catch(e){} return _f.apply(this,arguments); }; })(udxIsApproved);
-  function apply(){ Object.keys(REMOVE).forEach(k=>[k,k+'__v2'].forEach(x=>{ if(M3[x]){ M3[x].alias=true; if(!M3[x].hiddenReason) M3[x].hiddenReason='Loại 11/12 (không đúng quy cách)'; } }));
-    off.forEach(k=>{ const m=M3[k]; if(m){ if(LM[k]&&LM[k].approved===false) return; m.pendingNew=false; } const q=UDX_QA[k]; if(q&&q.status==='PENDING_REVIEW'){ q.status=(q.dims==='verified')?'AUTO_APPROVED_VERIFIED':'AUTO_APPROVED_ESTIMATED'; q.approvedBatch='Đợt 41 11/12 – mở rộng kho chính thức (đã qua kiểm định liền khối)'; } });
-    KEEP.forEach(k=>{ const q=UDX_QA[k]; if(q&&!q.note) q.note='Chưa đạt chuẩn để hiện cho khách (khối rời/cạnh sắc hoặc thiếu khai báo khí) – chờ anh quyết hoặc sửa tiếp'; }); }
-  apply();
-  ['udxApplyApprovals','udx40Hide'].forEach(fn=>{ if(typeof window[fn]==='function') window[fn]=(function(_a){ return function(){ const r=_a.apply(this,arguments); apply(); return r; }; })(window[fn]); });
-})();
+/* 11/12 – Quyết định duyệt danh mục và trạng thái kiểm định là hai thông tin riêng. */
+(function(){
+  window.UDX_REMOVE41={ud_castlerainbow:'cổng lâu đài cầu vồng: 6 khối rời rạc, không liền khối',ud_rainbowtunnel:'đường hầm cầu vồng: 5 khối rời',ud_palmslide:'nhà leo trượt cây dừa: khối rời + cạnh sắc',ud_nestpad:'ổ gà khổng lồ: 5 khối rời',ud_xmasarch:'cổng Giáng sinh: 6 khối rời + cạnh sắc',ud_airmaze_red:'mê cung đỏ đen: vách rời',ud_obstacle_slide:'liên hoàn có cầu trượt: khối rời (đã có liên hoàn mới dựng theo ảnh thật)',ud_obstacle_bw:'liên hoàn trắng xanh: khối rời – TRÙNG mẫu mới Liên hoàn xanh trắng 25 m',ud_checkminiarch:'cổng mini caro: khối rời',ud_xmastree:'cây thông Noel: khối rời (ngôi sao/đế tách)',ud_beltball:'đưa bóng bằng dây đai: 9 khối rời'};
+  window.UDX_KEEP41=['ud_ringrafts','ud_gnomes','ud_santa','ud_pool53','ud_pool510','dm_teampants_nguoi','ud_beltball_nguoi','ud_ringraft_1','ud_snowman','ud_holeraft4','ud_airstick_band','ud_airtubes15','ud_airmaze_orange','ud_handleball_1','giantball_1','ud_tankloop_nguoi','ud_stringtower_nguoi','ud_flycarpet'];
+  window.UDX_USER_APPROVE_1211=['vic_airtube','dm_minesweep','ud_pillarcage','ud_airhurdles','ud_yellowtunnel','ud_ringrafts','ud_snowman','ud_gnomes','ud_santa','ud_pool53','ud_pool510','dm_teampants_nguoi','ud_beltball_nguoi','ud_tankloop_nguoi','ud_stringtower_nguoi','ud_holeraft4','ud_airstick_band','ud_airtubes15','ud_airmaze_orange','ud_handleball_1','giantball_1','ud_ringraft_1','ud_flycarpet'];
+  window.UDX_USER_REMOVE_1211={vic_airhoop:'Anh loại 11/12 (trang duyệt)',dm_wallcross:'Anh loại 11/12 (trang duyệt)',dm_balancehouse:'Anh loại 11/12 (trang duyệt)',dm_racegate:'Anh loại 11/12 (trang duyệt)',ud_teamsack:'Anh loại 11/12 (trang duyệt)',ud_strapnet:'Anh loại 11/12 (trang duyệt)',ud_horsestick:'Anh loại 11/12 (trang duyệt)',ud_horsestick_1:'Anh loại 11/12 (trang duyệt)'};
+  window.UDX_USER_APPROVE_KHO=["ud_airball_50", "ud_airhammer", "ud_airstick_b1", "ud_airstick_y1", "ud_airstool_gate", "ud_airtube15_1", "ud_airtube26_1", "ud_bowlinglane", "ud_horsehop_tube", "ud_kidsslide_palm", "ud_obst10_frame", "ud_obst13_rainbow", "ud_obst8_climb", "ud_rainbowtunnel_6", "ud_teamtube_5", "ud_tosswall_12", "ud_waterslide2_white", "ud_waterslide2_yellow", "ahurdle", "aptblock", "arch", "archery", "backdrop", "banner", "bd_alu", "bd_blocks", "bd_fabric", "bd_flat", "bd_formex", "bd_layer3d", "bd_led", "bd_stage", "bd_steel", "bd_wings", "bigballoon", "bin", "blinder", "blindfold", "boat", "bottle", "bucket", "bunting", "chair", "chaircover", "cone", "cooler", "crowd", "deck", "dm_bubble", "dm_cannon", "dm_chest", "dm_cornhole__v2", "dm_crawlnet", "dm_fabricwheel", "dm_firebutton", "dm_firetrough", "dm_foam", "dm_giantpen", "dm_jars", "dm_linepitch", "dm_maze", "dm_messageboard", "dm_monkeybridge", "dm_numbermat", "dm_paddle", "dm_railcar", "dm_rainbowgate__v2", "dm_rattanhoop", "dm_ropeweb", "dm_slingshot", "dm_stickpull", "dm_tirelift", "dm_tires", "dm_twister", "dm_wallclimb", "dm_yoga", "easel", "envelope", "featherflag", "firstaid", "flag", "flagpole", "fog", "followspot", "generator", "generic", "gg_balloonpop", "gg_confetti", "gg_mistarch", "gg_salutecannon", "gg_sanddart", "gg_sensorylane", "gg_spinbike", "giantchess", "giantjenga__v2", "glove", "goal", "hoopring", "inflatearch", "kt_agcone", "kt_balanceball", "kt_balloondart", "kt_ballpit__v2", "kt_balls", "kt_bamboobed", "kt_basin", "kt_basket", "kt_beamarc", "kt_beamfold", "kt_bow", "kt_bowlplastic", "kt_bowlwood", "kt_bucket", "kt_buzzer", "kt_catchball", "kt_chain", "kt_chute3", "kt_chute5", "kt_claw", "kt_conematrix", "kt_crawltunnel", "kt_davinci", "kt_disccone", "kt_drumrack", "kt_easel", "kt_fishbox", "kt_foambridge", "kt_foamdice", "kt_goldenegg", "kt_golfmat", "kt_halfpipe", "kt_hanoiround", "kt_hanoisquare", "kt_helmet", "kt_hoopstand", "kt_hula", "kt_mat_ludo", "kt_mat_rcv", "kt_mat_rgy", "kt_met", "kt_nonla", "kt_oanquan", "kt_plasticset", "kt_pushball", "kt_rainbowtunnel", "kt_rollup", "kt_sackcolor", "kt_sailflag", "kt_skillball", "kt_slingshot__v2", "kt_spark", "kt_spiderframe", "kt_standeewood", "kt_steadyhand", "kt_stickcatch__v2", "kt_stilts", "kt_sumored", "kt_tagtarget", "kt_tennisboard", "kt_towelvb", "kt_tower8", "kt_tug4", "kt_turf", "kt_velcrotarget", "kt_wheelbarrow", "kt_woodboat__v2", "kt_yoga45", "kt_yoga75", "ladder", "lanternstring", "laser", "ledcab", "lockbox", "longtable", "marker", "mic", "miniarch", "mixer", "movinghead", "noodle", "palm", "palm_areca", "palm_date", "palm_foxtail", "palm_tall", "palm_young", "paper", "par", "parachute", "pavilion", "person", "pingpong", "podium", "poncho", "puzzle", "pvcpipe", "redcarpet", "ringtoss", "rope", "roundtable", "sack", "scoreboard", "sign", "sk_archstage", "sk_balloon83", "sk_banquet_blue", "sk_banquet_gold", "sk_banquet_red", "sk_banquet_white", "sk_barricade", "sk_blackbox", "sk_campA", "sk_catwalkround", "sk_chairrows", "sk_chevron", "sk_circus", "sk_cocktail", "sk_concert", "sk_cornerled", "sk_djkit", "sk_ferris", "sk_festoon", "sk_gala_gold", "sk_groundbreak", "sk_layher", "sk_lounge", "sk_marquee", "sk_pagoda5", "sk_pagodarow", "sk_picnic", "sk_pipedrape", "sk_portal", "sk_riser", "sk_roundtv", "sk_scaffdiamond", "sk_seminar", "sk_standfan", "sk_starcurtain", "sk_stools", "sk_stretchstage", "sk_talkshow", "sk_tent_blue", "sk_tent_gold", "sk_tent_red", "sk_toilet", "sk_tripodlight", "sk_truss12", "sk_truss12red", "sk_truss8", "sk_trussfence", "sk_tstage", "sk_umb_blue", "sk_umb_red", "sk_umbbarrel", "sk_utable", "skis", "speaker", "spool", "stake", "stall", "stanchion", "streetlamp", "stripepole", "strobe", "tablecloth", "tablenum", "tape", "tarp", "tent", "tire", "towel", "townhouse", "tr_casuarina", "tr_dense", "tr_dome", "tr_flamboyant", "tr_frangi", "tr_fruit", "tr_mango", "tr_pink", "tr_redumbrella", "tr_shade", "tr_slender", "tr_yellow", "tr_young", "trampoline", "tree", "trolleyspk", "truss", "ud_animaltarp", "ud_balldrop7", "ud_balloonlanes", "ud_ballrun", "ud_balltray", "ud_bamboobridge", "ud_barriertube", "ud_barriertube_yb", "ud_bow", "ud_bowlball_soft", "ud_boxing", "ud_boxtable", "ud_bunting7", "ud_buttonpillar7", "ud_camotarp", "ud_candyarch__v2", "ud_cardhouse", "ud_cardring", "ud_caromat", "ud_cartons", "ud_clawmachine", "ud_clawmachine_trang", "ud_clawsnack_giant", "ud_clownsuit", "ud_conestraws", "ud_costume_ballerina", "ud_costume_shark", "ud_costume_trexride", "ud_crane", "ud_cranecart", "ud_crawlframe_camo", "ud_familyarch__v2", "ud_fanduck", "ud_fingertree", "ud_foambricks", "ud_footmat", "ud_footpump", "ud_goosehat", "ud_hammerred", "ud_hangframe", "ud_hanoi", "ud_helmet_ballcup", "ud_hoophelmet", "ud_hulahoops", "ud_humanclaw", "ud_humanclaw_full", "ud_junglearch__v2", "ud_landboat_1", "ud_landboat_play", "ud_letterboards", "ud_megablocks", "ud_memorycards", "ud_ninjatruss", "ud_numcards", "ud_officialhat", "ud_puppeteer", "ud_puzzlebox", "ud_pyramidtent", "ud_rcsoccer", "ud_redtunnel", "ud_rollball", "ud_ropering", "ud_slates", "ud_slingpuck", "ud_spacearch__v2", "ud_sportarch__v2", "ud_stickcatch_den", "ud_stickcatch_vang", "ud_sticktower", "ud_stool_plastic", "ud_stringtower", "ud_tankloop", "ud_tires", "ud_waistbasket", "ud_wallclimb_rope", "ud_wavebars", "ud_wirecrawl", "ud_woodcart", "ud_yconnector", "vic_archery", "vic_bluetable", "vic_easelwhite", "vic_tirestack", "villa", "waterball", "whistle", "zigpole", "zigwood"];
+  window.UDX_USER_REMOVE_KHO={"dm_camogate": "Anh loại 11/12 (duyệt toàn kho)", "dm_teampants": "Anh loại 11/12 (duyệt toàn kho)", "ud_velcrobelt": "Anh loại 11/12 (duyệt toàn kho)", "sk_booth": "Anh loại 11/12 (duyệt toàn kho)", "vic_ropenet": "Anh loại 11/12 (duyệt toàn kho)", "kt_mat_virus": "Anh loại 11/12 (duyệt toàn kho)", "ud_horsehop_1": "Anh loại 11/12 (duyệt toàn kho)", "car": "Anh loại 11/12 (duyệt toàn kho)"};
 
-/* ===================== ĐỢT 42 (11/12 09:00) – QUYẾT ĐỊNH DUYỆT CỦA ANH QUA TRANG DUYỆT
-   Anh mở trang "Duyệt mẫu đồ hơi — UDIKA", tích tay 23 DUYỆT + 8 LOẠI (11/12 ~08:59).
-   Khối này chạy SAU approve41 để ghi đè: ép duyệt 23 mẫu (kể cả mẫu trước ở KEEP / INSUFFICIENT), ẩn 8 mẫu anh loại.
-   Anh vẫn tự bỏ duyệt từng mẫu được (LM[key].approved === false). ===================== */
-(function(){ if(window.__udxUser42) return; window.__udxUser42=1;
-  const UOK=['vic_airtube','dm_minesweep','ud_pillarcage','ud_airhurdles','ud_yellowtunnel','ud_ringrafts','ud_snowman','ud_gnomes','ud_santa','ud_pool53','ud_pool510','dm_teampants_nguoi','ud_beltball_nguoi','ud_tankloop_nguoi','ud_stringtower_nguoi','ud_holeraft4','ud_airstick_band','ud_airtubes15','ud_airmaze_orange','ud_handleball_1','giantball_1','ud_ringraft_1','ud_flycarpet'];
-  const UNO={vic_airhoop:'Anh loại 11/12 (trang duyệt)',dm_wallcross:'Anh loại 11/12 (trang duyệt)',dm_balancehouse:'Anh loại 11/12 (trang duyệt)',dm_racegate:'Anh loại 11/12 (trang duyệt)',ud_teamsack:'Anh loại 11/12 (trang duyệt)',ud_strapnet:'Anh loại 11/12 (trang duyệt)',ud_horsestick:'Anh loại 11/12 (trang duyệt)',ud_horsestick_1:'Anh loại 11/12 (trang duyệt)'};
-  window.UDX_USER_APPROVE_1211=UOK; window.UDX_USER_REMOVE_1211=UNO;
-  window.UDX_OFFICIAL=window.UDX_OFFICIAL||{};
-  function apply(){
-    UOK.forEach(k=>{ if(!M3[k]) return; UDX_OFFICIAL[k]=1; if(typeof UDX_APPROVED!=='undefined'&&UDX_APPROVED.indexOf(k)<0) UDX_APPROVED.push(k);
-      const m=M3[k]; if(LM[k]&&LM[k].approved===false) return; if(m){ m.pendingNew=false; m.alias=false; m.hiddenReason=''; }
-      let q=UDX_QA[k]; if(!q){ q=UDX_QA[k]={dims:'estimated',ver:'11/12'}; } if(!q.ref||!q.ref.length) q.ref=['Anh duyệt 11/12 qua trang duyệt (xem ảnh 3D 6 góc)']; delete q.recheck; q.status=(q.dims==='verified')?'AUTO_APPROVED_VERIFIED':'AUTO_APPROVED_ESTIMATED'; q.approvedBatch='Anh duyệt 11/12 (trang duyệt)'; q.userApproved=true; });
-    Object.keys(UNO).forEach(k=>[k,k+'__v2'].forEach(x=>{ if(M3[x]){ M3[x].alias=true; M3[x].hiddenReason=UNO[k]; } if(window.UDX_OFFICIAL) delete UDX_OFFICIAL[x]; if(typeof UDX_APPROVED!=='undefined'){ const i=UDX_APPROVED.indexOf(x); if(i>=0) UDX_APPROVED.splice(i,1); } }));
+  // Chỉ các mẫu có nguồn ảnh, bộ sáu góc và hồ sơ liền khối 11/12 đã được quality/gate.py đối chiếu.
+  const technical=[
+  'ud_arch2_grow', 'ud_arch2_win', 'ud_arch_racebox', 'ud_arch_redchk', 'ud_arch_start',
+  'ud_blower_y', 'ud_bpad15', 'ud_bungee2', 'ud_cater9', 'ud_clearballhouse',
+  'ud_climb2', 'ud_curling', 'ud_foos125', 'ud_gladarena', 'ud_hippo4',
+  'ud_horserace4', 'ud_obst_bw25', 'ud_obst_ob16', 'ud_obst_ry2', 'ud_obst_ry2b',
+  'ud_ring14', 'ud_rtube_red', 'ud_sumoring', 'ud_tank_black', 'ud_tank_blue',
+  'ud_tank_green', 'ud_tank_orange', 'ud_tigerbounce'
+  ];
+  technical.forEach(k=>{
+    const q=UDX_QA[k];
+    if(q?.status!=='PENDING_REVIEW'||!q.ref?.length||udxApprovalBlocked(k)) return;
+    q.status=q.dims==='verified'?'AUTO_APPROVED_VERIFIED':'AUTO_APPROVED_ESTIMATED';
+    if(!UDX_PHOTO_VERIFIED.includes(k)) q.recheck='Chờ so sánh ảnh thật cùng góc để vào kho chính thức';
+  });
+  const removed={...UDX_REMOVE41,...UDX_USER_REMOVE_1211,...UDX_USER_REMOVE_KHO};
+  for(const [batch,keys] of [['Trang duyệt 11/12',UDX_USER_APPROVE_1211],['Duyệt toàn kho 11/12',UDX_USER_APPROVE_KHO]]){
+    keys.forEach(k=>{
+      if(!M3[k]||removed[k]||removed[k.replace(/__v2$/,'')]) return;
+      const q=UDX_QA[k]||(UDX_QA[k]={status:'PENDING_REVIEW',dims:'unknown'});
+      q.userApproved=true;
+      q.approvedBatch=batch;
+    });
   }
-  apply();
-  if(typeof udxIsApproved==='function') udxIsApproved=(function(_f){ return function(key){ try{ if(window.UDX_USER_REMOVE_1211&&UDX_USER_REMOVE_1211[key]) return false; if(window.UDX_OFFICIAL&&UDX_OFFICIAL[key]){ const m=LM[key]; if(m&&m.approved===false) return false; return true; } }catch(e){} return _f.apply(this,arguments); }; })(udxIsApproved);
-  ['udxApplyApprovals','udx40Hide'].forEach(fn=>{ if(typeof window[fn]==='function') window[fn]=(function(_a){ return function(){ const r=_a.apply(this,arguments); apply(); return r; }; })(window[fn]); });
-})();
-
-/* ===================== ĐỢT 43 (11/12 14:15) – DUYỆT TOÀN KHO QUA TRANG DUYỆT
-   Anh mở "Duyệt TOÀN KHO đồ hơi — UDIKA", xem ảnh 3D từng mẫu, duyệt 377 mẫu + loại 8 mẫu.
-   Các mẫu này đã qua: (1) đo liền khối ĐẠT hoặc là phụ kiện không phải đồ hơi, (2) anh duyệt bằng mắt.
-   KHÔNG chạy cổng 6 góc cho từng mẫu (quá nhiều) – đánh dấu userApproved. 96 mẫu còn lỗi vẫn ẩn. ===================== */
-(function(){ if(window.__udxUser43) return; window.__udxUser43=1;
-  var OK=["ud_airball_50", "ud_airhammer", "ud_airstick_b1", "ud_airstick_y1", "ud_airstool_gate", "ud_airtube15_1", "ud_airtube26_1", "ud_bowlinglane", "ud_horsehop_tube", "ud_kidsslide_palm", "ud_obst10_frame", "ud_obst13_rainbow", "ud_obst8_climb", "ud_rainbowtunnel_6", "ud_teamtube_5", "ud_tosswall_12", "ud_waterslide2_white", "ud_waterslide2_yellow", "ahurdle", "aptblock", "arch", "archery", "backdrop", "banner", "bd_alu", "bd_blocks", "bd_fabric", "bd_flat", "bd_formex", "bd_layer3d", "bd_led", "bd_stage", "bd_steel", "bd_wings", "bigballoon", "bin", "blinder", "blindfold", "boat", "bottle", "bucket", "bunting", "chair", "chaircover", "cone", "cooler", "crowd", "deck", "dm_bubble", "dm_cannon", "dm_chest", "dm_cornhole__v2", "dm_crawlnet", "dm_fabricwheel", "dm_firebutton", "dm_firetrough", "dm_foam", "dm_giantpen", "dm_jars", "dm_linepitch", "dm_maze", "dm_messageboard", "dm_monkeybridge", "dm_numbermat", "dm_paddle", "dm_railcar", "dm_rainbowgate__v2", "dm_rattanhoop", "dm_ropeweb", "dm_slingshot", "dm_stickpull", "dm_tirelift", "dm_tires", "dm_twister", "dm_wallclimb", "dm_yoga", "easel", "envelope", "featherflag", "firstaid", "flag", "flagpole", "fog", "followspot", "generator", "generic", "gg_balloonpop", "gg_confetti", "gg_mistarch", "gg_salutecannon", "gg_sanddart", "gg_sensorylane", "gg_spinbike", "giantchess", "giantjenga__v2", "glove", "goal", "hoopring", "inflatearch", "kt_agcone", "kt_balanceball", "kt_balloondart", "kt_ballpit__v2", "kt_balls", "kt_bamboobed", "kt_basin", "kt_basket", "kt_beamarc", "kt_beamfold", "kt_bow", "kt_bowlplastic", "kt_bowlwood", "kt_bucket", "kt_buzzer", "kt_catchball", "kt_chain", "kt_chute3", "kt_chute5", "kt_claw", "kt_conematrix", "kt_crawltunnel", "kt_davinci", "kt_disccone", "kt_drumrack", "kt_easel", "kt_fishbox", "kt_foambridge", "kt_foamdice", "kt_goldenegg", "kt_golfmat", "kt_halfpipe", "kt_hanoiround", "kt_hanoisquare", "kt_helmet", "kt_hoopstand", "kt_hula", "kt_mat_ludo", "kt_mat_rcv", "kt_mat_rgy", "kt_met", "kt_nonla", "kt_oanquan", "kt_plasticset", "kt_pushball", "kt_rainbowtunnel", "kt_rollup", "kt_sackcolor", "kt_sailflag", "kt_skillball", "kt_slingshot__v2", "kt_spark", "kt_spiderframe", "kt_standeewood", "kt_steadyhand", "kt_stickcatch__v2", "kt_stilts", "kt_sumored", "kt_tagtarget", "kt_tennisboard", "kt_towelvb", "kt_tower8", "kt_tug4", "kt_turf", "kt_velcrotarget", "kt_wheelbarrow", "kt_woodboat__v2", "kt_yoga45", "kt_yoga75", "ladder", "lanternstring", "laser", "ledcab", "lockbox", "longtable", "marker", "mic", "miniarch", "mixer", "movinghead", "noodle", "palm", "palm_areca", "palm_date", "palm_foxtail", "palm_tall", "palm_young", "paper", "par", "parachute", "pavilion", "person", "pingpong", "podium", "poncho", "puzzle", "pvcpipe", "redcarpet", "ringtoss", "rope", "roundtable", "sack", "scoreboard", "sign", "sk_archstage", "sk_balloon83", "sk_banquet_blue", "sk_banquet_gold", "sk_banquet_red", "sk_banquet_white", "sk_barricade", "sk_blackbox", "sk_campA", "sk_catwalkround", "sk_chairrows", "sk_chevron", "sk_circus", "sk_cocktail", "sk_concert", "sk_cornerled", "sk_djkit", "sk_ferris", "sk_festoon", "sk_gala_gold", "sk_groundbreak", "sk_layher", "sk_lounge", "sk_marquee", "sk_pagoda5", "sk_pagodarow", "sk_picnic", "sk_pipedrape", "sk_portal", "sk_riser", "sk_roundtv", "sk_scaffdiamond", "sk_seminar", "sk_standfan", "sk_starcurtain", "sk_stools", "sk_stretchstage", "sk_talkshow", "sk_tent_blue", "sk_tent_gold", "sk_tent_red", "sk_toilet", "sk_tripodlight", "sk_truss12", "sk_truss12red", "sk_truss8", "sk_trussfence", "sk_tstage", "sk_umb_blue", "sk_umb_red", "sk_umbbarrel", "sk_utable", "skis", "speaker", "spool", "stake", "stall", "stanchion", "streetlamp", "stripepole", "strobe", "tablecloth", "tablenum", "tape", "tarp", "tent", "tire", "towel", "townhouse", "tr_casuarina", "tr_dense", "tr_dome", "tr_flamboyant", "tr_frangi", "tr_fruit", "tr_mango", "tr_pink", "tr_redumbrella", "tr_shade", "tr_slender", "tr_yellow", "tr_young", "trampoline", "tree", "trolleyspk", "truss", "ud_animaltarp", "ud_balldrop7", "ud_balloonlanes", "ud_ballrun", "ud_balltray", "ud_bamboobridge", "ud_barriertube", "ud_barriertube_yb", "ud_bow", "ud_bowlball_soft", "ud_boxing", "ud_boxtable", "ud_bunting7", "ud_buttonpillar7", "ud_camotarp", "ud_candyarch__v2", "ud_cardhouse", "ud_cardring", "ud_caromat", "ud_cartons", "ud_clawmachine", "ud_clawmachine_trang", "ud_clawsnack_giant", "ud_clownsuit", "ud_conestraws", "ud_costume_ballerina", "ud_costume_shark", "ud_costume_trexride", "ud_crane", "ud_cranecart", "ud_crawlframe_camo", "ud_familyarch__v2", "ud_fanduck", "ud_fingertree", "ud_foambricks", "ud_footmat", "ud_footpump", "ud_goosehat", "ud_hammerred", "ud_hangframe", "ud_hanoi", "ud_helmet_ballcup", "ud_hoophelmet", "ud_hulahoops", "ud_humanclaw", "ud_humanclaw_full", "ud_junglearch__v2", "ud_landboat_1", "ud_landboat_play", "ud_letterboards", "ud_megablocks", "ud_memorycards", "ud_ninjatruss", "ud_numcards", "ud_officialhat", "ud_puppeteer", "ud_puzzlebox", "ud_pyramidtent", "ud_rcsoccer", "ud_redtunnel", "ud_rollball", "ud_ropering", "ud_slates", "ud_slingpuck", "ud_spacearch__v2", "ud_sportarch__v2", "ud_stickcatch_den", "ud_stickcatch_vang", "ud_sticktower", "ud_stool_plastic", "ud_stringtower", "ud_tankloop", "ud_tires", "ud_waistbasket", "ud_wallclimb_rope", "ud_wavebars", "ud_wirecrawl", "ud_woodcart", "ud_yconnector", "vic_archery", "vic_bluetable", "vic_easelwhite", "vic_tirestack", "villa", "waterball", "whistle", "zigpole", "zigwood"];
-  var NO={"dm_camogate": "Anh loại 11/12 (duyệt toàn kho)", "dm_teampants": "Anh loại 11/12 (duyệt toàn kho)", "ud_velcrobelt": "Anh loại 11/12 (duyệt toàn kho)", "sk_booth": "Anh loại 11/12 (duyệt toàn kho)", "vic_ropenet": "Anh loại 11/12 (duyệt toàn kho)", "kt_mat_virus": "Anh loại 11/12 (duyệt toàn kho)", "ud_horsehop_1": "Anh loại 11/12 (duyệt toàn kho)", "car": "Anh loại 11/12 (duyệt toàn kho)"};
-  window.UDX_USER_APPROVE_KHO=OK; window.UDX_USER_REMOVE_KHO=NO; window.UDX_OFFICIAL=window.UDX_OFFICIAL||{};
-  function apply(){
-    OK.forEach(function(k){ if(!M3[k]) return; if(LM[k]&&LM[k].approved===false) return; UDX_OFFICIAL[k]=1;
-      if(typeof UDX_APPROVED!=='undefined'&&UDX_APPROVED.indexOf(k)<0) UDX_APPROVED.push(k);
-      var m=M3[k]; m.pendingNew=false; m.alias=false; m.hiddenReason='';
-      var q=UDX_QA[k]; if(!q){ q=UDX_QA[k]={dims:'estimated',ver:'11/12'}; } if(!q.ref||!q.ref.length) q.ref=['Anh duyệt 11/12 qua trang Duyệt TOÀN KHO (xem ảnh 3D)'];
-      delete q.recheck; q.status=(q.dims==='verified')?'AUTO_APPROVED_VERIFIED':'AUTO_APPROVED_ESTIMATED'; q.approvedBatch='Anh duyệt toàn kho 11/12'; q.userApproved=true; });
-    Object.keys(NO).forEach(function(k){ [k,k+'__v2'].forEach(function(x){ if(M3[x]){ M3[x].alias=true; M3[x].hiddenReason=NO[k]; } if(window.UDX_OFFICIAL) delete UDX_OFFICIAL[x]; if(typeof UDX_APPROVED!=='undefined'){ var i=UDX_APPROVED.indexOf(x); if(i>=0) UDX_APPROVED.splice(i,1); } }); });
+  function hideRemoved(){
+    Object.entries(removed).forEach(([k,reason])=>[k,k+'__v2'].forEach(key=>{
+      if(M3[key]){ M3[key].alias=true; M3[key].hiddenReason=reason; }
+    }));
   }
-  apply();
-  if(typeof udxIsApproved==='function') udxIsApproved=(function(_f){ return function(key){ try{ if(window.UDX_USER_REMOVE_KHO&&UDX_USER_REMOVE_KHO[key]) return false; if(window.UDX_OFFICIAL&&UDX_OFFICIAL[key]){ var m=LM[key]; if(m&&m.approved===false) return false; return true; } }catch(e){} return _f.apply(this,arguments); }; })(udxIsApproved);
-  ['udxApplyApprovals','udx40Hide'].forEach(function(fn){ if(typeof window[fn]==='function') window[fn]=(function(_a){ return function(){ var r=_a.apply(this,arguments); apply(); return r; }; })(window[fn]); });
+  hideRemoved();
+  const apply=udxApplyApprovals;
+  udxApplyApprovals=function(){ const result=apply.apply(this,arguments); hideRemoved(); return result; };
+  udxApplyApprovals();
 })();
 
 /* ===================== ĐỢT 41 (11/12 06:58) – GẮN THƯƠNG HIỆU UDIKA CHO MỌI TÊN

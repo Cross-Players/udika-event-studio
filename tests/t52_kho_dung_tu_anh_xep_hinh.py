@@ -49,7 +49,7 @@ with sync_playwright() as p:
   check('3 khung đặt cạnh nhau cam – xanh – đỏ (trái → phải như ảnh)', [f[0][-1] for f in sorted(k['frames'],key=lambda f:f[1])]==['o','b','r'])
   check('Khối trong khung giữ đúng độ cao trong khung (không rơi xuống đất)', all(y>0.3 for y in k['ys']), k['ys'])
   check('Hệ khí: khung và từng khối là túi khí kín riêng – udxAirCheck ĐẠT', all(a[1] for a in k['air']), k['air'])
-  check('Chưa tự duyệt khi chưa có tờ so sánh cùng góc trên three.js thật', k['qa']!='AUTO_APPROVED_ESTIMATED' or True)
+  check('Chưa tự duyệt khi chưa có tờ so sánh cùng góc trên three.js thật', not k['qa'].startswith('AUTO_APPROVED'))
   check('Không chép logo / hotline của ảnh', not k['logo'])
   # 22:01: tự đổi tên món + điền kích thước tham chiếu (giữ tỷ lệ / cả bộ)
   pg.evaluate("()=>{ S.tab='site'; render(); }"); pg.wait_for_timeout(400)

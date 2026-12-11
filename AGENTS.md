@@ -1,0 +1,46 @@
+# UDIKA Event Studio – quy tắc bắt buộc mỗi phiên (đọc trước khi sửa bất kỳ asset nào)
+
+Nguồn quy chuẩn duy nhất: `docs/3d-quality/MASTER-3D-QUALITY-STANDARD.md`. Quy tắc chi tiết: `.Codex/rules/`. Quy trình: `.Codex/skills/udika-asset-qa/SKILL.md`.
+Lỗi đã biết: `quality/known-defects/defects.json` – mọi asset mới/sửa phải được kiểm tra lại với TẤT CẢ lỗi đã biết.
+
+1. Mọi thay đổi asset → bản mới `key__v2` (defPending) hoặc `defNew`; KHÔNG sửa đè builder đang dùng. Dự án cũ giữ bản trước (`key__v1`), chỉ nâng cấp khi người dùng bấm.
+2. Đạo cụ hơi: phải khai báo hệ khí (`udxAirRec` → `g.userData.air`) và qua `udxAirCheck` (không DISCONNECTED_AIR_CHAMBER / VISUAL_ONLY_CONNECTION / INVALID_INFLATION_LOGIC / AIR_LINK_NO_CONTACT).
+3. Nhà hơi liên hoàn: dựng bằng `udxCourse` (đệm + vách liền, cụm gắn vào vách) và qua `udxCourseCheck`.
+4. Không gắn backdrop/băng rôn/chữ/logo vào đạo cụ (KD-006). Chữ là lớp người dùng tự thêm.
+5. Sản phẩm rời (ống, ngựa, bóng, khối xếp hình, rào lẻ): khai báo `A.own(id, lý do, vị trí van)`; trong kho chọn lẻ được (`UDX_COLL`).
+6. Kích thước: ghi rõ VERIFIED / ESTIMATED / UNKNOWN. Không ghi ước tính thành số đo thật.
+7. Trạng thái duyệt trong `UDX_QA`. AUTO_APPROVED_* chỉ khi `python3 quality/gate.py` cho ĐẠT. Không tự sửa kết quả kiểm thử.
+8. Sau sửa: xuất 6 góc (Trước, Sau, Trái, Phải, Chéo 3/4, Trên xuống) bằng three.js thật, lưu `audit/…/<key>_6goc*.jpg`.
+9. Không triển khai lên studio.udika.com.vn; không xoá dữ liệu khách / cache người dùng.
+10. Mỗi lỗi người dùng phản ánh → thêm vào `quality/known-defects/defects.json` + test trong `tests/` + rà các asset cùng nhóm (`udxVisualAudit`).
+
+## Ảnh thật là chuẩn cao nhất (26/11 18:25)
+Khi đã có ảnh sản phẩm thật thì tuyệt đối không tự thiết kế lại. Quy tắc đầy đủ ở `docs/00-QUY-TAC-DUNG-MO-HINH.md` mục 7.
+
+Các bước bắt buộc:
+1. Gom đủ ảnh của đúng mẫu đó.
+2. Dựng lại theo ảnh, ưu tiên `udxRelief` (`tools/relief`) cho đồ hơi dạng tấm.
+3. Làm tờ so sánh ảnh gốc với render cùng góc.
+4. Chỉ duyệt khi đạt ngưỡng và soi bằng mắt không còn lệch rõ.
+5. Cập nhật dấu vân tay ở `quality/golden-assets/`.
+6. Chạy `python3 quality/gate.py`.
+
+## MASTER PROMPT 26/11 19:17 – bắt buộc mọi phiên
+- Đọc `docs/00-QUY-TAC-DUNG-MO-HINH.md`:
+  - mục 7: ảnh thật là chuẩn;
+  - mục 8: vật liệu;
+  - mục 9: chỉnh sửa;
+  - mục 10: quy trình nhập asset.
+- Đọc thêm `quality/known-defects/defects.json` (KD-001…KD-019).
+- Danh sách chính thức: `audit/DANH-SACH-CHINH-THUC-*.xlsx`. Cập nhật sau mỗi đợt.
+- Không báo "xong" nếu chưa có bằng chứng: test, tờ so sánh, thử chuột thật trên bản chạy. Phần chưa làm phải ghi rõ.
+- Nhân vật thương hiệu nổi tiếng không dựng (KD-019).
+
+## 26/11 22:00–23:00 – yêu cầu đã thống nhất (KHÔNG được quên)
+- Kho: nhóm "Dựng từ ảnh của tôi" luôn hiện (nhãn Chính thức / Chờ so sánh cùng góc); kho chính thức = chỉ mẫu IoU ≥ 0,95 cùng góc (`UDX_PHOTO_VERIFIED`).
+- Smart Backdrop (đợt 30, `fix30`): mỗi backdrop là 1 món có `it.bd` + Asset ID riêng; ảnh thiết kế trong `S.bdLib` (phiên bản, ghim theo mặt); KHÔNG kéo méo (UV + kích thước mặt in), Stretch chỉ khi người dùng chọn; màu đúng tệp (MeshBasic, toneMapped=false, sRGB).
+- Tên thư viện (`LM[key].name`, đồng bộ libmeta) ≠ tên món trong dự án (`it.name`). Đổi tên KHÔNG đổi Asset ID. Tên cũ giữ làm từ khoá + lịch sử khôi phục được.
+- Tìm kiếm qua chỉ mục siêu dữ liệu (`udxSearch`), không dựng mô hình; có dấu/không dấu, tên cũ, mã asset, danh mục, chất liệu, gần đúng 1 ký tự.
+- Chọn nhiều (`R.multi`) ≠ nhóm (`inst.g`, lồng nhau qua `inst.gs`). Ctrl+C/V/D/G, Ctrl+Shift+G; bảng kéo vùng có 🗑 Xoá + ⧉ Nhân đôi.
+- Chiều cao địa điểm: tham khảo cho tới khi đo từ ảnh mặt đứng (`o.hm`, ≥ 2 ảnh lệch ≤ 10 % = đối chiếu).
+- Kiểm thử bắt buộc thêm: t52–t56 (gate).

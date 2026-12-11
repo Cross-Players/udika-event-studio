@@ -53,6 +53,11 @@ with sync_playwright() as p:
   pg.keyboard.press('Escape'); pg.wait_for_timeout(100)
   a=pg.evaluate("()=>({on:TOUR.on,full:document.body.classList.contains('udx-full'),ov:!!document.getElementById('udxTour')||!!document.getElementById('udxTourCtl'),o:{...orbit},mode:S.mode})")
   check('Esc → thoát trình chiếu: trả lại bảng bên, bỏ lớp phủ, trả camera và chế độ (ban ngày) như trước khi bấm', not a['on'] and not a['full'] and not a['ov'] and a['mode']=='day' and all(abs(a['o'][k]-o0[k])<1e-6 for k in ['tx','tz','r','theta','phi']), a)
+  a=pg.evaluate("""async()=>{ udxTourStart(); const stops=TOUR.stops;
+    udxTourMode('night'); document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true,cancelable:true}));
+    await new Promise(resolve=>setTimeout(resolve,250));
+    return !TOUR.on&&S.mode==='day'&&TOUR.stops===stops; }""")
+  check('Esc khi đang chuyển sang Gala dừng cả thao tác chuyển cảnh còn chờ', a)
   a=pg.evaluate("()=>{ S.mode='day'; S.games=[]; S.items=S.items.filter(i=>i.id!=='hz1'); return udxTourStops('day').map(s=>s.id); }")
   check('Dự án chưa có trạm nào vẫn trình chiếu được (toàn cảnh, cổng, khu tập kết, mặt bằng)', a[0]=='all' and a[-1]=='top', a)
   check('Không lỗi JS', not errs, errs[:3])

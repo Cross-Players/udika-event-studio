@@ -436,7 +436,25 @@
    "11/12 07:44 anh chọn (A): mở rộng kho chính thức cho khách thấy cả thư viện đã kiểm định",
    "07:50 anh: những sản phẩm đồ hơi không đúng quy cách thì loại; mẫu đạt chuẩn (như ảnh gửi) là chuẩn rà soát"
   ],
-  "quy_tac": "Chuẩn 'đúng quy cách' = đo liền khối three.js thật: 1 khối hơi liền (hoặc là BỘ nhiều món khai báo trong report.sets), KHÔNG khối rời/lơ lửng, KHÔNG cạnh sắc (trụ đầu phẳng/hộp cạnh vuông bo mềm), hệ khí ĐẠT, có trong quality/reports/lien-khoi-do-hoi-*.json. approve41: mẫu Chờ duyệt đạt chuẩn → AUTO_APPROVED (udxOfficial → hiện ở kho chính thức cho khách, cả ✏ Vẽ); mẫu đơn bị rời/lơ lửng rõ hoặc trùng mẫu mới → ẩn (alias+hiddenReason, dự án cũ vẫn dựng); mẫu chưa đạt (bể bơi, nhân vật Noel, biến thể 'kèm người', thiếu khai báo khí) giữ ở Chờ duyệt (UDX_KEEP41) để anh quyết/sửa tiếp. Sửa trước khi duyệt: arch2 hạ chân khung vào đế (hết khối lơ lửng), hippo đổi bể từ trụ phẳng sang LatheGeometry bo cạnh. udxOfficial = AUTO_APPROVED & !recheck → kho chính thức mở rộng (t49/t52 sửa theo nghĩa mới). Test t72.",
+  "quy_tac": "Chuẩn 'đúng quy cách' = đo liền khối three.js thật: 1 khối hơi liền (hoặc là BỘ nhiều món khai báo trong report.sets), KHÔNG khối rời/lơ lửng, KHÔNG cạnh sắc (trụ đầu phẳng/hộp cạnh vuông bo mềm), hệ khí ĐẠT, có trong quality/reports/lien-khoi-do-hoi-*.json. approve41: mẫu Chờ duyệt đạt chuẩn → AUTO_APPROVED (udxOfficial → hiện ở kho chính thức cho khách, cả ✏ Vẽ); mẫu đơn bị rời/lơ lửng rõ hoặc trùng mẫu mới → ẩn (alias+hiddenReason, dự án cũ vẫn dựng); mẫu chưa đạt (bể bơi, nhân vật Noel, biến thể 'kèm người', thiếu khai báo khí) giữ ở Chờ duyệt (UDX_KEEP41) để anh quyết/sửa tiếp. Sửa trước khi duyệt: arch2 hạ chân khung vào đế (hết khối lơ lửng), hippo đổi bể từ trụ phẳng sang LatheGeometry bo cạnh. Kho chính thức dùng UDX_PHOTO_VERIFIED theo KD-042. Trạng thái AUTO_APPROVED yêu cầu hồ sơ đạt quality gate. Test t72.",
   "test": "t72"
+ },
+ {
+  "id": "KD-041",
+  "ten": "Esc không thoát trình chiếu theo trạm",
+  "vi_du": [
+   "Trình chiếu đang ở Gala. Nhấn Esc vẫn giữ lớp phủ và không phục hồi góc máy."
+  ],
+  "quy_tac": "Trình chiếu theo trạm có hàm dừng riêng, độc lập với Virtual Tour. Thoát ở giao diện khách giữ chế độ xem toàn màn hình.",
+  "test": "t63, t64"
+ },
+ {
+  "id": "KD-042",
+  "ten": "Quyết định duyệt hàng loạt ghi đè trạng thái kiểm định kỹ thuật",
+  "vi_du": [
+   "Mẫu chưa đủ ảnh sáu góc và kết quả đo liền khối bị gắn AUTO_APPROVED. Mẫu cờ đã so ảnh dưới ngưỡng cũng bị đổi trạng thái."
+  ],
+  "quy_tac": "Lưu duyệt thủ công riêng. Chỉ gắn AUTO_APPROVED theo hồ sơ thực có và qua quality gate. Kho chính thức chỉ gồm mẫu đã so ảnh cùng góc đạt ngưỡng.",
+  "test": "t40, t49, t52, t72"
  }
 ]

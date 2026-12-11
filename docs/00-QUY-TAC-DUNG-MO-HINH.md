@@ -195,6 +195,7 @@ Vật cảnh nền (cây, nhà, dừa, ghế, đèn): chọn, xoá, khôi phục
 ## 12. KHO CHÍNH THỨC (26/11 20:30)
 - Chỉ mẫu đã **đặt cạnh ảnh gốc cùng góc và khớp** (tờ so sánh + IoU/ΔE đạt) mới ở kho chính thức: hiện 13 mẫu (8 cổng hơi + 4 ki bowling + bộ 4 ki).
 - 37 mẫu duyệt theo luật cũ gắn cờ `recheck` (ẩn khỏi kho chính thức, dự án cũ dựng y nguyên); 468 mẫu chưa đối chiếu đã ẩn từ 19:36. Làm lại theo đợt, đạt mới bỏ cờ.
+- Quyết định duyệt thủ công từ các đợt rà kho ghi ở `UDX_QA.userApproved` và `approvedBatch`. `AUTO_APPROVED_*` dành cho mẫu có hồ sơ thực đạt quality gate. Đưa mẫu vào kho chính thức cần thêm đối chiếu ảnh cùng góc đạt ngưỡng trong `UDX_PHOTO_VERIFIED`.
 
 ## 13. SMART BACKDROP (26/11 22:20)
 - Quy trình: Kho → "Backdrop thông minh" → chọn khung (10 loại) → THAY THIẾT KẾ BACKDROP → Fit / Fill / Crop / Stretch / khung theo tỷ lệ ảnh → đặt → xuất ảnh.

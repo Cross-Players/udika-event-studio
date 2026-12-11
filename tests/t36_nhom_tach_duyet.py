@@ -48,13 +48,16 @@ with sync_playwright() as p:
   check('Bảng chọn: nút Bỏ nhóm + mã đối tượng, Asset ID, bản mẫu, phiên bản ứng dụng, three', 'Bỏ nhóm' in h and 'Asset ud_horsestick_1' in h and 'Ứng dụng 2026.' in h and 'three r' in h, h[-260:])
   h=pg.evaluate("""()=>{ const it={id:'old3',name:'x',qty:1,calc:'fixed',model:'ud_horsestick',place:{inst:[{id:'q3',x:0,z:0}]}}; R.sel={id:'old3',k:0}; return udxSelRow(it,it.place.inst[0]); }""")
   check('Cụm cũ đã đặt hiện nút "Tách cụm thành 4 con riêng"', 'Tách cụm thành 4' in h, h[:120])
-  # D. duyệt bản sửa → áp vào mã chính (mẫu thử: dm_racegate)
-  d=pg.evaluate("""async ()=>{ const k='dm_racegate';   /* 18:25: ud_sportarch đã dựng lại theo ảnh thật (không còn bản __v2 chờ duyệt) → dùng mẫu khác còn bản sửa chờ duyệt */ const b0=M3[k].b; const v2=M3[k+'__v2'].b; await udxSetApproved(k,true); const on=M3[k].b===v2&&M3[k+'__v2'].alias===true;
+  # D. Kiểm tra vòng đời duyệt với mẫu thử, độc lập với quyết định loại mẫu thật.
+  d=pg.evaluate("""async ()=>{ const k='qa_pending_revision'; defM(k,'Mẫu thử bản cũ',[],g=>{}); defPending(k,'Mẫu thử bản mới',[],g=>{},'Kiểm thử duyệt'); const b0=M3[k].b; const v2=M3[k+'__v2'].b; await udxSetApproved(k,true); const on=M3[k].b===v2&&M3[k+'__v2'].alias===true;
       const btn=udxApprBtn(k); await udxSetApproved(k,false); const off=M3[k].b===b0&&!M3[k+'__v2'].alias; return {on,off,btn,had:b0!==v2}; }""")
   check('D1. Duyệt bản sửa → dự án dùng mã chính dựng bản mới, bản __v2 rời mục Chờ duyệt', d['had'] and d['on'], d)
   check('D2. Bỏ duyệt → quay về bản cũ', d['off'] and 'Bỏ duyệt' in d['btn'], d)
-  d=pg.evaluate("""async ()=>{ const k='ud_horsestick_1'; const a=M3[k].pendingNew; await udxSetApproved(k,true); const b=M3[k].pendingNew; await udxSetApproved(k,false); return [a,b,M3[k].pendingNew]; }""")
+  d=pg.evaluate("""async ()=>{ const k='qa_pending_new'; defNew(k,'Mẫu mới thử',[],g=>{}); const a=M3[k].pendingNew; await udxSetApproved(k,true); const b=M3[k].pendingNew; await udxSetApproved(k,false); return [a,b,M3[k].pendingNew]; }""")
   check('D3. Duyệt mẫu mới → rời Chờ duyệt; bỏ duyệt → trở lại', d==[True,False,True], d)
+  d=pg.evaluate("""async()=>{ const k='dm_racegate'; await udxSetApproved(k,true);
+    return !udxIsApproved(k)&&M3[k].alias&&M3[k+'__v2'].alias&&!udxApprBtn(k); }""")
+  check('D4. Mẫu đã loại vẫn ẩn và nút duyệt không mở lại mẫu', d)
   # E. mẫu trùng
   d=pg.evaluate("""()=>{ const hid=Object.keys(UDX_DUP).filter(k=>M3[k]&&M3[k].alias); let built=0; hid.forEach(k=>{ try{ const g=buildModel(k); if(g) built++; }catch(e){} }); return {n:Object.keys(UDX_DUP).length,hid:hid.length,built}; }""")
   check('E. Gỡ mẫu trùng khỏi kho nhưng dự án cũ vẫn dựng được', d['hid']==d['n'] and d['built']==d['hid'], d)
