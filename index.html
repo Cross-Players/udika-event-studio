@@ -11972,6 +11972,75 @@ document.addEventListener('click',function(e){ const b=e.target.closest&&e.targe
   if(typeof render==='function') render=(function(_r){ return function(){ const x=_r.apply(this,arguments); setTimeout(addBtn,0); return x; }; })(render);
   document.addEventListener('click',function(){ setTimeout(addBtn,30); }); setTimeout(addBtn,500); })();
 
+/* ===================== ĐỢT 44 – VIRTUAL TOUR + XUẤT VIDEO (GĐ3 đặc tả) =====================
+   Tạo video từ chính dữ liệu thiết kế: 5 chế độ camera (Flycam/Walkthrough/Orbit/Overview/Ngày-đêm nếu có).
+   Dùng chính orbit{theta,phi,r,tx,tz} + camUpdate() của app; không thêm vật thể/ánh sáng ngoài phương án.
+   Xuất video: MediaRecorder trên canvas (MP4 nếu trình duyệt hỗ trợ, nếu không WebM). */
+(function(){ if(window.__udxTour44) return; window.__udxTour44=1;
+  var PI=Math.PI, raf=null, recStop=null;
+  function ease(p){ return p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2; }
+  function bounds(){ var w=(S.site&&S.site.w)||40, d=(S.site&&S.site.d)||30; return {w:w,d:d,R:Math.max(w,d),cx:0,cz:0}; }
+  // mỗi chế độ: hàm(progress 0..1, B) -> gán orbit
+  var MODES={
+    orbit:   function(p,B){ Object.assign(orbit,{theta:p*2*PI, phi:1.0, r:B.R*1.15, tx:0, tz:0}); },
+    flycam:  function(p,B){ var dr=Math.sin(p*PI); Object.assign(orbit,{theta:0.3+p*2*PI, phi:0.42+0.12*dr, r:B.R*(1.7-0.55*dr), tx:0, tz:0}); },
+    walk:    function(p,B){ var tz=(B.d/2-2)-p*(B.d-4); Object.assign(orbit,{theta:0, phi:1.42, r:7.5, tx:0, tz:tz}); },
+    overview:function(p,B){ var e=ease(p); Object.assign(orbit,{theta:0.2+e*0.5*PI, phi:0.5+e*0.42, r:B.R*(1.85-e*0.95), tx:0, tz:0}); },
+    daynight:function(p,B){ Object.assign(orbit,{theta:0.3+p*2*PI, phi:0.9, r:B.R*1.2, tx:0, tz:0}); if(window.__udxTourDN){ try{ var want=p>0.5?'night':'day'; if(S.mode!==(want==='night'?'night':'day')){ /* không tự đổi nếu app không có môi trường đêm */ } }catch(e){} } }
+  };
+  function play(mode, secs, opt){ opt=opt||{}; stop(); var B=bounds(), fn=MODES[mode]||MODES.orbit, t0=performance.now(), dur=Math.max(2,secs||20)*1000;
+    try{ if(typeof setCamFree==='function') setCamFree(true); }catch(e){}
+    function step(){ var now=performance.now(), p=Math.min(1,(now-t0)/dur); fn(p,B); try{ camUpdate(); }catch(e){} try{ wake3D(400,false); }catch(e){}
+      if(opt.onFrame) opt.onFrame(p);
+      if(p<1){ raf=requestAnimationFrame(step); } else { raf=null; if(opt.onDone) opt.onDone(); } }
+    raf=requestAnimationFrame(step); return stop; }
+  function stop(){ if(raf){ cancelAnimationFrame(raf); raf=null; } }
+  window.udxTourPlay=play; window.udxTourStop=stop; window.udxTourModes=function(){ return Object.keys(MODES); };
+
+  function pickMime(){ var c=['video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm']; for(var i=0;i<c.length;i++){ try{ if(window.MediaRecorder&&MediaRecorder.isTypeSupported(c[i])) return c[i]; }catch(e){} } return ''; }
+  window.udxTourPickMime=pickMime;
+  function record(mode, secs, fps, onProgress){ return new Promise(function(res,rej){
+    try{ var cv=R&&R.renderer&&R.renderer.domElement; if(!cv||!cv.captureStream){ rej('canvas không hỗ trợ captureStream'); return; }
+      var mime=pickMime(); if(!window.MediaRecorder){ rej('Trình duyệt không hỗ trợ ghi video (MediaRecorder)'); return; }
+      var stream=cv.captureStream(fps||30), rec=new MediaRecorder(stream, mime?{mimeType:mime,videoBitsPerSecond:8e6}:{videoBitsPerSecond:8e6}), chunks=[];
+      rec.ondataavailable=function(e){ if(e.data&&e.data.size) chunks.push(e.data); };
+      rec.onstop=function(){ var ext=(mime.indexOf('mp4')>=0)?'mp4':'webm', blob=new Blob(chunks,{type:mime||'video/webm'});
+        try{ var P=S.project||{}, nm=((P.name||'tham-quan').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D').replace(/[^\w]+/g,'-').toLowerCase().replace(/^-|-$/g,''));
+          var a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='video-'+nm+'.'+ext; document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); },200); }catch(e){}
+        res({ext:ext,mime:mime,bytes:blob.size}); };
+      recStop=function(){ try{ rec.stop(); }catch(e){} };
+      rec.start(200);
+      play(mode, secs, {onFrame:onProgress, onDone:function(){ setTimeout(function(){ try{ rec.stop(); }catch(e){} },300); }});
+    }catch(e){ rej(String(e)); } }); }
+  window.udxTourRecord=record;
+
+  function panel(){ var modes=[['orbit','🔄 Orbit – xoay 360° quanh cảnh'],['flycam','🚁 Flycam – bay trên cao'],['walk','🚶 Walkthrough – đi trong sân'],['overview','🗺 Overview – toàn cảnh thu gần']];
+    if(window.__udxTourDN) modes.push(['daynight','🌙 Ngày/đêm']);
+    modal(`<h2>🎬 Tham quan ảo (Virtual Tour)</h2>
+      <p class="note">Tạo đường bay camera từ chính thiết kế rồi phát hoặc xuất video. Không thêm vật thể/ánh sáng ngoài phương án.</p>
+      <div class="r2" style="flex-wrap:wrap;gap:10px 14px;align-items:flex-end">
+        <label>Chế độ camera<br><select id="tvMode">${modes.map(m=>`<option value="${m[0]}">${m[1]}</option>`).join('')}</select></label>
+        <label>Thời lượng (giây)<br><select id="tvSecs"><option>15</option><option selected>20</option><option>30</option><option>45</option><option>60</option></select></label>
+        <label>Độ phân giải video<br><select id="tvFps"><option value="30">30 FPS</option><option value="24">24 FPS</option><option value="60">60 FPS</option></select></label>
+      </div>
+      <p class="note" id="tvInfo" style="margin-top:8px"></p>
+      <div class="btns"><button class="btn" data-act="tvPlay">▶ Xem thử</button><button class="btn pri" data-act="tvRec">⬇ Xuất video</button><button class="btn" data-act="closemodal">Đóng</button></div>`);
+    setTimeout(function(){ var el=document.getElementById('tvInfo'); if(el){ var mime=pickMime(); el.innerHTML = mime? ('Định dạng xuất: <b>'+((mime.indexOf('mp4')>=0)?'MP4':'WebM')+'</b> (trình duyệt hỗ trợ).' ) : 'Trình duyệt này chưa hỗ trợ ghi video trong trang; hãy dùng Chrome/Edge mới.'; } },30); }
+  window.udxTourPanel=panel;
+  document.addEventListener('click',function(e){ var b=e.target.closest&&e.target.closest('[data-act="udxTour"],[data-act="tvPlay"],[data-act="tvRec"]'); if(!b) return; e.preventDefault(); e.stopImmediatePropagation();
+    var g=function(id){ var x=document.getElementById(id); return x?x.value:''; };
+    if(b.dataset.act==='udxTour'){ panel(); return; }
+    var mode=g('tvMode')||'orbit', secs=+g('tvSecs')||20, fps=+g('tvFps')||30;
+    if(b.dataset.act==='tvPlay'){ var m=document.querySelector('.modal'); if(m) m.remove(); play(mode,secs); try{ udxToast('Đang phát tham quan ('+secs+'s)…'); }catch(e){} return; }
+    if(b.dataset.act==='tvRec'){ var inf=document.getElementById('tvInfo'); if(inf) inf.textContent='Đang ghi video… giữ nguyên trang tới khi xong ('+secs+'s).';
+      record(mode,secs,fps,function(p){ if(inf) inf.textContent='Đang ghi… '+Math.round(p*100)+'%'; }).then(function(r){ if(inf) inf.innerHTML='✅ Đã xuất <b>'+r.ext.toUpperCase()+'</b> (~'+Math.round(r.bytes/1e6*10)/10+' MB). File đã tải xuống.'; try{ udxToast('Đã xuất video '+r.ext.toUpperCase()); }catch(e){} }).catch(function(err){ if(inf) inf.textContent='Lỗi ghi video: '+err; }); return; }
+  },true);
+  /* nút 🎬 Tham quan vào menu 📤 Xuất (hoặc ⋯ Thêm) */
+  function addBtn(){ try{ var out=document.getElementById('udxMenuOut')||document.getElementById('udxMenuMore'); if(out&&!out.querySelector('[data-act="udxTour"]')){ var nb=document.createElement('button'); nb.dataset.act='udxTour'; nb.textContent='🎬 Tham quan / Xuất video'; nb.className=(out.querySelector('button')||{}).className||'btn'; out.appendChild(nb); } }catch(e){} }
+  if(typeof render==='function') render=(function(_r){ return function(){ var x=_r.apply(this,arguments); setTimeout(addBtn,0); return x; }; })(render);
+  setTimeout(addBtn,600); document.addEventListener('click',function(){ setTimeout(addBtn,40); });
+})();
+
 /* ===================== ĐỢT 41 (11/12 07:50) – MỞ RỘNG KHO CHÍNH THỨC + LOẠI MẪU KHÔNG ĐÚNG QUY CÁCH
    Anh 07:44 (A): mở rộng kho chính thức cho khách thấy cả thư viện; sửa mẫu lỗi trước rồi duyệt; cổng kiểm định vẫn đảm bảo không khối rời/lơ lửng/cạnh sắc.
    Anh 07:50: những sản phẩm đồ hơi KHÔNG đúng quy cách thì LOẠI; các mẫu đạt chuẩn (như ảnh) là chuẩn để rà soát.

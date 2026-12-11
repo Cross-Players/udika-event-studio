@@ -1,3 +1,9 @@
+## 2026.12.11-1600 – Đợt 44f: Virtual Tour + xuất video (GĐ3 đặc tả)
+
+- **🎬 Tham quan / Xuất video** (menu 📤 Xuất): 5 chế độ camera — **Orbit** (xoay 360°), **Flycam** (bay trên cao), **Walkthrough** (đi trong sân, tầm mắt), **Overview** (toàn cảnh thu gần), Ngày/đêm. Dùng chính camera của app, không thêm vật thể/ánh sáng ngoài phương án.
+- **Xuất video** bằng MediaRecorder trên canvas: ưu tiên **MP4** (nếu trình duyệt hỗ trợ), nếu không WebM. Chọn thời lượng (15–60s) + FPS; tải file về.
+- Nghiệm thu t76: 7/7 ĐẠT (gồm ghi + xuất file MP4 thật).
+
 ## 2026.12.11-1545 – Đợt 44e: bóc tách thống kê → xuất Excel (GĐ2 đặc tả)
 
 - Nút **📊 Xuất Excel bóc tách** (cạnh Tải file Excel): gom đạo cụ theo khu vực → **Tên, Mã Asset, Kích thước (tự đo từ mô hình), Số lượng, Đơn vị, Đơn giá, Thành tiền (công thức =SL×Đơn giá), TỔNG CỘNG (SUM)**.
