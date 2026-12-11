@@ -9544,7 +9544,7 @@ function buildInner(){
   LAST_SIG=sceneSig();
   const ms=Math.round(performance.now()-t0); BSTAT[full?'full':'partial']++; BSTAT.last.unshift({t:Math.round(performance.now()),full,ms,...reuse}); BSTAT.last.length=Math.min(BSTAT.last.length,30);
 }
-const MAXI=24, BASE={};
+const MAXI=200, BASE={};
 function baseSize(key){ if(!window.THREE) return {x:1,y:1,z:1}; if(!BASE[key]){ const g=buildModel(key), s=modelSize(g); BASE[key]={x:s.x||.3,y:s.y||.3,z:s.z||.3}; disposeObj(g); } return BASE[key]; }
 const nUnits=it=>Math.max(1,Math.min(MAXI,Math.round(itemTotal(it))||1));
 const instOf=(id,k)=>{ const it=S.items.find(i=>i.id===id); return it&&it.place&&it.place.inst?it.place.inst[k]:null; };
@@ -11790,38 +11790,54 @@ if(typeof M3!=='undefined'&&M3.dm_plane){ ['ten lua bom hoi','ten lua cho nguoi'
    Không đổi mô hình; dùng lại it.place.inst như nút Nhân bản; tôn trọng giới hạn MAXI. */
 (function(){ if(window.__udxArray) return; window.__udxArray=1;
 
+/* ĐỢT 44 (11/12) – nhân bản thông minh: ma trận + hướng + khe-mép/tâm-tâm + điểm neo góc/giữa + xoay bản sao. Undo = 1 bước (1 lần save). */
+function udxArrayStep(bs,q,opt){ const center=opt.mode==='center';
+  const sizeX=bs.x*(q.sx||1), sizeZ=bs.z*(q.sz||1);
+  const stepX=center?Math.max(0.05,+opt.gapX||0):(sizeX+(+opt.gapX||0)), stepZ=center?Math.max(0.05,+opt.gapZ||0):(sizeZ+(+opt.gapZ||0));
+  return {stepX,stepZ,sizeX,sizeZ,overlap:(stepX<sizeX-1e-6)||(stepZ<sizeZ-1e-6)}; }
 function udxArrayAdd(opt){ const it=selItem&&selItem(); if(!it){ return; } ensurePlaced(it);
   const k=Math.min(R.sel.k,it.place.inst.length-1), q=it.place.inst[k], key=modelOf(it), bs=baseSize(key);
   const cols=Math.max(1,Math.min(24,Math.round(opt.cols||1))), rows=Math.max(1,Math.min(24,Math.round(opt.rows||1)));
-  const stepX=(bs.x*(q.sx||1))+ (+opt.gapX||0), stepZ=(bs.z*(q.sz||1))+ (+opt.gapZ||0), sgX=opt.leftX?-1:1, sgZ=opt.upZ?-1:1;
+  const {stepX,stepZ}=udxArrayStep(bs,q,opt), sgX=opt.leftX?-1:1, sgZ=opt.upZ?-1:1;
+  const ctr=opt.anchor==='center', ox=ctr?(cols-1)/2:0, oz=ctr?(rows-1)/2:0, skCi=Math.round(ox), skCj=Math.round(oz);
+  const rot=(+opt.rotStep||0)*Math.PI/180;
   const want=cols*rows-1, room=MAXI-it.place.inst.length; if(room<=0){ modal(`<h2>Đã đạt giới hạn hiển thị</h2><p class="note">Mỗi loại tối đa ${MAXI} vật trên 3D. Tách bớt hoặc tăng số lượng trong danh sách đạo cụ.</p><div class="btns"><button class="btn" data-act="closemodal">Đóng</button></div>`); return; }
-  const add=[]; for(let ci=0;ci<cols;ci++) for(let cj=0;cj<rows;cj++){ if(!ci&&!cj) continue; if(add.length>=room) break;
-    const c=Object.assign({},q); delete c.lock; delete c.id; c.x=+((+q.x||0)+sgX*ci*stepX).toFixed(3); c.z=+((+q.z||0)+sgZ*cj*stepZ).toFixed(3); add.push(c); }
+  const add=[]; let n=0; for(let cj=0;cj<rows;cj++) for(let ci=0;ci<cols;ci++){ if(ci===skCi&&cj===skCj) continue; if(add.length>=room) break;
+    n++; const c=Object.assign({},q); delete c.lock; delete c.id;
+    c.x=+((+q.x||0)+sgX*(ci-ox)*stepX).toFixed(3); c.z=+((+q.z||0)+sgZ*(cj-oz)*stepZ).toFixed(3);
+    if(rot) c.ry=+(((+q.ry||0)+rot*n)).toFixed(4); add.push(c); }
   it.place.inst.push(...add); it.calc='fixed'; it.qty=it.place.inst.length; R.sel={id:it.id,k:k}; save(); try{ scheduleBuild(true); }catch(_){} refreshSel();
   const cut=want>room; udxToast('Đã tạo '+add.length+' bản'+(cut?` (chạm giới hạn ${MAXI}, còn lại chưa tạo)`:'')); }
 
 function udxArrayDialog(){ const it=selItem&&selItem(); if(!it||!it.place){ return; } const bs=baseSize(modelOf(it));
-  modal(`<h2>⧉ Copy nhiều vật thể</h2>
-   <p class="note">Tạo một dãy hoặc lưới bản sao từ vật đang chọn. Khoảng cách là khe hở giữa 2 vật (m); 0 = sát nhau.</p>
+  modal(`<h2>⧉⁺ Nhân bản thông minh</h2>
+   <p class="note">Tạo dãy hoặc lưới bản sao từ vật đang chọn. Chỉ ghi khi bấm <b>Tạo bản sao</b>; Hoàn tác (Ctrl+Z) trả về đúng một bước.</p>
    <div class="r2" style="flex-wrap:wrap;gap:10px 14px;align-items:flex-end">
      <label>Số cột (ngang)<br><input id="arrCols" type="number" min="1" max="24" value="3" style="width:72px"></label>
      <label>Số hàng (dọc)<br><input id="arrRows" type="number" min="1" max="24" value="1" style="width:72px"></label>
      <label>Khoảng cách ngang (m)<br><input id="arrGapX" type="number" step="0.1" value="0.3" style="width:92px"></label>
      <label>Khoảng cách dọc (m)<br><input id="arrGapZ" type="number" step="0.1" value="0.3" style="width:92px"></label>
-     <label>Hàng ngang mọc về<br><select id="arrDirX"><option value="r">Phải →</option><option value="l">Trái ←</option></select></label>
-     <label>Hàng dọc mọc về<br><select id="arrDirZ"><option value="d">Dưới ↓</option><option value="u">Trên ↑</option></select></label>
+     <label>Kiểu khoảng cách<br><select id="arrMode"><option value="gap">Khe hở mép</option><option value="center">Tâm – tâm</option></select></label>
+     <label>Điểm neo<br><select id="arrAnchor"><option value="corner">Từ vật gốc</option><option value="center">Căn giữa vật gốc</option></select></label>
+     <label>Hàng ngang về<br><select id="arrDirX"><option value="r">Phải →</option><option value="l">Trái ←</option></select></label>
+     <label>Hàng dọc về<br><select id="arrDirZ"><option value="d">Dưới ↓</option><option value="u">Trên ↑</option></select></label>
+     <label>Xoay mỗi bản (độ)<br><input id="arrRot" type="number" step="5" value="0" style="width:84px"></label>
    </div>
    <p class="note" id="arrInfo" style="margin-top:8px"></p>
    <div class="btns"><button class="btn pri" data-act="udxArrayGo">Tạo bản sao</button><button class="btn" data-act="closemodal">Huỷ</button></div>`);
   const upd=()=>{ const el=id=>document.getElementById(id); if(!el('arrCols')) return; const c=Math.max(1,Math.min(24,+el('arrCols').value||1)), r=Math.max(1,Math.min(24,+el('arrRows').value||1));
-    const sx=bs.x+(+el('arrGapX').value||0), sz=bs.z+(+el('arrGapZ').value||0), n=c*r-1;
-    el('arrInfo').innerHTML=`Thêm <b>${n}</b> bản (tổng ${c*r}). Vùng chiếm khoảng <b>${(bs.x+(c-1)*sx).toFixed(1)} × ${(bs.z+(r-1)*sz).toFixed(1)} m</b>.`+(it.place.inst.length+n>MAXI?` <span style="color:#c0392b">Vượt ${MAXI} vật/loại – sẽ tạo tới giới hạn.</span>`:''); };
-  setTimeout(()=>{ ['arrCols','arrRows','arrGapX','arrGapZ','arrDirX','arrDirZ'].forEach(id=>{ const e=document.getElementById(id); if(e){ e.addEventListener('input',upd); e.addEventListener('change',upd); } }); upd(); },30); }
+    const opt={cols:c,rows:r,gapX:+el('arrGapX').value,gapZ:+el('arrGapZ').value,mode:el('arrMode').value}; const st=udxArrayStep(bs,{sx:1,sz:1},opt), n=c*r-1;
+    const W=bs.x+(c-1)*st.stepX-(opt.mode==='center'?(bs.x-st.sizeX):0), D=bs.z+(r-1)*st.stepZ-(opt.mode==='center'?(bs.z-st.sizeZ):0);
+    let msg=`Thêm <b>${n}</b> bản (tổng ${c*r}). Vùng chiếm khoảng <b>${W.toFixed(1)} × ${D.toFixed(1)} m</b>.`;
+    if(st.overlap) msg+=` <span style="color:#e67e22">⚠ Khoảng cách nhỏ hơn kích thước – các bản sẽ chồng lấn.</span>`;
+    if(it.place.inst.length+n>MAXI) msg+=` <span style="color:#c0392b">Vượt ${MAXI} vật/loại – chỉ tạo tới giới hạn.</span>`;
+    el('arrInfo').innerHTML=msg; };
+  setTimeout(()=>{ ['arrCols','arrRows','arrGapX','arrGapZ','arrMode','arrAnchor','arrDirX','arrDirZ','arrRot'].forEach(id=>{ const e=document.getElementById(id); if(e){ e.addEventListener('input',upd); e.addEventListener('change',upd); } }); upd(); },30); }
 
-window.udxArrayAdd=udxArrayAdd; window.udxArrayDialog=udxArrayDialog;
+window.udxArrayAdd=udxArrayAdd; window.udxArrayDialog=udxArrayDialog; window.udxArrayStep=udxArrayStep;
 document.addEventListener('click',function(e){ const b=e.target.closest&&e.target.closest('[data-act="udxArray"],[data-act="udxArrayGo"]'); if(!b) return; e.preventDefault(); e.stopImmediatePropagation();
   if(b.dataset.act==='udxArray'){ udxArrayDialog(); return; }
-  const g=id=>document.getElementById(id); udxArrayAdd({cols:+g('arrCols').value,rows:+g('arrRows').value,gapX:+g('arrGapX').value,gapZ:+g('arrGapZ').value,leftX:g('arrDirX').value==='l',upZ:g('arrDirZ').value==='u'}); $('.modal')&&$('.modal').remove(); },true);
+  const g=id=>document.getElementById(id); udxArrayAdd({cols:+g('arrCols').value,rows:+g('arrRows').value,gapX:+g('arrGapX').value,gapZ:+g('arrGapZ').value,mode:g('arrMode').value,anchor:g('arrAnchor').value,leftX:g('arrDirX').value==='l',upZ:g('arrDirZ').value==='u',rotStep:+g('arrRot').value}); $('.modal')&&$('.modal').remove(); },true);
 
 /* nút "⧉ Copy nhiều" chèn cạnh nút Nhân bản của khung chọn vật (dùng cùng chỗ udxSelExtras đã thêm Khoá/Ẩn) */
 if(typeof udxSelExtras==='function') udxSelExtras=(function(_e){ return function(){ const r=_e.apply(this,arguments); try{ const el=$('#seltool'); if(!el||el.hidden) return r; const it=selItem&&selItem(); if(!it||!it.place) return r;

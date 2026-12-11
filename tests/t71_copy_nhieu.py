@@ -24,9 +24,15 @@ with sync_playwright() as p:
   check('Copy lưới 3×2 từ 1 vật → thêm 5 bản (tổng 6)', a['n0']==1 and a['n1']==6, a)
   check('Có bản lệch đúng 1 cột theo chiều ngang và 1 hàng theo chiều dọc, đúng khoảng cách đặt', a['hasCol'] and a['hasRow'], a)
   check('Số lượng đạo cụ cập nhật theo số bản thực tế', a['qty']==6 and a['calc']=='fixed', a)
-  # giới hạn MAXI
-  a=pg.evaluate("""()=>{ const it=S.items.find(i=>i.place); it.place.inst=[it.place.inst[0]]; it.qty=1; R.sel={id:it.id,k:0}; udxArrayAdd({cols:10,rows:10,gapX:0.2,gapZ:0.2}); return {len:it.place.inst.length}; }""")
-  check('Không vượt giới hạn MAXI=24 vật/loại', a['len']==24, a)
+  # nghiệm thu spec Đợt 44: 1 vật → 8×5 = 40 bản
+  a=pg.evaluate("""()=>{ const it=S.items.find(i=>i.place); it.place.inst=[{x:0,z:0}]; it.qty=1; R.sel={id:it.id,k:0}; udxArrayAdd({cols:8,rows:5,gapX:0.3,gapZ:0.3,mode:'gap',anchor:'corner'}); return {len:it.place.inst.length}; }""")
+  check('Nghiệm thu spec: 1 vật → 8×5 = 40 bản', a['len']==40, a)
+  # tâm–tâm + cảnh báo chồng lấn
+  a=pg.evaluate("""()=>{ const g=udxArrayStep({x:1,z:1},{sx:1,sz:1},{gapX:1.5,gapZ:1.5,mode:'center'}); const h=udxArrayStep({x:1,z:1},{sx:1,sz:1},{gapX:0.5,gapZ:0.5,mode:'center'}); return {c:g.stepX,ov:h.overlap}; }""")
+  check('Tâm–tâm: bước = khoảng cách nhập; phát hiện chồng lấn khi < kích thước', a['c']==1.5 and a['ov'] is True, a)
+  # giới hạn MAXI (đã nâng lên hỗ trợ layout sự kiện)
+  a=pg.evaluate("""()=>{ const it=S.items.find(i=>i.place); it.place.inst=[it.place.inst[0]]; it.qty=1; R.sel={id:it.id,k:0}; udxArrayAdd({cols:24,rows:24,gapX:0.1,gapZ:0.1}); return {len:it.place.inst.length, MAXI:(typeof MAXI!=='undefined'?MAXI:null)}; }""")
+  check('Nhân bản tôn trọng giới hạn MAXI (lưới lớn cắt tại MAXI) và MAXI đủ lớn cho layout sự kiện (≥40)', a['len']==a['MAXI'] and a['MAXI']>=40, a)
   # hướng trái / lên
   a=pg.evaluate("""()=>{ const it=S.items.find(i=>i.place); it.place.inst=[{x:0,z:0}]; it.qty=1; R.sel={id:it.id,k:0}; const bs=baseSize(modelOf(it)); udxArrayAdd({cols:2,rows:1,gapX:0.3,leftX:true}); const x=it.place.inst[1].x; return {x,neg:x<0,step:+(bs.x+0.3).toFixed(2)}; }""")
   check('Chọn "Trái" thì bản sao mọc về phía âm trục X', a['neg'] is True, a)

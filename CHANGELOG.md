@@ -1,3 +1,14 @@
+## 2026.12.11-1430 – Đợt 44: nhân bản thông minh (Giai đoạn 1 – theo đặc tả nâng cấp)
+
+- **Nhân bản thông minh** (ưu tiên #1 của spec): nâng cấp "Copy nhiều" thành ma trận cột×hàng + 4 hướng, thêm:
+  - Kiểu khoảng cách **khe hở mép** / **tâm–tâm**.
+  - **Điểm neo**: từ vật gốc (góc) / căn giữa vật gốc.
+  - **Xoay mỗi bản** (độ) để tạo dãy xoay dần.
+  - **Cảnh báo chồng lấn** khi khoảng cách nhỏ hơn kích thước; xem trước số bản + vùng chiếm; chỉ ghi khi bấm Tạo; **Undo = 1 bước**.
+- **Nâng giới hạn hiển thị MAXI 24 → 200** để hỗ trợ layout sự kiện (nghiệm thu spec: 1 vật → 8×5 = 40 bản). *Lưu ý: event quy mô 800+ ghế cần dựng InstancedMesh (Giai đoạn 2) để đảm bảo hiệu năng.*
+- Nghiệm thu t71: 8×5=40, Undo về 1; tâm–tâm; chồng lấn; cắt tại MAXI. t58/t62 vẫn ĐẠT với MAXI mới (xếp bàn tiệc 25/25).
+- *Đồng bộ GitHub với main mới nhất đã thực hiện trước đó.*
+
 # CHANGELOG – UDIKA Event Studio
 
 ## 2026.12.11-0752 – Đợt 41b: mở rộng kho chính thức cho khách + loại mẫu không đúng quy cách (anh chọn A)
