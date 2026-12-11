@@ -1,0 +1,4275 @@
+{
+ "ver": "2026.11.26-1900",
+ "measured_on": "2026-12-11 07:10 +07 (bổ sung mẫu Đợt 39–40 sạch)",
+ "legend": {
+  "a/b/b2": "[số cụm khối hơi, cụm rời: R=rời trên đất L=lơ lửng D=gắn qua dây/khung V=món rời có van, cạnh sắc: B=hộp C=trụ đầu phẳng, mối nối hờ, hệ khí 1=ĐẠT 0=chưa khai báo, minY (m)]",
+  "a": "sau sửa (bản sẽ dùng)",
+  "b": "bản v1 trước sửa",
+  "b2": "bản sửa cũ (trước đợt 23)",
+  "v": "phiên bản đo"
+ },
+ "sets": [
+  "dm_tetris",
+  "giantballs",
+  "kt_airbowling",
+  "kt_airtubes",
+  "kt_animaltoss",
+  "kt_jumphurdle",
+  "kt_shoe5",
+  "skiblue",
+  "skiyellow",
+  "ud_airhurdles",
+  "ud_airpins4_set",
+  "ud_airstick_yellow",
+  "ud_airstool_set",
+  "ud_airtubes15",
+  "ud_airtubes26",
+  "ud_bowlinglane_set",
+  "ud_checkwheel",
+  "ud_hammertarp_set",
+  "ud_handleball",
+  "ud_horsehops",
+  "ud_horsestick",
+  "ud_obst18",
+  "ud_pillarcage",
+  "ud_ringboat",
+  "ud_wallclimb_set5",
+  "vic_giantball",
+  "vic_hurdle",
+  "vic_teamshoe"
+ ],
+ "manual": [
+  "dm_slidebig",
+  "dm_slidesmall",
+  "ud_airladder",
+  "ud_ringboat",
+  "ud_obstacle_ry",
+  "ud_obstacle_ryb",
+  "ud_obstacle_bw",
+  "ud_obstacle_slide",
+  "ud_ballswing",
+  "dm_wallcross",
+  "gg_bouncepad"
+ ],
+ "not_set_ok": [
+  "kt_hurdletunnel",
+  "vic_airhoop",
+  "dm_balancehouse",
+  "dm_giantvb",
+  "kt_stickywall",
+  "kt_ballblower",
+  "ud_airmaze_red"
+ ],
+ "hard_exception": [
+  "dartboard",
+  "dm_kickdart",
+  "gg_dartblack",
+  "gg_dartblue",
+  "bananaboat",
+  "boat",
+  "inflatearch",
+  "miniarch",
+  "ud_balloonlanes",
+  "ud_obstacle_bw",
+  "ud_ballswing"
+ ],
+ "hard_exception_why": {
+  "dartboard,dm_kickdart,gg_dartblack,gg_dartblue": "mặt bia in phẳng (vải căng trên khung hơi) – mặt phẳng là đúng",
+  "bananaboat,boat,inflatearch,miniarch,ud_balloonlanes": "vật liệu in hình, chưa gắn vân PVC nên đợt này chưa bo – ghi NEEDS_REWORK",
+  "ud_obstacle_bw,ud_ballswing": "nằm trong danh sách phải dựng lại"
+ },
+ "not_measured": [
+  "ud_xmastree",
+  "ud_snowman",
+  "ud_santa",
+  "ud_candyarch",
+  "ud_spacearch",
+  "ud_familyarch",
+  "ud_junglearch",
+  "ud_sportarch",
+  "ud_xmasarch",
+  "ud_nestpad",
+  "ud_batball",
+  "ud_pool510",
+  "ud_pool53",
+  "ud_gradarch_start",
+  "ud_barriertube",
+  "ud_barriertube_yb",
+  "ud_checkminiarch",
+  "ud_twistarch_tron",
+  "ud_clearballhouse (v1)"
+ ],
+ "not_measured_why": "mẫu mới hơn bản đang chạy trên web; phiên này chỉ nạp được 2 khối mã (ĐỢT ẢNH 18:50/18:57). Chạy tools/infl-audit.js trên bản mới để đo.",
+ "assets": {
+  "slide": {
+   "a": [
+    1,
+    "",
+    "",
+    2,
+    0,
+    -0.12
+   ],
+   "v": "v2-đợt23",
+   "b": [
+    2,
+    "R1",
+    "C10B2",
+    1,
+    0,
+    null
+   ],
+   "b2": null,
+   "n": "Nhà hơi cầu trượt 3 làn + tường leo núi"
+  },
+  "obstaclecastle": {
+   "a": [
+    1,
+    "",
+    "",
+    0,
+    0,
+    0
+   ],
+   "v": "v2-đợt23",
+   "b": [
+    1,
+    "",
+    "C20B1",
+    0,
+    0,
+    null
+   ],
+   "b2": null,
+   "n": "Nhà hơi vượt chướng ngại (lâu đài)"
+  },
+  "bouncemini": {
+   "a": [
+    1,
+    "",
+    "",
+    0,
+    0,
+    0
+   ],
+   "v": "v2-đợt23",
+   "b": [
+    1,
+    "",
+    "C4",
+    0,
+    0,
+    null
+   ],
+   "b2": null,
+   "n": "Nhà nhún mini có lưới"
+  },
+  "skiblue": {
+   "a": [
+    2,
+    "R1",
+    "",
+    0,
+    0,
+    0
+   ],
+   "v": "v1",
+   "b": [
+    2,
+    "R1",
+    "",
+    0,
+    0,
+    null
+   ],
+   "b2": null,
+   "n": "Ván hơi tập thể xanh (cặp, 5 lỗ chân)"
+  },
+  "skiyellow": {
+   "a": [
+    2,
+    "R1",
+    "",
+    0,
+    0,
+    0
+   ],
+   "v": "v1",
+   "b": [
+    2,
+    "R1",
+    "",
+    0,
+    0,
+    null
+   ],
+   "b2": null,
+   "n": "Ván hơi tập thể vàng đen (cặp)"
+  },
+  "flamingo": {
+   "a": [
+    1,
+    "",
+    "",
+    0,
+    0,
+    0.02
+   ],
+   "v": "v1",
+   "b": [
+    1,
+    "",
+    "",
+    0,
+    0,
+    null
+   ],
+   "b2": null,
+   "n": "Phao hồng hạc"
+  },
+  "hamsterwheel": {
+   "a": [
+    1,
+    "",
+    "",
+    0,
+    0,
+    0
+   ],
+   "v": "v1",
+   "b": [
+    1,
+    "",
+    "",
+    0,
+    0,
+    null
+   ],
+   "b2": null,
+   "n": "Lồng lăn tập thể (vòng lăn hồng)"
+  },
+  "tunnelarena": {
+   "a": [
+    1,
+    "",
+    "",
+    0,
+    0,
+    0
+   ],
+   "v": "v2-đợt23",
+   "b": [
+    1,
+    "",
+    "C4",
+    0,
+    0,
+    null
+   ],
+   "b2": null,
+   "n": "Sân hơi đối kháng mái vòm (có lưới)"
+  },
+  "bannerarch": {
+   "a": [
+    1,
+    "",
+    "",
+    0,
+    0,
+    -0.01
+   ],
+   "v": "v2-đợt23",
+   "b": [
+    1,
+    "",
+    "C2",
+    0,
+    0,
+    null
+   ],
+   "b2": null,
+   "n": "Cổng hơi vuông có bạt in"
+  },
+  "climbwall": {
+   "a": [
+    1,
+    "",
+    "",
+    0,
+    0,
+    0
+   ],
+   "v": "v2-đợt23",
+   "b": [
+    2,
+    "L1",
+    "",
+    0,
+    0,
+    null
+   ],
+   "b2": null,
+   "n": "Tường leo núi hơi"
+  },
+  "bumperpitch": {
+   "a": [
+    1,
+    "",
+    "",
+    0,
+    0,
+    0
+   ],
+   "v": "v1",
+   "b": [
+    1,
+    "",
+    "",
+    0,
+    0,
+    null
+   ],
+   "b2": null,
+   "n": "Sân hơi viền sọc đen vàng (8×6 m)"
+  },
+  "giantballs": {
+   "a": [
+    3,
+    "R2",
+    "",
+    0,
+    0,
+    0
+   ],
+   "v": "v1",
+   "b": [
+    3,
+    "R2",
+    "",
+    0,
+    0,
+    null
+   ],
+   "b2": null,
+   "n": "Bộ 3 bóng hơi khổng lồ"
+  },
+  "radishpull": {
+   "a": [
+    1,
+    "",
+    "",
+    0,
+    0,
+    -0.001
+   ],
+   "v": "v2-đợt23",
+   "b": [
+    1,
+    "",
+    "C1",
+    0,
+    0,
+    null
+   ],
+   "b2": null,
+   "n": "Bộ nhổ củ cải bơm hơi (8 củ)"
+  },
+  "radish1": {
+   "a": [
+    1,
+    "",
+    "",
+    0,
+    0,
+    0.019
+   ],
+   "v": "v1",
+   "b": [
+    1,
+    "",
+    "",
+    0,
+    0,
+    null
+   ],
+   "b2": null,
+   "n": "Củ cải bơm hơi (1 củ)"
+  },
+  "dragonland": {
+   "a": [
+    1,
+    "",
+    "",
+    0,
+    0,
+    -0.02
+   ],
+   "v": "v2-đợt23",
+   "b": [
+    2,
+    "L1",
+    "C1",
+    0,
+    0,
+    null
+   ],
+   "b2": null,
+   "n": "Rồng cạn bơm hơi 6 người"
+  },
+  "caterpillarland": {
+   "a": [
+    1,
+    "",
+    "",
+    0,
+    0,
+    -0.013
+   ],
+   "v": "v1",
+   "b": [
+    1,
+    "",
+    "",
+    0,
+    0,
+    null
+   ],
+   "b2": null,
+   "n": "Sâu bơm hơi cưỡi 6 người"
+  },
+  "dartboard": {
+   "a": [
+    1,
+    "",
+    "C1",
+    0,
+    0,
+    0
+   ],
+   "v": "v2-đợt23",
+   "b": [
+    2,
+    "R1",
+    "C6B1",
+    0,
+    0,
+    null
+   ],
+   "b2": null,
+   "n": "Phi tiêu hơi khổng lồ (bia dán bóng)"
+  },
+  "humanfoosball": {
+   "a": [
+    1,
+    "",
+    "",
+    0,
+    0,
+    0
+   ],
+   "v": "v1",
+   "b": [
+    1,
+    "",
+    "",
+    0,
+    0,
+    null
+   ],
+   "b2": null,
+   "n": "Bi lắc người bơm hơi (sân 12×6 m)"
+  },
+  "basketballshoot": {
+   "a": [
+    1,
+    "",
+    "",
+    0,
+    0,
+    0
+   ],
+   "v": "v2-đợt23",
+   "b": [
+    2,
+    "R1",
+    "C3B1",
+    0,
+    0,
+    null
+   ],
+   "b2": null,
+   "n": "Bóng rổ bơm hơi (4×3×3 m)"
+  },
+  "walkingtrack": {
+   "a": [
+    1,
+    "",
+    "",
+    0,
+    0,
+    0
+   ],
+   "v": "v1",
+   "b": [
+    1,
+    "",
+    "",
+    0,
+    0,
+    null
+   ],
+   "b2": null,
+   "n": "Bánh xích tập thể bơm hơi"
+  },
+  "kt_astronaut": {
+   "a": [
+    1,
+    "",
+    "",
+    0,
+    0,
+    0
+   ],
+   "v": "v2-đợt23",
+   "b": [
+    1,
+    "",
+    "C4B1",
+    0,
+    0,
+    null
+   ],
+   "b2": null,
+   "n": "Người hơi phi hành gia (cao 3 m)"
+  },
+  "kt_dino": {
+   "a": [
+    1,
+    "",
+    "",
+    1,
+    0,
+    -0.06
+   ],
+   "v": "v2-đợt23",
+   "b": [
+    1,
+    "",
+    "C4",
+    1,
+    0,
+    null
+   ],
+   "b2": null,
+   "n": "Đồ hơi khủng long (cao 1,6 m)"
+  },
+  "kt_rainbowarch": {
+   "a": [
+    1,
+    "",
+    "",
+    0,
+    0,
+    0
+   ],
+   "v": "v2-đợt23",
+   "b": [
+    1,
+    "",
+    "C5B1",
+    0,
+    0,
+    null
+   ],
+   "b2": null,
+   "n": "Cổng hơi bảy sắc"
+  },
+  "kt_arch33": {
+   "a": [
+    1,
+    "",
+    "",
+    0,
+    0,
+    -0.01
+   ],
+   "v": "v2-đợt23",
+   "b": [
+    1,
+    "",
+    "C2",
+    0,
+    0,
+    null
+   ],
+   "b2": null,
+   "n": "Cổng hơi in bạt 3×3 m"
+  },
+  "kt_arch35": {
+   "a": [
+    1,
+    "",
+    "",
+    0,
+    0,
+    -0.01
+   ],
+   "v": "v2-đợt23",
+   "b": [
+    1,
+    "",
+    "C2",
+    0,
+    0,
+    null
+   ],
+   "b2": null,
+   "n": "Cổng hơi vuông in bạt 3×5 m"
+  },
+  "kt_animaltoss": {
+   "a": [
+    3,
+    "R2",
+    "",
+    0,
+    0,
+    0.01
+   ],
+   "v": "v1",
+   "b": [
+    3,
+    "R2",
+    "",
+    0,
+    0,
+    null
+   ],
+   "b2": null,
+   "n": "Ném vòng thú bơm hơi (3 thú + 5 vòng)"
+  },
+  "kt_hurdletunnel": {
+   "a": [
+    10,
+    "D9",
+    "",
+    0,
+    0,
+    0
+   ],
+   "v": "v1",
+   "b": [
+    10,
+    "D9",
+    "",
+    0,
+    0,
+    null
+   ],
+   "b2": null,
+   "n": "Đường hầm / nhảy bậc đa năng (dài 6 m)"
+  },
+  "vic_airhoop": {
+   "a": [
+    2,
+    "V1",
+    "",
+    0,
+    1,
+    0
+   ],
+   "v": "v2",
+   "b": [
+    2,
+    "D1",
+    "",
+    0,
+    0,
+    null
+   ],
+   "b2": [
+    2,
+    "V1",
+    "",
+    0,
+    1,
+    null
+   ],
+   "n": "Cột bóng rổ / chuyền hơi (VIC)"
+  },
+  "vic_obstacle": {
+   "a": [
+    1,
+    "",
+    "",
+    0,
+    0,
+    -0.294
+   ],
+   "v": "v2-đợt23",
+   "b": [
+    1,
+    "",
+    "C30B1",
+    0,
+    0,
+    null
+   ],
+   "b2": null,
+   "n": "Liên hoàn hơi xanh trắng (VIC, ~25 m)"
+  },
+  "vic_pool10": {
+   "a": [
+    1,
+    "",
+    "",
+    0,
+    0,
+    0
+   ],
+   "v": "v2-đợt23",
+   "b": [
+    1,
+    "",
+    "C4",
+    0,
+    0,
+    null
+   ],
+   "b2": null,
+   "n": "Bể nước hơi rằn ri 10×5×0,8 m (VIC)"
+  },
+  "vic_pool7": {
+   "a": [
+    1,
+    "",
+    "",
+    0,
+    0,
+    0
+   ],
+   "v": "v2-đợt23",
+   "b": [
+    1,
+    "",
+    "C4",
+    0,
+    0,
+    null
+   ],
+   "b2": null,
+   "n": "Bể nước hơi rằn ri 7×5×0,6 m (VIC)"
+  },
+  "vic_climbtower": {
+   "a": [
+    1,
+    "",
+    "",
+    1,
+    0,
+    0
+   ],
+   "v": "v2-đợt23",
+   "b": [
+    3,
+    "L2",
+    "C2",
+    1,
+    0,
+    null
+   ],
+   "b2": null,
+   "n": "Núi hơi leo (tháp leo xanh, VIC)"
+  },
+  "vic_foosball": {
+   "a": [
+    1,
+    "",
+    "",
+    0,
+    1,
+    0
+   ],
+   "v": "v2-đợt23",
+   "b": [
+    1,
+    "",
+    "C6",
+    0,
+    0,
+    null
+   ],
+   "b2": [
+    1,
+    "",
+    "C6",
+    0,
+    1,
+    null
+   ],
+   "n": "Bi lắc hơi (VIC, ~12×6 m)"
+  },
+  "vic_waterslide": {
+   "a": [
+    1,
+    "",
+    "",
+    0,
+    0,
+    0
+   ],
+   "v": "v2-đợt23",
+   "b": [
+    1,
+    "",
+    "C6",
+    0,
+    0,
+    null
+   ],
+   "b2": null,
+   "n": "Núi hơi trượt nước (VIC)"
+  },
+  "vic_airtube": {
+   "a": [
+    1,
+    "",
+    "",
+    0,
+    0,
+    0
+   ],
+   "v": "v1",
+   "b": [
+    1,
+    "",
+    "",
+    0,
+    0,
+    null
+   ],
+   "b2": null,
+   "n": "Ống hơi cưỡi (cam trắng, VIC)"
+  },
+  "vic_wheel": {
+   "a": [
+    1,
+    "",
+    "",
+    0,
+    0,
+    0
+   ],
+   "v": "v2-đợt23",
+   "b": [
+    1,
+    "",
+    "C8",
+    0,
+    0,
+    null
+   ],
+   "b2": null,
+   "n": "Bánh xe hơi khổng lồ (VIC)"
+  },
+  "vic_horse": {
+   "a": [
+    1,
+    "",
+    "",
+    0,
+    1,
+    0
+   ],
+   "v": "v2",
+   "b": [
+    1,
+    "",
+    "C1",
+    0,
+    0,
+    null
+   ],
+   "b2": [
+    1,
+    "",
+    "",
+    1,
+    1,
+    null
+   ],
+   "n": "Ngựa hơi nhún (VIC)"
+  },
+  "vic_giantball": {
+   "a": [
+    3,
+    "R2",
+    "",
+    0,
+    0,
+    0
+   ],
+   "v": "v1",
+   "b": [
+    3,
+    "R2",
+    "",
+    0,
+    0,
+    null
+   ],
+   "b2": null,
+   "n": "Bóng hơi khổng lồ Ø2 m (VIC)"
+  },
+  "vic_teamshoe": {
+   "a": [
+    2,
+    "R1",
+    "",
+    0,
+    0,
+    0
+   ],
+   "v": "v1",
+   "b": [
+    2,
+    "R1",
+    "",
+    0,
+    0,
+    null
+   ],
+   "b2": null,
+   "n": "Giày hơi 6 lỗ – đôi hia (VIC)"
+  },
+  "vic_hurdle": {
+   "a": [
+    3,
+    "R2",
+    "",
+    0,
+    0,
+    0
+   ],
+   "v": "v2-đợt23",
+   "b": [
+    3,
+    "R2",
+    "C6",
+    0,
+    0,
+    null
+   ],
+   "b2": null,
+   "n": "Chướng ngại vật bơm hơi (thanh ngang, VIC)"
+  },
+  "vic_lifevest": {
+   "a": [
+    1,
+    "",
+    "",
+    0,
+    0,
+    0.01
+   ],
+   "v": "v1",
+   "b": [
+    1,
+    "",
+    "",
+    0,
+    0,
+    null
+   ],
+   "b2": null,
+   "n": "Áo phao cam (VIC)"
+  },
+  "dm_f1": {
+   "a": [
+    1,
+    "",
+    "",
+    0,
+    0,
+    0.125
+   ],
+   "v": "v2-đợt23",
+   "b": [
+    2,
+    "L1",
+    "",
+    0,
+    0,
+    null
+   ],
+   "b2": null,
+   "n": "Xe đua F1 bơm hơi (1,5×4,2 m)"
+  },
+  "dm_wallcross": {
+   "a": [
+    3,
+    "R2",
+    "",
+    0,
+    0,
+    -0.15
+   ],
+   "v": "v1",
+   "b": [
+    3,
+    "R2",
+    "",
+    0,
+    0,
+    null
+   ],
+   "b2": null,
+   "n": "Chui tường hơi (2×6 m, 3 khung)"
+  },
+  "dm_plane": {
+   "a": [
+    1,
+    "",
+    "",
+    0,
+    0,
+    0.175
+   ],
+   "v": "v2-đợt23",
+   "b": [
+    3,
+    "L2",
+    "",
+    0,
+    0,
+    null
+   ],
+   "b2": null,
+   "n": "Máy bay bơm hơi (4×6 m)"
+  },
+  "dm_climb10": {
+   "a": [
+    1,
+    "",
+    "",
+    0,
+    0,
+    0
+   ],
+   "v": "v2-đợt23",
+   "b": [
+    1,
+    "",
+    "C3B1",
+    0,
+    0,
+    null
+   ],
+   "b2": null,
+   "n": "Tường hơi leo núi (10×10×6 m)"
+  },
+  "dm_slidebig": {
+   "a": [
+    3,
+    "L2",
+    "",
+    0,
+    0,
+    0
+   ],
+   "v": "v2-đợt23",
+   "b": [
+    3,
+    "L1R1",
+    "C9B1",
+    0,
+    0,
+    null
+   ],
+   "b2": null,
+   "n": "Núi trượt to (11×8×8 m)"
+  },
+  "dm_slidesmall": {
+   "a": [
+    3,
+    "L2",
+    "",
+    0,
+    0,
+    0
+   ],
+   "v": "v2-đợt23",
+   "b": [
+    3,
+    "L1R1",
+    "C9B1",
+    0,
+    0,
+    null
+   ],
+   "b2": null,
+   "n": "Núi trượt nhỏ (10×8×4 m)"
+  },
+  "dm_balancehouse": {
+   "a": [
+    4,
+    "D3",
+    "",
+    0,
+    1,
+    0
+   ],
+   "v": "v2",
+   "b": [
+    4,
+    "L3",
+    "C12",
+    0,
+    0,
+    null
+   ],
+   "b2": [
+    7,
+    "L6",
+    "",
+    0,
+    1,
+    null
+   ],
+   "n": "Nhà thăng bằng hơi (10×4 m)"
+  },
+  "dm_obstacle16": {
+   "a": [
+    1,
+    "",
+    "",
+    0,
+    1,
+    0.005
+   ],
+   "v": "v2",
+   "b": [
+    1,
+    "",
+    "C12",
+    0,
+    0,
+    null
+   ],
+   "b2": [
+    1,
+    "",
+    "",
+    0,
+    1,
+    null
+   ],
+   "n": "Nhà liên hoàn cam (16×4 m)"
+  },
+  "dm_minesweep": {
+   "a": [
+    1,
+    "",
+    "",
+    0,
+    1,
+    0
+   ],
+   "v": "v2",
+   "b": [
+    1,
+    "",
+    "",
+    0,
+    0,
+    null
+   ],
+   "b2": [
+    1,
+    "",
+    "",
+    0,
+    1,
+    null
+   ],
+   "n": "Bộ dò mìn hơi (10×5 m)"
+  },
+  "dm_kidcastle": {
+   "a": [
+    1,
+    "",
+    "",
+    1,
+    0,
+    0
+   ],
+   "v": "v2-đợt23",
+   "b": [
+    1,
+    "",
+    "C4",
+    1,
+    0,
+    null
+   ],
+   "b2": null,
+   "n": "Nhà hơi trẻ em lâu đài (8×5 m)"
+  },
+  "dm_tetris": {
+   "a": [
+    6,
+    "R5",
+    "",
+    0,
+    1,
+    -0.013
+   ],
+   "v": "v2",
+   "b": [
+    1,
+    "",
+    "",
+    0,
+    0,
+    null
+   ],
+   "b2": [
+    6,
+    "R5",
+    "",
+    0,
+    1,
+    null
+   ],
+   "n": "Bộ xếp hình hơi (2×2 m)"
+  },
+  "dm_racegate": {
+   "a": [
+    1,
+    "",
+    "",
+    0,
+    1,
+    0
+   ],
+   "v": "v2",
+   "b": [
+    1,
+    "",
+    "",
+    0,
+    0,
+    null
+   ],
+   "b2": [
+    1,
+    "",
+    "",
+    0,
+    1,
+    null
+   ],
+   "n": "Cổng đua Power Up (10×5 m)"
+  },
+  "dm_stargate": {
+   "a": [
+    1,
+    "",
+    "",
+    0,
+    0,
+    0
+   ],
+   "v": "v1",
+   "b": [
+    1,
+    "",
+    "",
+    0,
+    0,
+    null
+   ],
+   "b2": null,
+   "n": "Cổng ngôi sao START (12×7 m)"
+  },
+  "dm_mgate": {
+   "a": [
+    1,
+    "",
+    "",
+    0,
+    0,
+    0
+   ],
+   "v": "v1",
+   "b": [
+    1,
+    "",
+    "",
+    0,
+    0,
+    null
+   ],
+   "b2": null,
+   "n": "Cổng chữ M (10×6 m)"
+  },
+  "dm_checkgate": {
+   "a": [
+    1,
+    "",
+    "",
+    0,
+    0,
+    0
+   ],
+   "v": "v1",
+   "b": [
+    1,
+    "",
+    "",
+    0,
+    0,
+    null
+   ],
+   "b2": null,
+   "n": "Cổng caro trắng đen (6×4 m)"
+  },
+  "dm_rainbowgate": {
+   "a": [
+    1,
+    "",
+    "",
+    0,
+    0,
+    -0.01
+   ],
+   "v": "v1",
+   "b": [
+    1,
+    "",
+    "",
+    0,
+    0,
+    null
+   ],
+   "b2": null,
+   "n": "Cổng cầu vồng (10×6 m)"
+  },
+  "dm_pool24": {
+   "a": [
+    1,
+    "",
+    "",
+    0,
+    0,
+    0
+   ],
+   "v": "v2-đợt23",
+   "b": [
+    1,
+    "",
+    "C4",
+    0,
+    0,
+    null
+   ],
+   "b2": null,
+   "n": "Bể bơi hơi 2×4 m"
+  },
+  "dm_pool48": {
+   "a": [
+    1,
+    "",
+    "",
+    0,
+    0,
+    0
+   ],
+   "v": "v2-đợt23",
+   "b": [
+    1,
+    "",
+    "C4",
+    0,
+    0,
+    null
+   ],
+   "b2": null,
+   "n": "Bể bơi hơi 4×8 m"
+  },
+  "dm_hurdles": {
+   "a": [
+    1,
+    "",
+    "",
+    0,
+    0,
+    0
+   ],
+   "v": "v2-đợt23",
+   "b": [
+    1,
+    "",
+    "C17",
+    0,
+    0,
+    null
+   ],
+   "b2": null,
+   "n": "Bộ vượt rào hơi (4×6 m, cao 70 cm)"
+  },
+  "dm_kickdart": {
+   "a": [
+    1,
+    "",
+    "C1",
+    0,
+    0,
+    -0.05
+   ],
+   "v": "v1",
+   "b": [
+    1,
+    "",
+    "C1",
+    0,
+    0,
+    null
+   ],
+   "b2": null,
+   "n": "Sút bóng dính (bia hơi đỏ đen)"
+  },
+  "dm_ufo": {
+   "a": [
+    1,
+    "",
+    "",
+    0,
+    0,
+    0
+   ],
+   "v": "v2-đợt23",
+   "b": [
+    1,
+    "",
+    "C1",
+    0,
+    0,
+    null
+   ],
+   "b2": null,
+   "n": "Đĩa bay khổng lồ (Ø3 m)"
+  },
+  "dm_bouncering": {
+   "a": [
+    1,
+    "",
+    "",
+    0,
+    0,
+    0.82
+   ],
+   "v": "v1",
+   "b": [
+    1,
+    "",
+    "",
+    0,
+    0,
+    null
+   ],
+   "b2": null,
+   "n": "Bộ tâng bóng (vòng hơi + tay cầm)"
+  },
+  "dm_turtle": {
+   "a": [
+    1,
+    "",
+    "",
+    0,
+    0,
+    0
+   ],
+   "v": "v1",
+   "b": [
+    1,
+    "",
+    "",
+    0,
+    0,
+    null
+   ],
+   "b2": null,
+   "n": "Mai rùa hơi (bò tập thể)"
+  },
+  "dm_airpole": {
+   "a": [
+    1,
+    "",
+    "",
+    0,
+    0,
+    0
+   ],
+   "v": "v2-đợt23",
+   "b": [
+    1,
+    "",
+    "C1",
+    0,
+    0,
+    null
+   ],
+   "b2": null,
+   "n": "Cột hơi (dài 4 m)"
+  },
+  "dm_giantvb": {
+   "a": [
+    2,
+    "D1",
+    "",
+    0,
+    0,
+    -0.02
+   ],
+   "v": "v2-đợt23",
+   "b": [
+    2,
+    "D1",
+    "C2",
+    0,
+    0,
+    null
+   ],
+   "b2": null,
+   "n": "Bóng chuyền khổng lồ (lưới + cột hơi đỏ)"
+  },
+  "dm_hopper": {
+   "a": [
+    1,
+    "",
+    "",
+    0,
+    0,
+    0.01
+   ],
+   "v": "v1",
+   "b": [
+    1,
+    "",
+    "",
+    0,
+    0,
+    null
+   ],
+   "b2": null,
+   "n": "Thú nhún (bóng nhún có tay cầm)"
+  },
+  "gg_hammer": {
+   "a": [
+    1,
+    "",
+    "",
+    0,
+    0,
+    0
+   ],
+   "v": "v2-đợt23",
+   "b": [
+    1,
+    "",
+    "C2",
+    0,
+    0,
+    null
+   ],
+   "b2": null,
+   "n": "Búa hơi khổng lồ"
+  },
+  "gg_animalride": {
+   "a": [
+    1,
+    "",
+    "",
+    0,
+    0,
+    0.023
+   ],
+   "v": "v1",
+   "b": [
+    1,
+    "",
+    "",
+    0,
+    0,
+    null
+   ],
+   "b2": null,
+   "n": "Con sâu bơm hơi cưỡi"
+  },
+  "gg_airgoal": {
+   "a": [
+    1,
+    "",
+    "",
+    0,
+    0,
+    0
+   ],
+   "v": "v2-đợt23",
+   "b": [
+    1,
+    "",
+    "C6",
+    0,
+    0,
+    null
+   ],
+   "b2": null,
+   "n": "Khung thành bơm hơi"
+  },
+  "gg_xo": {
+   "a": [
+    1,
+    "",
+    "",
+    0,
+    0,
+    0
+   ],
+   "v": "v2-đợt23",
+   "b": [
+    1,
+    "",
+    "B6",
+    0,
+    0,
+    null
+   ],
+   "b2": null,
+   "n": "Trò chơi XO bơm hơi"
+  },
+  "gg_bouncepad": {
+   "a": [
+    1,
+    "",
+    "",
+    0,
+    0,
+    -0.264
+   ],
+   "v": "v1",
+   "b": [
+    1,
+    "",
+    "",
+    0,
+    0,
+    null
+   ],
+   "b2": null,
+   "n": "Đệm tâng bóng bơm hơi"
+  },
+  "kt_airtubes": {
+   "a": [
+    5,
+    "R4",
+    "",
+    0,
+    0,
+    0.01
+   ],
+   "v": "v2-đợt23",
+   "b": [
+    5,
+    "R4",
+    "C5",
+    0,
+    0,
+    null
+   ],
+   "b2": null,
+   "n": "Ống hơi 4 m (bộ 5 màu)"
+  },
+  "kt_archerywall": {
+   "a": [
+    1,
+    "",
+    "",
+    0,
+    0,
+    -0.05
+   ],
+   "v": "v2-đợt23",
+   "b": [
+    1,
+    "",
+    "C2",
+    0,
+    0,
+    null
+   ],
+   "b2": null,
+   "n": "Tường hơi bắn cung"
+  },
+  "kt_arena3": {
+   "a": [
+    1,
+    "",
+    "",
+    0,
+    0,
+    0
+   ],
+   "v": "v2-đợt23",
+   "b": [
+    2,
+    "L1",
+    "C2",
+    0,
+    0,
+    null
+   ],
+   "b2": null,
+   "n": "Đấu trường hơi (3×3 m, 2 bục đứng)"
+  },
+  "kt_stickywall": {
+   "a": [
+    2,
+    "D1",
+    "",
+    0,
+    0,
+    0
+   ],
+   "v": "v2-đợt23",
+   "b": [
+    2,
+    "D1",
+    "B1",
+    0,
+    0,
+    null
+   ],
+   "b2": null,
+   "n": "Tường dính hơi (6×4×4 m)"
+  },
+  "kt_giantbasket": {
+   "a": [
+    1,
+    "",
+    "",
+    0,
+    0,
+    0.06
+   ],
+   "v": "v2-đợt23",
+   "b": [
+    1,
+    "",
+    "C4",
+    0,
+    0,
+    null
+   ],
+   "b2": null,
+   "n": "Bóng rổ khổng lồ hơi"
+  },
+  "kt_bunker": {
+   "a": [
+    1,
+    "",
+    "",
+    0,
+    0,
+    0
+   ],
+   "v": "v1",
+   "b": [
+    1,
+    "",
+    "",
+    0,
+    0,
+    null
+   ],
+   "b2": null,
+   "n": "Vật cản archery tag"
+  },
+  "kt_shoe5": {
+   "a": [
+    2,
+    "R1",
+    "",
+    0,
+    0,
+    0
+   ],
+   "v": "v1",
+   "b": [
+    2,
+    "R1",
+    "",
+    0,
+    0,
+    null
+   ],
+   "b2": null,
+   "n": "Giày hơi 5 người"
+  },
+  "kt_climbwall": {
+   "a": [
+    1,
+    "",
+    "",
+    0,
+    0,
+    0
+   ],
+   "v": "v1",
+   "b": [
+    1,
+    "",
+    "",
+    0,
+    0,
+    null
+   ],
+   "b2": null,
+   "n": "Vách hơi leo núi"
+  },
+  "kt_obstacle14": {
+   "a": [
+    1,
+    "",
+    "",
+    0,
+    1,
+    0.005
+   ],
+   "v": "v2",
+   "b": [
+    1,
+    "",
+    "C14",
+    0,
+    0,
+    null
+   ],
+   "b2": [
+    1,
+    "",
+    "",
+    0,
+    1,
+    null
+   ],
+   "n": "Nhà hơi liên hoàn (14×3,5×4,5 m)"
+  },
+  "kt_airmaze": {
+   "a": [
+    1,
+    "",
+    "",
+    0,
+    0,
+    0
+   ],
+   "v": "v1",
+   "b": [
+    1,
+    "",
+    "",
+    0,
+    0,
+    null
+   ],
+   "b2": null,
+   "n": "Mê cung hơi (8×8 m)"
+  },
+  "kt_ballblower": {
+   "a": [
+    2,
+    "D1",
+    "",
+    0,
+    0,
+    0
+   ],
+   "v": "v2-đợt23",
+   "b": [
+    2,
+    "R1",
+    "C4B1",
+    0,
+    0,
+    null
+   ],
+   "b2": null,
+   "n": "Máy thổi bóng (vòm + bóng)"
+  },
+  "kt_airladder": {
+   "a": [
+    1,
+    "",
+    "",
+    0,
+    0,
+    0.01
+   ],
+   "v": "v2-đợt23",
+   "b": [
+    1,
+    "",
+    "C2",
+    0,
+    0,
+    null
+   ],
+   "b2": null,
+   "n": "Thang hơi 10 người (dài 5 m)"
+  },
+  "kt_minesmall": {
+   "a": [
+    1,
+    "",
+    "",
+    0,
+    0,
+    0
+   ],
+   "v": "v2-đợt23",
+   "b": [
+    2,
+    "R1",
+    "",
+    0,
+    0,
+    null
+   ],
+   "b2": null,
+   "n": "Dò mìn hơi nhỏ (2×3 m)"
+  },
+  "kt_earthball": {
+   "a": [
+    1,
+    "",
+    "",
+    0,
+    0,
+    0
+   ],
+   "v": "v1",
+   "b": [
+    1,
+    "",
+    "",
+    0,
+    0,
+    null
+   ],
+   "b2": null,
+   "n": "Bóng nâng tay (Ø2,5 m)"
+  },
+  "kt_beachvb": {
+   "a": [
+    1,
+    "",
+    "",
+    0,
+    0,
+    0
+   ],
+   "v": "v1",
+   "b": [
+    1,
+    "",
+    "",
+    0,
+    0,
+    null
+   ],
+   "b2": null,
+   "n": "Bóng chuyền bãi biển hơi"
+  },
+  "kt_airbowling": {
+   "a": [
+    5,
+    "R4",
+    "",
+    0,
+    0,
+    0
+   ],
+   "v": "v2-đợt23",
+   "b": [
+    5,
+    "R4",
+    "C5",
+    0,
+    0,
+    null
+   ],
+   "b2": null,
+   "n": "Bowling hơi người lớn (5 ki + bóng)"
+  },
+  "kt_jumphurdle": {
+   "a": [
+    4,
+    "R3",
+    "",
+    0,
+    1,
+    0
+   ],
+   "v": "v2",
+   "b": [
+    5,
+    "R4",
+    "C12",
+    13,
+    0,
+    null
+   ],
+   "b2": [
+    4,
+    "R3",
+    "",
+    0,
+    1,
+    null
+   ],
+   "n": "Chướng ngại vật nhảy hơi (6×3 m)"
+  },
+  "kt_seedpool": {
+   "a": [
+    1,
+    "",
+    "",
+    0,
+    0,
+    0
+   ],
+   "v": "v2-đợt23",
+   "b": [
+    1,
+    "",
+    "C4",
+    0,
+    0,
+    null
+   ],
+   "b2": null,
+   "n": "Bể hạt muồng (3×3 m)"
+  },
+  "kt_fishpool": {
+   "a": [
+    1,
+    "",
+    "",
+    0,
+    0,
+    0
+   ],
+   "v": "v2-đợt23",
+   "b": [
+    1,
+    "",
+    "C4",
+    0,
+    0,
+    null
+   ],
+   "b2": null,
+   "n": "Bể câu cá (3×1,7 m)"
+  },
+  "gg_dartblack": {
+   "a": [
+    1,
+    "",
+    "C1",
+    0,
+    0,
+    0
+   ],
+   "v": "v2-đợt23",
+   "b": [
+    1,
+    "",
+    "C2",
+    0,
+    0,
+    null
+   ],
+   "b2": null,
+   "n": "Bia sút bóng dính viền đen (Ø3 m)"
+  },
+  "gg_dartblue": {
+   "a": [
+    1,
+    "",
+    "C1",
+    0,
+    0,
+    -0.103
+   ],
+   "v": "v1",
+   "b": [
+    1,
+    "",
+    "C1",
+    0,
+    0,
+    null
+   ],
+   "b2": null,
+   "n": "Bia sút bóng dính viền xanh (Ø3 m)"
+  },
+  "gg_watersoccer": {
+   "a": [
+    1,
+    "",
+    "",
+    0,
+    0,
+    0
+   ],
+   "v": "v2-đợt23",
+   "b": [
+    1,
+    "",
+    "C12",
+    0,
+    0,
+    null
+   ],
+   "b2": null,
+   "n": "Sân bóng đá nước bơm hơi"
+  },
+  "gg_wallcross_blue": {
+   "a": [
+    1,
+    "",
+    "",
+    0,
+    0,
+    0
+   ],
+   "v": "v2-đợt23",
+   "b": [
+    1,
+    "",
+    "C2",
+    0,
+    0,
+    null
+   ],
+   "b2": null,
+   "n": "Chui tường hơi hình người"
+  },
+  "ud_trampball": {
+   "a": [
+    1,
+    "",
+    "",
+    0,
+    0,
+    0.567
+   ],
+   "v": "v2-đợt23",
+   "b": [
+    1,
+    "",
+    "C8",
+    0,
+    0,
+    null
+   ],
+   "b2": null,
+   "n": "Bạt hơi tròn tung bóng"
+  },
+  "ud_bigbasket": {
+   "a": [
+    1,
+    "",
+    "",
+    0,
+    0,
+    -0.07
+   ],
+   "v": "v2-đợt23",
+   "b": [
+    1,
+    "",
+    "C8",
+    0,
+    0,
+    null
+   ],
+   "b2": null,
+   "n": "Rổ bóng rổ hơi cam–trắng"
+  },
+  "ud_dragonyellow": {
+   "a": [
+    1,
+    "",
+    "",
+    0,
+    0,
+    -0.065
+   ],
+   "v": "v2-đợt23",
+   "b": [
+    1,
+    "",
+    "C2B1",
+    0,
+    0,
+    null
+   ],
+   "b2": null,
+   "n": "Rồng cạn hơi vàng 6 tay nắm"
+  },
+  "ud_climbcone": {
+   "a": [
+    1,
+    "",
+    "",
+    0,
+    0,
+    0
+   ],
+   "v": "v2-đợt23",
+   "b": [
+    2,
+    "L1",
+    "B75C1",
+    0,
+    0,
+    null
+   ],
+   "b2": null,
+   "n": "Tháp nón leo hơi đỏ có cúp vàng"
+  },
+  "ud_champgate": {
+   "a": [
+    1,
+    "",
+    "",
+    0,
+    0,
+    -0.109
+   ],
+   "v": "v2-đợt23",
+   "b": [
+    1,
+    "",
+    "B2",
+    0,
+    0,
+    null
+   ],
+   "b2": null,
+   "n": "Cổng hơi CHAMPION"
+  },
+  "ud_airladder": {
+   "a": [
+    3,
+    "R2",
+    "",
+    0,
+    0,
+    0
+   ],
+   "v": "v2-đợt23",
+   "b": [
+    3,
+    "R2",
+    "C4",
+    0,
+    0,
+    null
+   ],
+   "b2": null,
+   "n": "Thang hơi lưới (~6×3 m)"
+  },
+  "ud_obstacleorange": {
+   "a": [
+    1,
+    "",
+    "",
+    0,
+    0,
+    0
+   ],
+   "v": "v2-đợt23",
+   "b": [
+    1,
+    "",
+    "B6C9",
+    0,
+    0,
+    null
+   ],
+   "b2": null,
+   "n": "Nhà hơi vượt chướng ngại cam–đen"
+  },
+  "ud_obstaclecamo": {
+   "a": [
+    1,
+    "",
+    "",
+    0,
+    0,
+    -0.343
+   ],
+   "v": "v2-đợt23",
+   "b": [
+    1,
+    "",
+    "B6",
+    0,
+    0,
+    null
+   ],
+   "b2": null,
+   "n": "Nhà hơi vượt chướng ngại rằn ri"
+  },
+  "ud_pillarcage": {
+   "a": [
+    4,
+    "R3",
+    "",
+    0,
+    1,
+    0.005
+   ],
+   "v": "v2",
+   "b": [
+    1,
+    "",
+    "C48",
+    0,
+    0,
+    null
+   ],
+   "b2": [
+    4,
+    "R3",
+    "",
+    0,
+    1,
+    null
+   ],
+   "n": "Lồng cột hơi chạy luồn (bộ 4 ô)"
+  },
+  "ud_batonpools": {
+   "a": [
+    1,
+    "",
+    "",
+    1,
+    0,
+    0
+   ],
+   "v": "v2-đợt23",
+   "b": [
+    1,
+    "",
+    "C20",
+    0,
+    0,
+    null
+   ],
+   "b2": null,
+   "n": "Bể hơi vuông + gậy xốp màu"
+  },
+  "ud_ringboat": {
+   "a": [
+    4,
+    "R2L1",
+    "",
+    0,
+    0,
+    -0.04
+   ],
+   "v": "v2-đợt23",
+   "b": [
+    4,
+    "R2L1",
+    "C1",
+    0,
+    0,
+    null
+   ],
+   "b2": null,
+   "n": "Thuyền phao tròn chui người + tên lửa hơi"
+  },
+  "ud_carryboat": {
+   "a": [
+    1,
+    "",
+    "",
+    0,
+    0,
+    0.43
+   ],
+   "v": "v1",
+   "b": [
+    1,
+    "",
+    "",
+    0,
+    0,
+    null
+   ],
+   "b2": null,
+   "n": "Thuyền hơi khiêng tay"
+  },
+  "ud_airhurdles": {
+   "a": [
+    4,
+    "V3",
+    "",
+    0,
+    1,
+    0
+   ],
+   "v": "v2",
+   "b": [
+    6,
+    "R5",
+    "C14B8",
+    0,
+    0,
+    null
+   ],
+   "b2": [
+    4,
+    "V3",
+    "",
+    0,
+    1,
+    null
+   ],
+   "n": "Rào hơi cam bước qua (bộ 4)"
+  },
+  "ud_checkwheel": {
+   "a": [
+    3,
+    "R2",
+    "",
+    0,
+    0,
+    0
+   ],
+   "v": "v1",
+   "b": [
+    3,
+    "R2",
+    "",
+    0,
+    0,
+    null
+   ],
+   "b2": null,
+   "n": "Vòng lăn hơi caro (bộ 3)"
+  },
+  "ud_airbeam": {
+   "a": [
+    1,
+    "",
+    "",
+    0,
+    0,
+    0
+   ],
+   "v": "v2-đợt23",
+   "b": [
+    3,
+    "R2",
+    "C3",
+    0,
+    0,
+    null
+   ],
+   "b2": null,
+   "n": "Cầu thăng bằng hơi (4 m)"
+  },
+  "ud_fishgate": {
+   "a": [
+    1,
+    "",
+    "",
+    1,
+    0,
+    0
+   ],
+   "v": "v2-đợt23",
+   "b": [
+    1,
+    "",
+    "B1",
+    0,
+    0,
+    null
+   ],
+   "b2": null,
+   "n": "Cổng cá chép vượt vũ môn hơi"
+  },
+  "ud_nettunnel": {
+   "a": [
+    1,
+    "",
+    "",
+    0,
+    0,
+    0
+   ],
+   "v": "v2-đợt23",
+   "b": [
+    1,
+    "",
+    "C2",
+    0,
+    0,
+    null
+   ],
+   "b2": null,
+   "n": "Đường hầm vòm hơi (5 m)"
+  },
+  "ud_airhurdle6": {
+   "a": [
+    1,
+    "",
+    "",
+    0,
+    0,
+    0
+   ],
+   "v": "v2-đợt23",
+   "b": [
+    1,
+    "",
+    "C2",
+    0,
+    0,
+    null
+   ],
+   "b2": null,
+   "n": "Rào hơi khung đỏ trên ống vàng (6 m)"
+  },
+  "ud_airhurdleyb": {
+   "a": [
+    1,
+    "",
+    "",
+    0,
+    0,
+    0
+   ],
+   "v": "v2-đợt23",
+   "b": [
+    1,
+    "",
+    "C5",
+    0,
+    0,
+    null
+   ],
+   "b2": null,
+   "n": "Rào hơi xanh–vàng (bộ 3)"
+  },
+  "ud_crawlring": {
+   "a": [
+    1,
+    "",
+    "",
+    0,
+    0,
+    0
+   ],
+   "v": "v2-đợt23",
+   "b": [
+    1,
+    "",
+    "B1",
+    0,
+    0,
+    null
+   ],
+   "b2": null,
+   "n": "Cổng vòng chui hơi vàng"
+  },
+  "ud_posthurdle": {
+   "a": [
+    1,
+    "",
+    "",
+    0,
+    0,
+    0
+   ],
+   "v": "v2-đợt23",
+   "b": [
+    4,
+    "L3",
+    "C2",
+    0,
+    0,
+    null
+   ],
+   "b2": null,
+   "n": "Rào hơi cọc trắng thanh đỏ"
+  },
+  "ud_yellowtunnel": {
+   "a": [
+    1,
+    "",
+    "",
+    0,
+    1,
+    0
+   ],
+   "v": "v2",
+   "b": [
+    6,
+    "D5",
+    "",
+    0,
+    0,
+    null
+   ],
+   "b2": [
+    1,
+    "",
+    "",
+    0,
+    1,
+    null
+   ],
+   "n": "Đường hầm hơi kín vàng"
+  },
+  "ud_crawlover": {
+   "a": [
+    1,
+    "",
+    "",
+    0,
+    0,
+    0
+   ],
+   "v": "v2",
+   "b": [
+    3,
+    "R2",
+    "C13",
+    0,
+    0,
+    null
+   ],
+   "b2": [
+    1,
+    "",
+    "",
+    0,
+    0,
+    null
+   ],
+   "n": "Chướng ngại trèo qua hơi"
+  },
+  "ud_cloudladder": {
+   "a": [
+    1,
+    "",
+    "",
+    0,
+    0,
+    0
+   ],
+   "v": "v1",
+   "b": [
+    1,
+    "",
+    "",
+    0,
+    0,
+    null
+   ],
+   "b2": null,
+   "n": "Thang mây hơi 7 màu"
+  },
+  "ud_palmslide": {
+   "a": [
+    1,
+    "",
+    "",
+    0,
+    0,
+    0
+   ],
+   "v": "v2-đợt23",
+   "b": [
+    3,
+    "L1R1",
+    "B10C5",
+    0,
+    0,
+    null
+   ],
+   "b2": null,
+   "n": "Nhà hơi leo trượt cây dừa"
+  },
+  "ud_gnomes": {
+   "a": [
+    1,
+    "",
+    "",
+    1,
+    0,
+    0
+   ],
+   "v": "v2-đợt23",
+   "b": [
+    1,
+    "",
+    "C2B1",
+    1,
+    0,
+    null
+   ],
+   "b2": null,
+   "n": "Cụm ông lùn – nhà nấm Noel hơi"
+  },
+  "ud_handleball": {
+   "a": [
+    2,
+    "R1",
+    "",
+    0,
+    0,
+    0
+   ],
+   "v": "v1",
+   "b": [
+    2,
+    "R1",
+    "",
+    0,
+    0,
+    null
+   ],
+   "b2": null,
+   "n": "Bóng hơi 2 m có tay cầm (bộ 2)"
+  },
+  "ud_ringrafts": {
+   "a": [
+    1,
+    "",
+    "",
+    0,
+    0,
+    0.013
+   ],
+   "v": "v2-đợt23",
+   "b": [
+    1,
+    "",
+    "B22",
+    0,
+    0,
+    null
+   ],
+   "b2": null,
+   "n": "Phao tròn có tay nắm (bộ 4, xếp chồng)"
+  },
+  "ud_airstick_b1": {
+   "a": [
+    1,
+    "",
+    "",
+    0,
+    1,
+    0
+   ],
+   "v": "v1",
+   "b": [
+    1,
+    "",
+    "",
+    0,
+    1,
+    null
+   ],
+   "b2": null,
+   "n": "Gậy hơi sọc – 1 gậy"
+  },
+  "ud_airstick_band": {
+   "a": [
+    1,
+    "",
+    "",
+    0,
+    0,
+    0
+   ],
+   "v": "v1",
+   "b": [
+    1,
+    "",
+    "",
+    0,
+    0,
+    null
+   ],
+   "b2": null,
+   "n": "Bộ gậy hơi sọc (8 gậy)"
+  },
+  "ud_airstick_y1": {
+   "a": [
+    1,
+    "",
+    "",
+    0,
+    1,
+    0
+   ],
+   "v": "v1",
+   "b": [
+    1,
+    "",
+    "",
+    0,
+    1,
+    null
+   ],
+   "b2": null,
+   "n": "Ống trụ hơi trơn vàng – 1 ống"
+  },
+  "ud_airtube26_1": {
+   "a": [
+    1,
+    "",
+    "",
+    0,
+    1,
+    0
+   ],
+   "v": "v1",
+   "b": [
+    1,
+    "",
+    "",
+    0,
+    1,
+    null
+   ],
+   "b2": null,
+   "n": "Ống hơi cưỡi 2,6 m – 1 ống"
+  },
+  "ud_airtubes26": {
+   "a": [
+    10,
+    "R9",
+    "",
+    0,
+    0,
+    0
+   ],
+   "v": "v1",
+   "b": [
+    10,
+    "R9",
+    "",
+    0,
+    0,
+    null
+   ],
+   "b2": null,
+   "n": "Ống hơi cưỡi 2,6 m (bộ 10 ống)"
+  },
+  "ud_airtube15_1": {
+   "a": [
+    1,
+    "",
+    "",
+    0,
+    1,
+    0
+   ],
+   "v": "v1",
+   "b": [
+    1,
+    "",
+    "",
+    0,
+    1,
+    null
+   ],
+   "b2": null,
+   "n": "Ống hơi màu 1,5 m – 1 ống"
+  },
+  "ud_horsestick_1": {
+   "a": [
+    1,
+    "",
+    "",
+    1,
+    0,
+    -0.018
+   ],
+   "v": "đợt40-11/12 (đo trên three.js thật)",
+   "n": "Gậy hơi đầu ngựa (1 cây)"
+  },
+  "ud_horsestick": {
+   "a": [
+    4,
+    "R3",
+    "",
+    4,
+    0,
+    0
+   ],
+   "v": "v1",
+   "b": [
+    4,
+    "R3",
+    "",
+    4,
+    0,
+    null
+   ],
+   "b2": null,
+   "n": "Gậy hơi đầu ngựa (bộ 4 màu)"
+  },
+  "ud_handleball_1": {
+   "a": [
+    1,
+    "",
+    "",
+    0,
+    0,
+    0
+   ],
+   "v": "v1",
+   "b": [
+    1,
+    "",
+    "",
+    0,
+    0,
+    null
+   ],
+   "b2": null,
+   "n": "Bóng hơi 2 m có tay cầm – 1 quả"
+  },
+  "giantball_1": {
+   "a": [
+    1,
+    "",
+    "",
+    0,
+    0,
+    0
+   ],
+   "v": "v1",
+   "b": [
+    1,
+    "",
+    "",
+    0,
+    0,
+    null
+   ],
+   "b2": null,
+   "n": "Bóng hơi khổng lồ Ø1,5 m – 1 quả"
+  },
+  "ud_ringraft_1": {
+   "a": [
+    1,
+    "",
+    "",
+    0,
+    0,
+    0.013
+   ],
+   "v": "v2-đợt23",
+   "b": [
+    1,
+    "",
+    "B4",
+    0,
+    0,
+    null
+   ],
+   "b2": null,
+   "n": "Phao tròn có tay nắm Ø2 m – 1 chiếc"
+  },
+  "ud_tigerbounce": {
+   "a": [
+    1,
+    "",
+    "",
+    0,
+    0,
+    -0.045
+   ],
+   "v": "v2-đợt23",
+   "b": null,
+   "b2": [
+    4,
+    "R1L2",
+    "B15C3",
+    0,
+    0,
+    null
+   ],
+   "n": "Nhà nhún hơi con hổ có cầu trượt"
+  },
+  "ud_clearballhouse": {
+   "a": [
+    1,
+    "",
+    "",
+    2,
+    0,
+    0
+   ],
+   "v": "v2",
+   "b": null,
+   "b2": [
+    1,
+    "",
+    "",
+    2,
+    0,
+    null
+   ],
+   "n": "Nhà bóng trong suốt có đường vào"
+  },
+  "ud_horsehop_1": {
+   "a": [
+    1,
+    "",
+    "",
+    0,
+    1,
+    0
+   ],
+   "v": "v1",
+   "b": [
+    1,
+    "",
+    "",
+    0,
+    1,
+    null
+   ],
+   "b2": null,
+   "n": "Ngựa hơi nhún – 1 con (mới, theo ảnh thật)"
+  },
+  "ud_horsehops": {
+   "a": [
+    3,
+    "R2",
+    "",
+    0,
+    0,
+    0
+   ],
+   "v": "v1",
+   "b": [
+    3,
+    "R2",
+    "",
+    0,
+    0,
+    null
+   ],
+   "b2": null,
+   "n": "Ngựa hơi nhún – bộ 3 con"
+  },
+  "ud_obstacle_ry": {
+   "a": [
+    5,
+    "L2D2",
+    "",
+    1,
+    0,
+    0
+   ],
+   "v": "v2-đợt23",
+   "b": [
+    5,
+    "R4",
+    "B5C26",
+    3,
+    0,
+    null
+   ],
+   "n": "Nhà hơi liên hoàn đỏ–vàng 2 vòm đỏ",
+   "b2": null
+  },
+  "ud_obstacle_ryb": {
+   "a": [
+    5,
+    "L2D2",
+    "",
+    1,
+    0,
+    0
+   ],
+   "v": "v2-đợt23",
+   "b": [
+    5,
+    "R4",
+    "B5C26",
+    3,
+    0,
+    null
+   ],
+   "n": "Nhà hơi liên hoàn đỏ–vàng 2 vòm xanh dương",
+   "b2": null
+  },
+  "ud_obstacle_bw": {
+   "a": [
+    5,
+    "L2D2",
+    "C8",
+    4,
+    0,
+    0
+   ],
+   "v": "v2-đợt23",
+   "b": [
+    5,
+    "R4",
+    "B5C34",
+    7,
+    0,
+    null
+   ],
+   "n": "Nhà hơi liên hoàn trắng–xanh 4 vòm vàng",
+   "b2": null
+  },
+  "ud_obstacle_slide": {
+   "a": [
+    2,
+    "R1",
+    "",
+    1,
+    0,
+    0
+   ],
+   "v": "v2-đợt23",
+   "b": [
+    3,
+    "R2",
+    "C28B1",
+    1,
+    0,
+    null
+   ],
+   "n": "Nhà hơi liên hoàn đế xanh có cầu trượt",
+   "b2": null
+  },
+  "ud_airmaze_red": {
+   "a": [
+    3,
+    "D2",
+    "",
+    0,
+    0,
+    0
+   ],
+   "v": "v1",
+   "b": [
+    3,
+    "D2",
+    "",
+    0,
+    0,
+    null
+   ],
+   "n": "Mê cung hơi khung ống đỏ",
+   "b2": null
+  },
+  "ud_ballswing": {
+   "a": [
+    3,
+    "L2",
+    "B2C15",
+    5,
+    0,
+    0
+   ],
+   "v": "v1",
+   "b": [
+    3,
+    "L2",
+    "B2C15",
+    5,
+    0,
+    null
+   ],
+   "n": "Đường chạy né bóng treo hơi 2 làn",
+   "b2": null
+  },
+  "ud_holeraft4": {
+   "a": [
+    1,
+    "",
+    "",
+    0,
+    0,
+    0.006
+   ],
+   "v": "v1",
+   "b": [
+    1,
+    "",
+    "",
+    0,
+    0,
+    null
+   ],
+   "n": "Phao hơi 4 lỗ chui",
+   "b2": null
+  },
+  "ud_airmaze_orange": {
+   "a": [
+    1,
+    "",
+    "",
+    0,
+    0,
+    0
+   ],
+   "v": "v1",
+   "b": [
+    1,
+    "",
+    "",
+    0,
+    0,
+    null
+   ],
+   "n": "Mê cung hơi ống cam vách vải",
+   "b2": null
+  },
+  "ud_airstick_yellow": {
+   "a": [
+    3,
+    "R2",
+    "",
+    0,
+    0,
+    0
+   ],
+   "v": "v1",
+   "b": [
+    3,
+    "R2",
+    "",
+    0,
+    0,
+    null
+   ],
+   "n": "Bộ ống trụ hơi trơn vàng (3 ống – đã là cụm chọn từng ống)",
+   "b2": null
+  },
+  "ud_airtubes15": {
+   "a": [
+    1,
+    "",
+    "",
+    2,
+    0,
+    0
+   ],
+   "v": "v1",
+   "b": [
+    1,
+    "",
+    "",
+    2,
+    0,
+    null
+   ],
+   "n": "Ống hơi màu 1,5 m (bộ 5 – đã là cụm)",
+   "b2": null
+  },
+  "bananaboat": {
+   "a": [
+    1,
+    "",
+    "C6",
+    0,
+    0,
+    0.002
+   ],
+   "v": "v1",
+   "b": [
+    1,
+    "",
+    "C6",
+    0,
+    0,
+    null
+   ],
+   "n": "Phao chuối (vật liệu in – đo coi mọi phần là bạt)",
+   "b2": null
+  },
+  "boat": {
+   "a": [
+    1,
+    "",
+    "C1",
+    0,
+    0,
+    -0.017
+   ],
+   "v": "v1",
+   "b": [
+    1,
+    "",
+    "C1",
+    0,
+    0,
+    null
+   ],
+   "n": "Thuyền phao trên cát (vật liệu in)",
+   "b2": null
+  },
+  "inflatearch": {
+   "a": [
+    1,
+    "",
+    "C2",
+    0,
+    0,
+    0
+   ],
+   "v": "v1",
+   "b": [
+    1,
+    "",
+    "C2",
+    0,
+    0,
+    null
+   ],
+   "n": "Cổng hơi bán nguyệt in chữ (vật liệu in)",
+   "b2": null
+  },
+  "miniarch": {
+   "a": [
+    1,
+    "",
+    "C5",
+    0,
+    0,
+    0
+   ],
+   "v": "v1",
+   "b": [
+    1,
+    "",
+    "C5",
+    0,
+    0,
+    null
+   ],
+   "n": "Cổng hơi nhỏ đen vàng (vật liệu in)",
+   "b2": null
+  },
+  "hoopring": {
+   "a": [
+    1,
+    "",
+    "",
+    0,
+    0,
+    0.002
+   ],
+   "v": "v1",
+   "b": [
+    1,
+    "",
+    "",
+    0,
+    0,
+    null
+   ],
+   "n": "Vòng phao nhiều màu",
+   "b2": null
+  },
+  "dm_teampants": {
+   "a": [
+    1,
+    "",
+    "",
+    0,
+    0,
+    0
+   ],
+   "v": "v1",
+   "b": [
+    1,
+    "",
+    "",
+    0,
+    0,
+    null
+   ],
+   "n": "Quần hơi tập thể",
+   "b2": null
+  },
+  "ud_balloonlanes": {
+   "a": [
+    1,
+    "",
+    "C10",
+    0,
+    0,
+    0
+   ],
+   "v": "v1",
+   "b": [
+    1,
+    "",
+    "C10",
+    0,
+    0,
+    null
+   ],
+   "n": "Thảm làn đập bóng bay + búa hơi (vật liệu in)",
+   "b2": null
+  },
+  "ud_costume_shark": {
+   "a": [
+    1,
+    "",
+    "",
+    2,
+    1,
+    0
+   ],
+   "v": "v1-đợt25",
+   "b": null,
+   "b2": null,
+   "n": "ud_costume_shark"
+  },
+  "ud_costume_ballerina": {
+   "a": [
+    1,
+    "",
+    "",
+    0,
+    1,
+    0
+   ],
+   "v": "v1-đợt25",
+   "b": null,
+   "b2": null,
+   "n": "ud_costume_ballerina"
+  },
+  "ud_costume_trexride": {
+   "a": [
+    1,
+    "",
+    "",
+    0,
+    1,
+    0
+   ],
+   "v": "v1-đợt25",
+   "b": null,
+   "b2": null,
+   "n": "ud_costume_trexride"
+  },
+  "ud_horsehop_tube": {
+   "a": [
+    1,
+    "",
+    "",
+    0,
+    1,
+    -0.007
+   ],
+   "v": "v1-đợt25",
+   "b": null,
+   "b2": null,
+   "n": "ud_horsehop_tube"
+  },
+  "ud_teamtube_5": {
+   "a": [
+    1,
+    "",
+    "",
+    0,
+    1,
+    0
+   ],
+   "v": "v1-đợt25",
+   "b": null,
+   "b2": null,
+   "n": "ud_teamtube_5"
+  },
+  "ud_rainbowtunnel_6": {
+   "a": [
+    1,
+    "",
+    "",
+    0,
+    1,
+    0
+   ],
+   "v": "v1-đợt25",
+   "b": null,
+   "b2": null,
+   "n": "ud_rainbowtunnel_6"
+  },
+  "ud_obst8_climb": {
+   "a": [
+    1,
+    "",
+    "",
+    0,
+    1,
+    0
+   ],
+   "v": "v1-đợt25",
+   "b": null,
+   "b2": null,
+   "n": "ud_obst8_climb"
+  },
+  "ud_obst10_frame": {
+   "a": [
+    1,
+    "",
+    "",
+    0,
+    1,
+    0
+   ],
+   "v": "v1-đợt25",
+   "b": null,
+   "b2": null,
+   "n": "ud_obst10_frame"
+  },
+  "ud_obst18": {
+   "a": [
+    1,
+    "",
+    "",
+    1,
+    1,
+    0
+   ],
+   "v": "v1-đợt25",
+   "b": null,
+   "b2": null,
+   "n": "ud_obst18"
+  },
+  "ud_obst13_rainbow": {
+   "a": [
+    1,
+    "",
+    "",
+    1,
+    1,
+    0
+   ],
+   "v": "v1-đợt25",
+   "b": null,
+   "b2": null,
+   "n": "ud_obst13_rainbow"
+  },
+  "ud_airstool_gate": {
+   "a": [
+    1,
+    "",
+    "",
+    0,
+    1,
+    0
+   ],
+   "v": "v1-đợt25",
+   "b": null,
+   "b2": null,
+   "n": "ud_airstool_gate"
+  },
+  "ud_airball_50": {
+   "a": [
+    1,
+    "",
+    "",
+    0,
+    1,
+    0
+   ],
+   "v": "v1-đợt25",
+   "b": null,
+   "b2": null,
+   "n": "ud_airball_50"
+  },
+  "ud_airstool_set": {
+   "a": [
+    6,
+    "R5",
+    "",
+    0,
+    1,
+    0
+   ],
+   "v": "v1-đợt25",
+   "b": null,
+   "b2": null,
+   "n": "ud_airstool_set"
+  },
+  "ud_bowlinglane": {
+   "a": [
+    1,
+    "",
+    "",
+    0,
+    1,
+    0
+   ],
+   "v": "v1-đợt25",
+   "b": null,
+   "b2": null,
+   "n": "ud_bowlinglane"
+  },
+  "ud_bowlinglane_set": {
+   "a": [
+    1,
+    "",
+    "",
+    0,
+    1,
+    0
+   ],
+   "v": "v1-đợt25",
+   "b": null,
+   "b2": null,
+   "n": "ud_bowlinglane_set"
+  },
+  "ud_airhammer": {
+   "a": [
+    1,
+    "",
+    "",
+    0,
+    1,
+    0
+   ],
+   "v": "v1-đợt25",
+   "b": null,
+   "b2": null,
+   "n": "ud_airhammer"
+  },
+  "ud_hammertarp_set": {
+   "a": [
+    3,
+    "R2",
+    "",
+    0,
+    1,
+    0
+   ],
+   "v": "v1-đợt25",
+   "b": null,
+   "b2": null,
+   "n": "ud_hammertarp_set"
+  },
+  "ud_welcomearch_geo": {
+   "a": [
+    1,
+    "",
+    "",
+    0,
+    1,
+    0.0
+   ],
+   "v": "relief-1900",
+   "b": null,
+   "b2": null,
+   "n": "Cổng chào hình học (trùng cổng chữ V – dùng chung bản dựng đúng ảnh)"
+  },
+  "ud_welcomearch_forest": {
+   "a": [
+    1,
+    "",
+    "",
+    0,
+    1,
+    0.0
+   ],
+   "v": "relief-1900",
+   "b": null,
+   "b2": null,
+   "n": "Cổng chào bơm hơi rừng \"Mysterious Adventure\" (≈8 × 6,5 m – ước lượng)"
+  },
+  "ud_welcomearch_space": {
+   "a": [
+    1,
+    "",
+    "",
+    0,
+    1,
+    0.0
+   ],
+   "v": "relief-1900",
+   "b": null,
+   "b2": null,
+   "n": "Cổng chào bơm hơi vũ trụ vàng – tím (≈8 × 5,2 m – ước lượng)"
+  },
+  "ud_waterslide2_yellow": {
+   "a": [
+    1,
+    "",
+    "",
+    0,
+    1,
+    0
+   ],
+   "v": "v1-đợt25",
+   "b": null,
+   "b2": null,
+   "n": "ud_waterslide2_yellow"
+  },
+  "ud_waterslide2_white": {
+   "a": [
+    1,
+    "",
+    "",
+    0,
+    1,
+    0
+   ],
+   "v": "v1-đợt25",
+   "b": null,
+   "b2": null,
+   "n": "ud_waterslide2_white"
+  },
+  "ud_kidsslide_palm": {
+   "a": [
+    1,
+    "",
+    "",
+    0,
+    1,
+    0
+   ],
+   "v": "v1-đợt25",
+   "b": null,
+   "b2": null,
+   "n": "ud_kidsslide_palm"
+  },
+  "ud_welcomearch_candy": {
+   "a": [
+    1,
+    "",
+    "",
+    0,
+    1,
+    0.0
+   ],
+   "v": "relief-1900",
+   "b": null,
+   "b2": null,
+   "n": "Cổng chào bơm hơi kẹo ngọt – hoa (8,07 × 4,53 m – theo bản vẽ)"
+  },
+  "ud_welcomearch_castle": {
+   "a": [
+    1,
+    "",
+    "",
+    0,
+    1,
+    0.0
+   ],
+   "v": "relief-1900",
+   "b": null,
+   "b2": null,
+   "n": "Cổng chào bơm hơi lâu đài cầu vồng (8,05 × 5,06 m – theo bản vẽ)"
+  },
+  "ud_welcomearch_v": {
+   "a": [
+    1,
+    "",
+    "",
+    0,
+    1,
+    0.0
+   ],
+   "v": "relief-1900",
+   "b": null,
+   "b2": null,
+   "n": "Cổng chào bơm hơi chữ V (8,04 × 4,28 m – theo bản vẽ)"
+  },
+  "ud_tosswall_12": {
+   "a": [
+    1,
+    "",
+    "",
+    0,
+    1,
+    0.0
+   ],
+   "v": "v2-1930 (10 lỗ, đo trên three.js thật)",
+   "b": null,
+   "b2": null,
+   "n": "Tường ném bóng 10 lỗ"
+  },
+  "ud_airpin_orange": {
+   "a": [
+    1,
+    "",
+    "",
+    0,
+    1,
+    0.0
+   ],
+   "v": "relief-1930",
+   "b": null,
+   "b2": null,
+   "n": "ud_airpin_orange"
+  },
+  "ud_airpin_yellow": {
+   "a": [
+    1,
+    "",
+    "",
+    0,
+    1,
+    0.0
+   ],
+   "v": "relief-1930",
+   "b": null,
+   "b2": null,
+   "n": "ud_airpin_yellow"
+  },
+  "ud_airpin_red": {
+   "a": [
+    1,
+    "",
+    "",
+    0,
+    1,
+    0.0
+   ],
+   "v": "relief-1930",
+   "b": null,
+   "b2": null,
+   "n": "ud_airpin_red"
+  },
+  "ud_airpin_pink": {
+   "a": [
+    1,
+    "",
+    "",
+    0,
+    1,
+    0.0
+   ],
+   "v": "relief-1930",
+   "b": null,
+   "b2": null,
+   "n": "ud_airpin_pink"
+  },
+  "ud_airpins4_set": {
+   "a": [
+    4,
+    "R3",
+    "",
+    0,
+    1,
+    0.01
+   ],
+   "v": "v1-đợt25",
+   "b": null,
+   "b2": null,
+   "n": "ud_airpins4_set"
+  },
+  "ud_candyarch": {
+   "a": [
+    1,
+    "",
+    "",
+    0,
+    1,
+    0.0
+   ],
+   "v": "relief-1900",
+   "b": null,
+   "b2": null,
+   "n": "Cổng hơi hoa kẹo ngọt (trùng mẫu cổng kẹo ngọt – dùng chung bản dựng đúng ảnh)"
+  },
+  "ud_spacearch": {
+   "a": [
+    1,
+    "",
+    "",
+    0,
+    1,
+    0.0
+   ],
+   "v": "relief-1900",
+   "b": null,
+   "b2": null,
+   "n": "Cổng hơi vũ trụ vàng – tím, bản in \"Strive For Excellence\" (≈8 × 4,4 m – ước lượng)"
+  },
+  "ud_familyarch": {
+   "a": [
+    1,
+    "",
+    "",
+    0,
+    1,
+    0.0
+   ],
+   "v": "relief-1900",
+   "b": null,
+   "b2": null,
+   "n": "Cổng hơi gia đình xanh lá \"We are Family!\" (≈8 × 6 m – ước lượng)"
+  },
+  "ud_junglearch": {
+   "a": [
+    1,
+    "",
+    "",
+    0,
+    1,
+    0.0
+   ],
+   "v": "relief-1900",
+   "b": null,
+   "b2": null,
+   "n": "Cổng hơi rừng thú (trùng mẫu cổng rừng – dùng chung bản dựng đúng ảnh)"
+  },
+  "ud_gradarch_start": {
+   "a": [
+    1,
+    "",
+    "",
+    0,
+    1,
+    0.0
+   ],
+   "v": "relief-1900",
+   "b": null,
+   "b2": null,
+   "n": "Cổng hơi chuyển màu WELCOME – khinh khí cầu, băng START (≈9 × 5,1 m – ước lượng)"
+  },
+  "ud_sportarch": {
+   "a": [
+    1,
+    "",
+    "",
+    0,
+    1,
+    0.0
+   ],
+   "v": "relief-1900",
+   "b": null,
+   "b2": null,
+   "n": "Cổng hơi thể thao (trùng cổng chữ V – dùng chung bản dựng đúng ảnh)"
+  },
+  "ud_twistarch_tron": {
+   "a": [
+    1,
+    "",
+    "",
+    0,
+    1,
+    0.0
+   ],
+   "v": "relief-1900",
+   "b": null,
+   "b2": null,
+   "n": "Cổng hơi cầu vồng xoắn bóng chân (10 × 5,5 m – theo bản vẽ)"
+  },
+  "ud_arch_start": {
+   "a": [
+    1,
+    "",
+    "",
+    1,
+    0,
+    -0.011
+   ],
+   "v": "đợt40-11/12 (đo trên three.js thật)",
+   "n": "Cổng hơi START caro vàng đen"
+  },
+  "ud_arch_redchk": {
+   "a": [
+    1,
+    "",
+    "",
+    1,
+    0,
+    -0.011
+   ],
+   "v": "đợt40-11/12 (đo trên three.js thật)",
+   "n": "Cổng hơi đỏ chân caro"
+  },
+  "ud_arch_racebox": {
+   "a": [
+    1,
+    "",
+    "",
+    1,
+    0,
+    -0.016
+   ],
+   "v": "đợt40-11/12 (đo trên three.js thật)",
+   "n": "Cổng hơi cam đế hộp đen"
+  },
+  "ud_tank_green": {
+   "a": [
+    1,
+    "",
+    "",
+    1,
+    0,
+    0
+   ],
+   "v": "đợt40-11/12 (đo trên three.js thật)",
+   "n": "Xe tăng hơi xanh lá"
+  },
+  "ud_tank_blue": {
+   "a": [
+    1,
+    "",
+    "",
+    1,
+    0,
+    0
+   ],
+   "v": "đợt40-11/12 (đo trên three.js thật)",
+   "n": "Xe tăng hơi xanh dương"
+  },
+  "ud_tank_black": {
+   "a": [
+    1,
+    "",
+    "",
+    1,
+    0,
+    0
+   ],
+   "v": "đợt40-11/12 (đo trên three.js thật)",
+   "n": "Xe tăng hơi đen"
+  },
+  "ud_tank_orange": {
+   "a": [
+    1,
+    "",
+    "",
+    1,
+    0,
+    0
+   ],
+   "v": "đợt40-11/12 (đo trên three.js thật)",
+   "n": "Xe tăng hơi cam"
+  },
+  "ud_ring14": {
+   "a": [
+    1,
+    "",
+    "",
+    1,
+    0,
+    0
+   ],
+   "v": "đợt40-11/12 (đo trên three.js thật)",
+   "n": "Vòng hơi cầu vồng 14 khúc"
+  },
+  "ud_obst_ry2": {
+   "a": [
+    1,
+    "",
+    "",
+    1,
+    0,
+    -0.003
+   ],
+   "v": "đợt40-11/12 (đo trên three.js thật)",
+   "n": "Nhà hơi liên hoàn đỏ vàng 2 module"
+  },
+  "ud_bungee2": {
+   "a": [
+    1,
+    "",
+    "",
+    1,
+    0,
+    -0.002
+   ],
+   "v": "đợt40-11/12 (đo trên three.js thật)",
+   "n": "Đường chạy dây chun 2 làn"
+  },
+  "ud_horserace4": {
+   "a": [
+    1,
+    "",
+    "",
+    1,
+    0,
+    -0.002
+   ],
+   "v": "đợt40-11/12 (đo trên three.js thật)",
+   "n": "Đường đua ngựa gậy 4 làn"
+  },
+  "ud_gladarena": {
+   "a": [
+    1,
+    "",
+    "",
+    1,
+    0,
+    -0.002
+   ],
+   "v": "đợt40-11/12 (đo trên three.js thật)",
+   "n": "Đấu trường đấu gậy trên bục"
+  },
+  "ud_sumoring": {
+   "a": [
+    1,
+    "",
+    "",
+    1,
+    0,
+    -0.002
+   ],
+   "v": "đợt40-11/12 (đo trên three.js thật)",
+   "n": "Võ đài sumo có vòm"
+  },
+  "ud_rtube_red": {
+   "a": [
+    1,
+    "",
+    "",
+    1,
+    0,
+    0
+   ],
+   "v": "đợt40-11/12 (đo trên three.js thật)",
+   "n": "Ống hơi cưỡi đua 3 quai"
+  },
+  "ud_curling": {
+   "a": [
+    1,
+    "",
+    "",
+    1,
+    0,
+    0
+   ],
+   "v": "đợt40-11/12 (đo trên three.js thật)",
+   "n": "Đường curling hơi"
+  },
+  "ud_bpad15": {
+   "a": [
+    1,
+    "",
+    "",
+    1,
+    0,
+    -0.0
+   ],
+   "v": "đợt40-11/12 (đo trên three.js thật)",
+   "n": "Đệm tâng bóng hơi"
+  },
+  "ud_cater9": {
+   "a": [
+    1,
+    "",
+    "",
+    1,
+    0,
+    -0.021
+   ],
+   "v": "đợt40-11/12 (đo trên three.js thật)",
+   "n": "Bánh xích hơi tập thể"
+  },
+  "ud_climb2": {
+   "a": [
+    1,
+    "",
+    "",
+    1,
+    0,
+    -0.005
+   ],
+   "v": "đợt40-11/12 (đo trên three.js thật)",
+   "n": "Núi hơi leo 2 làn"
+  },
+  "ud_foos125": {
+   "a": [
+    1,
+    "",
+    "",
+    1,
+    0,
+    -0.005
+   ],
+   "v": "đợt40-11/12 (đo trên three.js thật)",
+   "n": "Bi lắc người hơi"
+  },
+  "ud_obst_bw25": {
+   "a": [
+    1,
+    "",
+    "",
+    1,
+    0,
+    -0.003
+   ],
+   "v": "đợt40-11/12 (đo trên three.js thật)",
+   "n": "Liên hoàn xanh trắng 25 m"
+  },
+  "ud_obst_ob16": {
+   "a": [
+    1,
+    "",
+    "",
+    1,
+    0,
+    -0.003
+   ],
+   "v": "đợt40-11/12 (đo trên three.js thật)",
+   "n": "Liên hoàn cam đen 16 m"
+  },
+  "ud_obst_ry2b": {
+   "a": [
+    1,
+    "",
+    "",
+    1,
+    0,
+    -0.003
+   ],
+   "v": "đợt40-11/12 (đo trên three.js thật)",
+   "n": "Liên hoàn đỏ vàng vòm xanh"
+  }
+ },
+ "not_inflatable": [
+  "ud_helmet_ballcup",
+  "ud_stool_plastic",
+  "ud_stickball_tower",
+  "ud_bowlpins10",
+  "ud_bowlball_soft",
+  "ud_clawsnack_giant",
+  "ud_wallclimb_rope",
+  "ud_wallclimb_set5",
+  "ud_balldrop7",
+  "ud_crawlframe_camo",
+  "ud_buttonpillar7",
+  "ud_animaltarp"
+ ],
+ "dot25_note": "Trang phục hơi (cá mập, ballerina, khủng long) đo với allPVC. Số liệu hammertarp_set/airpins4_set: các món rời có van, ghi R. Ảnh 6 góc từng ki bowling hơi là ảnh 6 góc của cả bộ 4 ki.",
+ "relief_note": "Cổng hơi dựng lại 18:25 theo ảnh thật (udxRelief): 1 lưới liền kín (mặt trước + mặt sau khép tại mép bóng ảnh) + 1 ống quạt; kiểm bằng cách dựng đúng mã udxReliefGeo trong node (tools/relief/dumpgeo.js) – minY = 0, 1 cụm."
+}

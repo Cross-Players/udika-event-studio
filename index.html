@@ -3941,7 +3941,7 @@ function udxCourseCheck(g){ const J=g&&g.userData&&g.userData.udxCourse; if(!J) 
       nhấp đúp chọn riêng 1 chiếc trong nhóm, Shift + nhấp chọn nhiều.
    3) Hiện phiên bản ứng dụng, three.js, mã đối tượng, Asset ID và mã phiên bản mẫu đang dùng.
    4) Gỡ khỏi kho các mẫu trùng (vẫn dựng được trong dự án cũ, không xoá dữ liệu khách). ===== */
-const APP_VERSION='2026.12.11-0140';
+const APP_VERSION='2026.12.11-0710';
 function udxAssetVer(key){ const m=M3[key]; if(!m||!m.b) return '–'; const s=m.b.toString(); let h=2166136261; for(let i=0;i<s.length;i++){ h^=s.charCodeAt(i); h=Math.imul(h,16777619); } return (h>>>0).toString(16).padStart(8,'0').slice(0,6); }
 function udxIsApproved(key){ try{ return !!(LM[key]&&LM[key].approved); }catch(e){ return false; } }
 function udxApplyApprovals(){ try{ LM; }catch(e){ return; }
@@ -11797,6 +11797,33 @@ document.addEventListener('keydown',function(e){ const el=$('#seltool'); if(!el|
   qs.forEach(q=>{ if(d) q[d[0]]=+((+q[d[0]]||0)+d[1]).toFixed(3); if(rot) q.r=+(((+q.r||0)+rot)).toFixed(4); });
   try{ scheduleBuild(true); }catch(_){} clearTimeout(_nudgeT); _nudgeT=setTimeout(()=>{ save(); refreshSel(); },260); },true);
 
+})();
+
+/* ===================== ĐỢT 41 (11/12 06:58) – GẮN THƯƠNG HIỆU UDIKA CHO MỌI TÊN
+   Anh: "đặt tên tất cả đều là UDIKA, đừng có tên các đơn vị khác. Ví dụ: Bi lắc người - UDIKA".
+   - Tên hiển thị cho khách (tên ngắn UDX_SHORT + tên dài M3[].n): BỎ mọi tên đơn vị khác / mã sản phẩm NSX, rồi gắn hậu tố " - UDIKA".
+   - Link nguồn và đối chiếu (UDX_QA.ref, UDX40_SRC, tờ so sánh, xlsx khảo sát) GIỮ NGUYÊN: đó là hồ sơ truy xuất nội bộ (quy tắc "ảnh thật là chuẩn"), chỉ hiện ở ⚙ Đầy đủ cho đội kỹ thuật, khách hàng không thấy.
+   - Từ khoá tìm kiếm (kw) giữ nguyên để vẫn tìm được bằng tên cũ; kw không hiển thị. ===================== */
+(function(){ if(window.__udxBrand41) return; window.__udxBrand41=1;
+  const BRAND=' - UDIKA';
+  const UNITS=/\b(mai\s*s[ơo]n(\s*best\s*pools)?|maison|channal|kuoye|winway|bouncia|th[uù]y\s*linh|diamond\s*event|diamond|dochoibomhoi|az\s*d[uù]\s*b[aạ]t|hitex|bazan)\b/gi;
+  const CODES=/\b(chsp\s*\d+|sp\s*\d{2,}|ob\s*\d{2,}|t7[\s-]*\d+|aq\s*\d+|tl\s*\d+)\b/gi;
+  function clean(s){ if(!s||typeof s!=='string') return s;
+    s=s.replace(/\s*[–-]\s*(theo\s+)?(NSX|trang\s+NSX)\b[^,;–-]*/gi,' ');      /* "– theo NSX ..." */
+    s=s.replace(/\btheo\s+(trang\s+)?NSX\b/gi,'theo thông số thực tế');
+    s=s.replace(/\b(theo\s+)?b[áa]o\s*gi[áa]\s+[^,;)]*/gi,'');                   /* "theo báo giá Diamond" */
+    s=s.replace(/\bb[ốo]\s*c[uụ]c\s+theo\s+[áa]nh\s+[^,;)]*/gi,'bố cục theo ảnh thật'); /* "bố cục theo ảnh Winway" */
+    s=s.replace(UNITS,''); s=s.replace(CODES,'');
+    s=s.replace(/\(\s*[–;,\-]*\s*/g,'(').replace(/\s*[–;,\-]*\s*\)/g,')').replace(/\(\s*\)/g,''); /* dọn ngoặc rỗng */
+    s=s.replace(/\s{2,}/g,' ').replace(/\s+([,;)])/g,'$1').replace(/\(\s+/g,'(').replace(/[\s,;–-]+$/,'').trim();
+    return s; }
+  function brand(name){ let n=clean(name); if(n&&!/UDIKA/i.test(n)) n=n+BRAND; return n; }
+  function run(){
+    try{ Object.keys(UDX_SHORT).forEach(k=>{ if(Array.isArray(UDX_SHORT[k])) UDX_SHORT[k][0]=brand(UDX_SHORT[k][0]); }); }catch(e){}
+    try{ Object.keys(M3).forEach(k=>{ const m=M3[k]; if(m&&m.n) m.n=brand(m.n); }); }catch(e){}
+  }
+  run(); setTimeout(run,0);
+  window.udxBrand41=brand;   /* để tên mẫu thêm sau cũng gắn được UDIKA */
 })();
 /* ---------- khởi động đợt 37 (chạy sau khi mọi hàm ở trên đã có) ---------- */
 /* mở lần đầu (máy chưa có dự án nào): thay dự án mẫu bãi biển bằng sân trống. localStorage "udika_start_tpl" = mã mẫu để máy demo / kiểm thử mở bằng mẫu đó. */

@@ -23,7 +23,7 @@ with sync_playwright() as p:
   a=pg.evaluate("""(K)=>{ const out={}; K.forEach(k=>{ const m=M3[k]; if(!m){ out[k]={miss:1}; return; } let g, e=''; try{ g=buildModel(k); }catch(x){ e=String(x); }
       if(!g){ out[k]={err:e}; return; } const b=new THREE.Box3(); g.updateMatrixWorld(true); g.traverse(o=>{ if(!o.isMesh) return; let q=o, skip=false; while(q&&q!==g){ if(q.userData&&(q.userData.blower||q.userData.acc)) skip=true; q=q.parent; } if(!skip) b.expandByObject(o); }); const s=new THREE.Vector3(); b.getSize(s);
       const A=g.userData&&g.userData.air, ac=A?udxAirCheck(A):null, cc=udxCourseCheck(g), q=UDX_QA[k]||{};
-      out[k]={pend:!!m.pendingNew, fam:m.fam||'', qa:q.status||'', rep:q.replaces||'', ref:(q.ref||[]).join(' '), dims:q.dims||'', short:!!(UDX_SHORT[k]), y0:+b.min.y.toFixed(3), sx:+s.x.toFixed(2), sy:+s.y.toFixed(2), sz:+s.z.toFixed(2),
+      out[k]={pend:!!m.pendingNew, appr:(typeof udxIsApproved==='function'&&udxIsApproved(k)), fam:m.fam||'', qa:q.status||'', rep:q.replaces||'', ref:(q.ref||[]).join(' '), dims:q.dims||'', short:!!(UDX_SHORT[k]), y0:+b.min.y.toFixed(3), sx:+s.x.toFixed(2), sy:+s.y.toFixed(2), sz:+s.z.toFixed(2),
         air:ac?ac.ok:null, airErr:ac?ac.err.slice(0,3):[], course:cc?cc.ok:null, courseErr:cc?cc.err.slice(0,3):[], belt:g.userData.belt||null, cL:g.userData.udxCourse?g.userData.udxCourse.L:null, cW:g.userData.udxCourse?g.userData.udxCourse.W:null,
         vc:(()=>{ let n=0; g.traverse(o=>{ if(o.isMesh&&o.geometry&&o.geometry.index) n+=o.geometry.index.count/3; }); return Math.round(n); })()}; }); return out; }""",KEYS)
   miss=[k for k in KEYS if 'miss' in a[k] or 'err' in a[k]]

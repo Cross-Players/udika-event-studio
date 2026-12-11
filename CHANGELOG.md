@@ -1,5 +1,13 @@
 # CHANGELOG – UDIKA Event Studio
 
+## 2026.12.11-0710 – Đợt 41: gắn thương hiệu UDIKA cho mọi tên hiển thị (anh 06:58)
+
+- Mọi tên mẫu hiển thị cho khách (tên ngắn trong kho + tên dài) **bỏ tên đơn vị khác** (Mai Sơn, Channal, Kuoye, Winway, Thùy Linh, Diamond…) và mã sản phẩm nhà sản xuất, rồi **gắn hậu tố " - UDIKA"** (ví dụ: *Bi lắc người hơi - UDIKA*). Kiểm tra: không còn tên đơn vị khác lọt ra tên hiển thị.
+- **Giữ nguyên** link nguồn và tờ đối chiếu trong hồ sơ kiểm định (UDX_QA.ref, audit/) — đây là hồ sơ truy xuất nội bộ cho đội kỹ thuật (⚙ Đầy đủ), khách hàng không thấy; và giữ **từ khoá tìm kiếm** cũ để vẫn tìm được bằng tên cũ.
+- KD-039, kiểm thử t66 (đo độ dài tên bỏ hậu tố " - UDIKA" để tên mô tả vẫn ngắn gọn). Cổng phát hành ĐẠT toàn bộ.
+
+> Lưu ý: yêu cầu "duyệt toàn bộ cho khách xem, đừng để chờ duyệt" CHƯA áp dụng — việc này mở rộng kho chính thức (đang chỉ gồm mẫu đã so ảnh thật) và khi thử đã phát hiện một số mẫu còn lỗi thật (2 cổng hơi 2 lớp có khối lơ lửng, 1 hà mã trụ đầu phẳng, 2 mẫu thiếu ảnh thật). Đã đo liền khối bổ sung 23 mẫu sạch, sẵn sàng duyệt khi anh quyết định mở rộng kho chính thức.
+
 ## 2026.12.11-0140 – Đợt 40: sửa đồ hơi sai theo bảng anh duyệt + copy nhiều theo ý + chống copy mã (anh 01:05 – 01:38)
 
 **Sửa đồ hơi sai so với hàng thật** (anh xem bảng 154 mẫu: "#21, #50, #39 là chưa được, các cái khác ok", "triển khai đồng loạt", "những cái sai như #21/#39/#50… #4… #24 thì chủ động xoá luôn ở trong kho"):

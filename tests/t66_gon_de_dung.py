@@ -70,7 +70,7 @@ with sync_playwright() as p:
   pg.click('.pcard[data-lib="kt_obstacle14"] .libname'); pg.wait_for_timeout(400); pg.evaluate("()=>refreshSel()"); pg.wait_for_timeout(100)
   a=pg.evaluate("""()=>{ const el=document.getElementById('seltool'), r1=el.querySelector('.r1'), btn=[...r1.querySelectorAll(':scope>button')].filter(b=>b.offsetParent!==null);
     return {items:S.items.map(i=>i.name),sel:!!R.sel,h:Math.round(el.getBoundingClientRect().height),rows:new Set(btn.map(b=>Math.round(b.getBoundingClientRect().top))).size,txt:btn.map(b=>b.textContent),ren:!!document.querySelector('input.libname-edit')}; }""")
-  check('Chế độ Vẽ: bấm tên mẫu = đặt vào sân (không mở ô đổi tên); món mới mang tên ngắn', a['items']==['Nhà hơi liên hoàn'] and a['sel'] and not a['ren'] and k=='Nhà hơi liên hoàn', [k,a])
+  check('Chế độ Vẽ: bấm tên mẫu = đặt vào sân (không mở ô đổi tên); món mới mang tên ngắn', a['items']==['Nhà hơi liên hoàn - UDIKA'] and a['sel'] and not a['ren'] and k=='Nhà hơi liên hoàn - UDIKA', [k,a])
   check('Bảng chọn vật 1 hàng trên điện thoại: tên · ⟲ · ⧉ · 🗑 · ⚙ · ⋯ · ✕', a['rows']==1 and a['h']<=52 and a['txt']==['⟲','⧉','🗑','⚙','⋯','✕'], a)
   pg.click('#seltool [data-udxselm]'); pg.wait_for_timeout(100)
   a=pg.evaluate("()=>{ const m=document.querySelector('#seltool .udxselm'); const r=m.getBoundingClientRect(); return {vis:!m.hidden&&r.height>0,acts:[...m.querySelectorAll('button')].map(b=>b.dataset.act)}; }")
@@ -100,7 +100,7 @@ with sync_playwright() as p:
   ctx=b.new_context(viewport={'width':1400,'height':900}); pg=ctx.new_page(); errs=[]; pg.on('pageerror',lambda e:errs.append(str(e))); route(pg)
   pg.goto('file://'+R+'/index.html'); pg.wait_for_timeout(1500)
   a=pg.evaluate("""()=>{ const ks=Object.keys(UDX_SHORT).filter(k=>M3[k]); const vis=Object.keys(M3).filter(k=>!M3[k].alias&&!k.endsWith('__v2')&&!M3[k].pending&&!M3[k].pendingNew&&!M3[k].custom);
-    const L=vis.map(k=>M3[k].n.length).sort((a,b)=>a-b), dup={}; vis.forEach(k=>{ const n=norm(M3[k].n); (dup[n]=dup[n]||[]).push(k); });
+    const nb=k=>(M3[k].n||'').replace(/\s*-\s*UDIKA\s*$/,''); const L=vis.map(k=>nb(k).length).sort((a,b)=>a-b), dup={}; vis.forEach(k=>{ const n=norm(nb(k)); (dup[n]=dup[n]||[]).push(k); });
     return {n:ks.length,long:ks.filter(k=>UDX_LONG[k]&&UDX_LONG[k]!==M3[k].n).length,med:L[Math.floor(L.length/2)],max:L[L.length-1],over40:L.filter(x=>x>40).length,dups:Object.values(dup).filter(x=>x.length>1).slice(0,5),
       key:M3.kt_obstacle14.n,longName:UDX_LONG.kt_obstacle14,user:M3.ud_airstool_set.n+' | '+M3.ud_stickball_tower.n}; }""")
   check('KD-033: tên mẫu trong kho ngắn gọn (trung vị ≤ 24 ký tự, không tên nào > 40), tên cũ giữ lại', a['n']>=550 and a['long']>=550 and a['med']<=24 and a['over40']==0, a)
@@ -112,7 +112,7 @@ with sync_playwright() as p:
   a=pg.evaluate("""()=>{ const k='kt_obstacle14'; const r1=udxLibRename(k,'Nhà hơi liên hoàn xanh cam','anh đổi'); const n1=M3[k].n; udxApplyLibNames(); const n1b=M3[k].n;
      const r2=udxLibRename(k,UDX_LONG[k],'khôi phục'); const n2=M3[k].n; const r3=udxLibRename(k,UDX_SHORT[k][0],'về tên ngắn'); const n3=M3[k].n, lm3=(LM[k]||{}).name;
      return {r1,n1,n1b,n2,n3,lm3,old:(LM[k]||{}).oldNames||[]}; }""")
-  check('Tên anh tự đổi trong kho được ưu tiên hơn tên ngắn; dùng lại được tên dài cũ; về tên ngắn thì kho không lưu tên riêng', a['n1']=='Nhà hơi liên hoàn xanh cam' and a['n1b']==a['n1'] and a['n2'].startswith('Nhà hơi liên hoàn (14') and a['n3']=='Nhà hơi liên hoàn' and not a['lm3'], a)
+  check('Tên anh tự đổi trong kho được ưu tiên hơn tên ngắn; dùng lại được tên dài cũ; về tên ngắn thì kho không lưu tên riêng', a['n1']=='Nhà hơi liên hoàn xanh cam' and a['n1b']==a['n1'] and a['n2'].startswith('Nhà hơi liên hoàn (14') and a['n3']=='Nhà hơi liên hoàn - UDIKA' and not a['lm3'], a)
   a=pg.evaluate("""()=>{ const it={id:'t66old',name:'Nhà hơi liên hoàn (14×3,5×4,5 m)',spec:'',qty:1,unit:'cái',calc:'fixed',area:'Chung',model:'kt_obstacle14',owner:'',note:'',done:false,src:'',place:{mode:'day',inst:[{x:0,z:0}]}};
      S.items.push(it); save(); const id=S.cur; applyProject(id); return S.items.find(i=>i.id==='t66old').name; }""")
   check('Dự án cũ giữ nguyên tên món đã đặt (chỉ tên trong kho đổi, không đổi Asset ID)', a=='Nhà hơi liên hoàn (14×3,5×4,5 m)' and pg.evaluate("()=>!!M3.kt_obstacle14&&S.items.find(i=>i.id==='t66old').model==='kt_obstacle14'"), a)

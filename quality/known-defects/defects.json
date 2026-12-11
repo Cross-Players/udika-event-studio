@@ -419,5 +419,14 @@
   ],
   "quy_tac": "Khung chọn vật có nút ⧉⁺ Copy nhiều → bảng số cột (ngang) × số hàng (dọc), phía (phải/trái, dưới/trên), khoảng cách ngang/dọc (m) → tạo dãy hoặc lưới bản sao (tôn trọng giới hạn MAXI=24/loại). Phím mũi tên nhích vật đang chọn (Shift = bước lớn), [ ] xoay 15°; giữ Ctrl+Z/Y hoàn tác, Ctrl+D nhân bản. Không đổi mô hình, dùng lại it.place.inst.",
   "test": "t71"
+ },
+ {
+  "id": "KD-039",
+  "ten": "Tên mẫu trong kho chưa gắn thương hiệu UDIKA và còn lẫn tên đơn vị khác / mã sản phẩm nhà sản xuất – không phù hợp bản thương mại khách hàng xem",
+  "vi_du": [
+   "11/12 06:58 anh: \"đặt tên tất cả đều là UDIKA nhé đừng có tên là các đơn vị khác. Ví dụ: Bi lắc người - UDIKA\""
+  ],
+  "quy_tac": "brand41 (chạy khi tải): tên hiển thị cho khách (UDX_SHORT[k][0] + M3[k].n) BỎ tên đơn vị khác (Mai Sơn, Channal, Kuoye, Winway, Thùy Linh, Diamond…) và mã NSX (CHSP/SP/OB/T7…), rồi gắn hậu tố ' - UDIKA'. Link nguồn/đối chiếu trong UDX_QA.ref và audit/ GIỮ NGUYÊN (hồ sơ truy xuất nội bộ, ⚙ Đầy đủ, khách không thấy). Từ khoá tìm kiếm (kw) giữ nguyên để vẫn tìm bằng tên cũ. Kiểm tra độ dài tên (KD-033) đo phần mô tả, bỏ hậu tố ' - UDIKA'.",
+  "test": "t66"
  }
 ]

@@ -70,3 +70,8 @@ Các bước bắt buộc:
 - Copy nhiều: `udxArrayAdd({cols,rows,gapX,gapZ,leftX,upZ})` + nút `data-act="udxArray"` trong khung chọn; phím mũi tên nhích vật, [ ] xoay. Giới hạn MAXI=24/loại.
 - Chống copy: dòng bản quyền đầu `index.html` (giữ qua mọi lần build vì nằm trước mốc ĐỢT) + `__udxGuard`. Không khoá tuyệt đối được (app chạy trình duyệt) – nói rõ với anh, cần obfuscate khi triển khai.
 - Kiểm thử thêm t69 (sửa theo bảng), t70 (chống copy), t71 (copy nhiều) vào gate.
+
+## Đợt 41 (11/12 06:58) – thương hiệu UDIKA cho mọi tên hiển thị
+- brand41 (chạy lúc tải, trước e.js): tên hiển thị (UDX_SHORT[k][0] + M3[k].n) bỏ tên đơn vị khác + mã NSX, gắn hậu tố ' - UDIKA'. Dùng window.udxBrand41(name) cho tên thêm sau. Regex ký tự `[–;,\-]` phải để `-` cuối lớp (tránh "Range out of order"). KD-039, test t66 (đo độ dài bỏ ' - UDIKA').
+- GIỮ link nguồn/đối chiếu trong UDX_QA.ref + audit/ (hồ sơ truy xuất nội bộ). Giữ kw để tìm theo tên cũ.
+- CHƯA làm (chờ anh quyết): "duyệt toàn bộ cho khách xem" – đã thử thấy đụng quy tắc kho chính thức (mặc định chỉ hiện mẫu đã so ảnh thật, UDX_PHOTO_VERIFIED) và phát hiện mẫu còn lỗi thật (arch2_win/grow khối lơ lửng, hippo4 trụ đầu phẳng, tiger/clear thiếu ảnh). Đã đo liền khối bổ sung 23 mẫu sạch vào quality/reports/lien-khoi-do-hoi-20261211-0710.json để sẵn sàng duyệt khi anh đồng ý mở rộng kho chính thức.
