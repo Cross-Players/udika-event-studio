@@ -1,3 +1,9 @@
+## 2026.12.11-1520 – Đợt 44c: thay thế mẫu + menu chuột phải (GĐ1 đặc tả)
+
+- **Thay thế mẫu** (⇄ Đổi mẫu): đổi vật sang mẫu khác trong kho (có ô tìm kiếm), **giữ nguyên vị trí, góc, kích thước**. Nút trong khung chọn + trong menu chuột phải.
+- **Menu chuột phải theo ngữ cảnh**: chỉ bật lệnh phù hợp vùng chọn — 1 vật (Nhân bản / Copy nhiều / Đổi mẫu / Xoá), nhiều vật (thêm Gom nhóm / Căn trái–phải / Dàn đều), trống (Thêm từ thư viện). Lớp chống-copy vẫn chặn menu mặc định của trình duyệt.
+- Nghiệm thu t74: 8/8 ĐẠT.
+
 ## 2026.12.11-1500 – Đợt 44b: căn chỉnh 9 kiểu + dàn đều 2 trục (GĐ1 đặc tả)
 
 - Khung chọn nhiều ⚙ thêm: **Căn mép trái/phải, giữa X; mép trên/dưới, giữa Z** và **Dàn đều X / Z** (hàm udxAlignSel). Căn theo mép bao hoặc theo tâm.

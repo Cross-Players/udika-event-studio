@@ -11869,6 +11869,59 @@ document.addEventListener('keydown',function(e){ const el=$('#seltool'); if(!el|
 
 })();
 
+/* ===================== ĐỢT 44 – THAY THẾ MẪU (đổi mẫu giữ vị trí/góc/kích thước) ===================== */
+function udxReplaceModel(newKey, itemId){ const it=S.items.find(i=>i.id===itemId); if(!it||!M3[newKey]) return false;
+  const oldName=it.name; it.model=newKey; it.name=M3[newKey].n;
+  try{ save(); }catch(_){} try{ scheduleBuild(true); }catch(_){} try{ refreshSel(); }catch(_){}
+  try{ udxToast('Đã đổi mẫu: '+oldName+' → '+M3[newKey].n); }catch(_){} return true; }
+window.udxReplaceModel=udxReplaceModel;
+function udxReplaceDialog(){ const it=(typeof selItem==='function')&&selItem(); if(!it){ return; }
+  const cur=modelOf(it), esc=s=>String(s||'').replace(/[<>&]/g,'');
+  const list=Object.keys(M3).filter(k=>(typeof udxOfficial==='function'&&udxOfficial(k))&&!(M3[k].alias||M3[k].hiddenReason));
+  modal(`<h2>⇄ Đổi mẫu vật thể</h2>
+    <p class="note">Chọn mẫu khác thay cho "<b>${esc(it.name)}</b>" — giữ nguyên vị trí, góc, kích thước. ${it.place?it.place.inst.length:1} vật sẽ đổi mẫu.</p>
+    <input id="rpSearch" placeholder="🔎 Tìm mẫu theo tên…" style="width:100%;padding:9px;margin-bottom:8px;box-sizing:border-box">
+    <div id="rpList" style="max-height:46vh;overflow:auto;display:grid;grid-template-columns:1fr 1fr;gap:6px"></div>
+    <div class="btns"><button class="btn" data-act="closemodal">Huỷ</button></div>`);
+  const render=(q)=>{ const el=document.getElementById('rpList'); if(!el) return; const nq=(q||'').toLowerCase().trim();
+    const items=list.map(k=>({k,n:M3[k].n||k})).filter(o=>!nq||o.n.toLowerCase().includes(nq)||o.k.toLowerCase().includes(nq)).slice(0,120);
+    el.innerHTML=items.map(o=>`<button class="btn" data-rpk="${o.k}" style="text-align:left;font-size:12.5px;padding:7px 9px;${o.k===cur?'outline:2px solid #1e8e3e':''}">${esc(o.n)}</button>`).join('')||'<p class="note">Không thấy mẫu phù hợp.</p>'; };
+  setTimeout(()=>{ render(''); const s=document.getElementById('rpSearch'); if(s){ s.focus(); s.addEventListener('input',()=>render(s.value)); } },30); }
+window.udxReplaceDialog=udxReplaceDialog;
+document.addEventListener('click',function(e){ const b=e.target.closest&&e.target.closest('[data-rpk],[data-act="udxReplace"]'); if(!b) return; e.preventDefault(); e.stopImmediatePropagation();
+  if(b.dataset.act==='udxReplace'){ udxReplaceDialog(); return; }
+  const it=(typeof selItem==='function')&&selItem(); if(it&&b.dataset.rpk){ udxReplaceModel(b.dataset.rpk, it.id); const m=document.querySelector('.modal'); if(m) m.remove(); } },true);
+/* nút ⇄ Đổi mẫu, đặt cạnh nút Copy nhiều trong khung chọn vật */
+if(typeof udxSelExtras==='function') udxSelExtras=(function(_e){ return function(){ const r=_e.apply(this,arguments); try{ const el=document.querySelector('#seltool'); if(!el||el.hidden) return r; const it=(typeof selItem==='function')&&selItem(); if(!it||!it.place) return r;
+  const r1=el.querySelector('.r1'); if(r1&&!r1.querySelector('[data-act="udxReplace"]')){ const nb=document.createElement('button'); nb.dataset.act='udxReplace'; nb.textContent='⇄ Đổi mẫu'; nb.title='Đổi sang mẫu khác, giữ vị trí/góc/kích thước';
+    const arr=r1.querySelector('[data-act="udxArray"]'); if(arr) arr.insertAdjacentElement('afterend',nb); else r1.appendChild(nb); } }catch(_){} return r; }; })(udxSelExtras);
+
+/* ===================== ĐỢT 44 – MENU CHUỘT PHẢI THEO NGỮ CẢNH (spec Phần 08) =====================
+   Chỉ bật lệnh phù hợp với vùng chọn; tái dùng các handler data-act sẵn có. Lớp chống-copy chỉ chặn menu mặc định của trình duyệt (không chặn lan truyền) nên menu này vẫn hiện. */
+(function(){ if(window.__udxCtx44) return; window.__udxCtx44=1;
+  function close(){ var m=document.getElementById('udxCtx'); if(m) m.remove(); }
+  document.addEventListener('click',close); document.addEventListener('scroll',close,true); window.addEventListener('blur',close);
+  document.addEventListener('keydown',function(e){ if(e.key==='Escape') close(); });
+  function hasSel(){ return !!(typeof R!=='undefined'&&R&&((R.sel&&R.sel.id!==undefined)||(R.multi&&R.multi.length))); }
+  function isMulti(){ return !!(typeof R!=='undefined'&&R&&R.multi&&R.multi.length>1); }
+  function fire(act){ var b=document.createElement('button'); b.dataset.act=act; b.style.display='none'; document.body.appendChild(b); b.click(); setTimeout(function(){ b.remove(); },0); }
+  function fireMx3(m){ var b=document.createElement('button'); b.dataset.mx3=m; b.style.display='none'; document.body.appendChild(b); b.click(); setTimeout(function(){ b.remove(); },0); }
+  function show(x,y){ close(); var sel=hasSel(), m=isMulti(), items=[];
+    if(sel){ items.push(['⧉ Nhân bản',function(){fire('seldup');}]); items.push(['⧉⁺ Copy nhiều…',function(){fire('udxArray');}]); items.push(['⇄ Đổi mẫu…',function(){fire('udxReplace');}]);
+      if(m){ items.push(['⛓ Gom nhóm',function(){fire('selgroup');}]); items.push(['⬅ Căn trái',function(){fireMx3('lx');}]); items.push(['➡ Căn phải',function(){fireMx3('rx');}]); items.push(['⇹ Dàn đều X',function(){fireMx3('dx');}]); }
+      items.push(['SEP']); items.push(['🗑 Xoá',function(){fire('seldel');}]);
+    } else { items.push(['➕ Thêm từ thư viện',function(){ try{ S.tab='lib'; saveUI(); render(); }catch(_){} }]); }
+    var el=document.createElement('div'); el.id='udxCtx';
+    el.style.cssText='position:fixed;z-index:99999;background:#fff;color:#222;border:1px solid #ccd;border-radius:9px;box-shadow:0 8px 30px rgba(0,0,0,.22);padding:5px;min-width:186px;font-size:14px;user-select:none';
+    items.forEach(function(it){ if(it[0]==='SEP'){ var s=document.createElement('div'); s.style.cssText='height:1px;background:#eee;margin:4px 6px'; el.appendChild(s); return; }
+      var d=document.createElement('div'); d.textContent=it[0]; d.style.cssText='padding:8px 13px;border-radius:6px;cursor:pointer;white-space:nowrap';
+      d.addEventListener('mouseenter',function(){ d.style.background='#eef3ff'; }); d.addEventListener('mouseleave',function(){ d.style.background=''; });
+      d.addEventListener('click',function(ev){ ev.stopPropagation(); close(); try{ it[1](); }catch(_){} }); el.appendChild(d); });
+    document.body.appendChild(el); var r=el.getBoundingClientRect(); el.style.left=Math.min(x,innerWidth-r.width-8)+'px'; el.style.top=Math.min(y,innerHeight-r.height-8)+'px'; }
+  window.udxCtxShow=show;
+  document.addEventListener('contextmenu',function(e){ try{ if(typeof R==='undefined'||!R||!R.renderer) return; if(e.target!==R.renderer.domElement) return; e.preventDefault(); show(e.clientX,e.clientY); }catch(_){} });
+})();
+
 /* ===================== ĐỢT 41 (11/12 07:50) – MỞ RỘNG KHO CHÍNH THỨC + LOẠI MẪU KHÔNG ĐÚNG QUY CÁCH
    Anh 07:44 (A): mở rộng kho chính thức cho khách thấy cả thư viện; sửa mẫu lỗi trước rồi duyệt; cổng kiểm định vẫn đảm bảo không khối rời/lơ lửng/cạnh sắc.
    Anh 07:50: những sản phẩm đồ hơi KHÔNG đúng quy cách thì LOẠI; các mẫu đạt chuẩn (như ảnh) là chuẩn để rà soát.
