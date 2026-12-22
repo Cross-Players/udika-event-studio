@@ -46,7 +46,7 @@ input[type=range]{width:100%;height:32px;accent-color:var(--pen)}
 <h2>Tranh mẫu</h2><div id="samples"></div>
 <button id="bfix">Chỉnh lại nét, chân và mắt</button></section>
 <section><h2>Hướng con vật</h2>
-<div class="row"><button id="fL">Quay mặt sang trái</button><button id="fR">Quay mặt sang phải</button><button id="bflip">Đầu ở phía kia</button></div>
+<div class="row"><button id="fL">Quay mặt sang trái</button><button id="fR">Quay mặt sang phải</button><button id="bflip">Đầu ở phía kia</button><button id="bfront">Đi về phía người xem</button></div>
 <div class="row" id="oview"></div>
 <div class="sl"><label for="view3">Xoay góc nhìn<input id="view3" type="range" min="-180" max="180"></label>
 <label for="tilt">Chỉnh nghiêng<input id="tilt" type="range" min="-45" max="45"></label></div>
@@ -70,12 +70,15 @@ dialog>div{display:grid;gap:12px}dialog canvas{width:100%;background:#fff;border
 <dialog id="ddraw" aria-labelledby="td"><div><h2 id="td">Vẽ con vật của bạn</h2><p class="note">Vẽ đường viền khép kín, có chân ở phía dưới và một chấm làm mắt.</p>
 <canvas id="pad" width="900" height="640"></canvas>
 <div class="row"><button id="pundo">Hoàn tác</button><button id="pclear">Xóa hết</button><button id="pclose">Đóng</button><button id="pok" class="go">Cho sống dậy</button></div></div></dialog>
-<dialog id="dfix" aria-labelledby="tf"><div><h2 id="tf">Máy đang nhìn thấy con vật thế này</h2><p class="note">Xanh là thân, cam là chân, tím là đầu, đuôi hoặc tai, chấm đỏ là mắt.</p>
+<style>#fix{width:auto!important;max-width:100%;max-height:38vh;justify-self:center}#dfix .row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}#dfix .row button{padding:6px 4px;font-size:14px}#fok{position:sticky;bottom:0;z-index:1}#ftip{padding:10px 12px;border-radius:10px;background:var(--soft);opacity:1;font-size:15px}#ftip.bad{background:#b3261e;color:#fff}</style>
+<dialog id="dfix" aria-labelledby="tf"><div><h2 id="tf">Kiểm tra tranh trước khi biến hình</h2>
+<p class="note" id="ftip" role="status"></p>
 <canvas id="fix"></canvas>
-<div class="row"><button id="fcrop" aria-pressed="false">Kéo khung quanh con vật</button><button id="feye" aria-pressed="true">Chạm để đặt mắt</button><button id="freset">Về ban đầu</button></div>
-<label for="gap">Nối nét hở<input id="gap" type="range" min="0" max="16"></label>
-<label for="sen">Độ nhạy nét mờ<input id="sen" type="range" min="4" max="40"></label>
-<button id="fok" class="go">Xong</button></div></dialog>
+<div class="row"><button id="xl">Xoay trái</button><button id="xr">Xoay phải</button><button id="fcrop">Khoanh vùng</button><button id="feye">Đặt mắt</button><button id="fpen">Tô nối nét</button><button id="fera">Tẩy</button><button id="fundo">Hoàn tác</button><button id="fdone">Ảnh khác</button></div>
+<div class="nm"><input id="name2" list="names" type="text" autocomplete="off" maxlength="40" placeholder="Đây là con gì?" aria-label="Đây là con gì?" enterkeyhint="done"></div>
+<button id="fok" class="go">Cho sống dậy</button>
+<details><summary>Chỉnh nâng cao</summary><div class="sl"><label for="gap">Nối nét hở<input id="gap" type="range" min="0" max="20"></label>
+<label for="sen">Độ nhạy nét mờ<input id="sen" type="range" min="4" max="40"></label><button id="freset">Về ban đầu</button></div></details></div></dialog>
 
 <script>
 {
@@ -151,7 +154,8 @@ octopus|Bạch tuộc|bạch tuộc,mực,sứa,octopus,squid|.62 .18 .34|.88 .4
 crab|Cua|cua,tôm,crab,shrimp|.74 .14 .05|.96 .36 .14|0|1|walk|desert|0`.split('\n').map(l=>{const a=l.split('|');return{k:a[0],n:a[1],al:a[2].split(','),sk:['sp:'+a[0],a[1],a[3].split(' ').map(Number),a[4].split(' ').map(Number),+a[5],+a[6]],mode:a[7],scene:a[8],fur:+a[9],fl:a[10]||''}}),
 SCENE=[['desert','Sa mạc'],['grass','Đồng cỏ'],['snow','Tuyết'],['sea','Dưới biển']],
 RATIO=[['9:16','Dọc 9:16',720,1280],['1:1','Vuông',960,960],['16:9','Ngang 16:9',1280,720]];
-const S={skin:'camel',mode:'walk',scene:'desert',ratio:'9:16',fur:38,fat:85,spd:90,card:true,flip:false,face:0,view:0,tilt:0,name:'',sp:'',gap:0,sen:14,crop:null,eye:null};
+const S={skin:'camel',mode:'walk',scene:'desert',ratio:'9:16',fur:38,fat:85,spd:90,card:true,flip:false,face:0,view:0,tilt:0,name:'',sp:'',gap:0,sen:14,crop:null,eye:null,pen:[],front:null};
+const isFront=()=>S.front??!!A?.frontal;
 const skinOf=k=>SKIN.find(q=>q[0]===k)||SPEC.find(q=>q.sk[0]===k)?.sk||SKIN[0],specOf=()=>SPEC.find(q=>q.k===S.sp);
 /* ---------- tranh mẫu ---------- */
 const DOO=[
@@ -164,7 +168,18 @@ function findSpec(t){t=t.normalize('NFC').toLowerCase().trim().replace(/^con\s+/
  for(const f of [x=>x,plain]){const q=` ${f(t)} `;for(const o of SPEC)for(const a of o.al)if(q.includes(` ${f(a)} `)&&a.length>bl){best=o;bl=a.length}if(best)return best}return null}
 function doodle(d,w=960){const k=w/480,c=mk(w,w*2/3),x=c.getContext('2d');x.fillStyle='#fbfaf6';x.fillRect(0,0,c.width,c.height);x.scale(k,k);x.lineWidth=3;x.lineCap=x.lineJoin='round';x.strokeStyle=x.fillStyle='#1c1c24';x.stroke(new Path2D(d.p));for(const e of d.e){x.beginPath();x.arc(...e,0,7);x.fill()}return c}
 /* ---------- nhận nét ---------- */
-const LONG=440;let src=null,A=null;
+const LONG=440;
+// nét mảnh = chỗ tối hẹp so với nền ngay cạnh, nên bóng đổ và nếp gấp không bị tính là nét
+function lineInk(sw,sh,cr,w,h){
+ const k=Math.min(1,1000/Math.max(sw,sh)),W=Math.round(sw*k),H=Math.round(sh*k),c=mk(W,H),x=c.getContext('2d',{willReadFrequently:true});x.imageSmoothingQuality='high';x.drawImage(src,-src.width*cr[0]*k,-src.height*cr[1]*k,src.width*k,src.height*k);
+ const px=x.getImageData(0,0,W,H).data,N=W*H,g=new Float32Array(N);for(let i=0;i<N;i++){const r=px[i*4],G=px[i*4+1],b=px[i*4+2];g[i]=.3*r+.59*G+.11*b-.25*(Math.max(r,G,b)-Math.min(r,G,b))}
+ const q=boxMean(g,W,H,1),R=Math.max(3,Math.round(Math.max(W,H)*.0075));
+ const ext=(a,f)=>{const t=new Float32Array(N),o=new Float32Array(N);for(let y=0;y<H;y++)for(let x=0;x<W;x++){let v=a[y*W+x];for(let j=Math.max(0,x-R),e=Math.min(W-1,x+R);j<=e;j++)v=f(v,a[y*W+j]);t[y*W+x]=v}for(let y=0;y<H;y++)for(let x=0;x<W;x++){let v=t[y*W+x];for(let j=Math.max(0,y-R),e=Math.min(H-1,y+R);j<=e;j++)v=f(v,t[j*W+x]);o[y*W+x]=v}return o};
+ const cl=ext(ext(q,(a,b)=>a>b?a:b),(a,b)=>a<b?a:b),th=new Float32Array(N);for(let i=0;i<N;i++)th[i]=(cl[i]-q[i])*170/Math.max(60,cl[i]);
+ const sm=[];for(let i=0;i<N;i+=37)sm.push(th[i]);sm.sort((a,b)=>a-b);const noise=sm[(sm.length*.8)|0],lo=Math.max(S.sen*.42,noise*1.9),hi=lo*1.75,m=new Uint8Array(N);for(let i=0;i<N;i++)m[i]=th[i]>lo?1:0;
+ const o=new Uint8Array(w*h),L=Math.max(W,H);for(const c of comps(m,W,H).out){let pk=0;for(const i of c.px)if(th[i]>pk)pk=th[i];const e=Math.max(c.x1-c.x0,c.y1-c.y0);if(pk<hi||(e<L*.016&&pk<hi*1.7)||c.n<5)continue;for(const i of c.px)o[Math.min(h-1,((i/W|0)*h/H)|0)*w+Math.min(w-1,((i%W)*w/W)|0)]=1}
+ return o}
+let src=null,A=null;
 function dist(inside,w,h){ // khoảng cách chamfer tới ô không thuộc vùng
  const d=new Float32Array(w*h),D=1.4142;for(let i=0;i<d.length;i++)d[i]=inside[i]?1e6:0;
  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=y*w+x;if(!d[i])continue;let v=d[i];v=Math.min(v,x?d[i-1]+1:1,y?d[i-w]+1:1,x&&y?d[i-w-1]+D:1,y&&x<w-1?d[i-w+1]+D:1);d[i]=v}
@@ -184,6 +199,7 @@ function comps(m,w,h,eight=true){const L=new Int32Array(w*h),out=[],st=[];
   c.n=c.px.length;c.cx=c.sx/c.n;c.cy=c.sy/c.n}
  return{L,out}}
 const big=a=>a.reduce((m,c)=>!m||c.n>m.n?c:m,null);
+const b0=c=>Math.max(c.x1-c.x0,c.y1-c.y0);
 function boxMean(g,w,h,r){const I=new Float64Array((w+1)*(h+1)),o=new Float32Array(w*h);
  for(let y=0;y<h;y++){let s=0;for(let x=0;x<w;x++){s+=g[y*w+x];I[(y+1)*(w+1)+x+1]=I[y*(w+1)+x+1]+s}}
  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const a=Math.max(0,x-r),b=Math.min(w,x+r+1),c=Math.max(0,y-r),d=Math.min(h,y+r+1);o[y*w+x]=(I[d*(w+1)+b]-I[c*(w+1)+b]-I[d*(w+1)+a]+I[c*(w+1)+a])/((b-a)*(d-c))}return o}
@@ -195,9 +211,9 @@ function analyse(){
  const cv=mk(w,h),cx=cv.getContext('2d',{willReadFrequently:true});cx.imageSmoothingQuality='high';cx.drawImage(t,0,0,w,h);
  const px=cx.getImageData(0,0,w,h).data,N=w*h,g=new Float32Array(N),sat=new Float32Array(N);
  for(let i=0;i<N;i++){const r=px[i*4],G=px[i*4+1],b=px[i*4+2],M=Math.max(r,G,b),m=Math.min(r,G,b);sat[i]=M-m;g[i]=.3*r+.59*G+.11*b-.45*sat[i]}
- const mean=boxMean(g,w,h,16),ink=new Uint8Array(N);for(let i=0;i<N;i++)ink[i]=g[i]<mean[i]-S.sen?1:0;
+ const ink=lineInk(sw,sh,cr,w,h),mean=boxMean(g,w,h,16);for(let i=0;i<N;i++)if(g[i]<mean[i]-34)ink[i]=1;
  // tờ giấy: vùng sáng, ít màu, lớn nhất
- const srt=Float32Array.from(g).sort(),hi=srt[(N*.93)|0],paper=new Uint8Array(N);for(let i=0;i<N;i++)paper[i]=g[i]>hi-58&&sat[i]<62?1:0;
+ const srt=Float32Array.from(g).sort(),hi=srt[(N*.93)|0],paper=new Uint8Array(N);for(let i=0;i<N;i++)paper[i]=g[i]>hi*.5&&sat[i]<62?1:0;
  const pc=big(comps(paper,w,h,false).out),out=new Uint8Array(N);
  if(pc&&pc.n>N*.12){const pm=new Uint8Array(N);for(const i of pc.px)pm[i]=1;
   const near=edgeDist(pm,w,h),grown=new Uint8Array(N);for(let i=0;i<N;i++)grown[i]=near[i]<7?1:0;
@@ -207,15 +223,24 @@ function analyse(){
  function edgeOnly(G,x,y,w,h){ // sát mép ảnh nhưng vẫn là giấy
   for(let q=-13;q<=13;q+=3){const X=clamp(x+q,0,w-1),Y=clamp(y+q,0,h-1);if(!G[y*w+X]||!G[Y*w+x])return false}return true}
  for(let i=0;i<N;i++)if(out[i])ink[i]=0;
+ // nét người dùng vẽ thêm hoặc xóa
+ for(const st of S.pen){const c=mk(w,h),x=c.getContext('2d',{willReadFrequently:true});x.lineWidth=st.e?13:2.6;x.lineCap=x.lineJoin='round';x.beginPath();st.p.forEach((q,i)=>{const X=(q[0]-cr[0])/(cr[2]-cr[0])*w,Y=(q[1]-cr[1])/(cr[3]-cr[1])*h;i?x.lineTo(X,Y):x.moveTo(X,Y);if(st.p.length<2)x.lineTo(X+.1,Y)});x.stroke();const d=x.getImageData(0,0,w,h).data;for(let i=0;i<N;i++)if(d[i*4+3]>90){ink[i]=st.e?0:1;if(!st.e)out[i]=0}}
+ // khung viền giấy bao quanh cả bức tranh thì bỏ
+ {const all=comps(ink,w,h).out,o=all.find(c=>c.x1-c.x0>w*.86&&c.y1-c.y0>h*.86&&c.n<(w+h)*9);if(o&&all.some(c=>c!==o&&c.n>w*.25))for(const i of o.px)ink[i]=0}
  // thử nối nét hở với bán kính tăng dần
  const di=edgeDist(ink,w,h),tryR=r=>{const wall=new Uint8Array(N);for(let i=0;i<N;i++)wall[i]=di[i]<=r?1:0;
   const free=inv(wall),c=comps(free,w,h,false),ext=new Uint8Array(N);
   for(const q of c.out){let e=q.x0===0||q.y0===0||q.x1===w-1||q.y1===h-1;if(!e)for(let j=0;j<q.px.length;j+=3)if(out[q.px[j]]){e=true;break}if(e)for(const i of q.px)ext[i]=1}
   for(let i=0;i<N;i++)if(out[i])ext[i]=1;
-  const de=edgeDist(ext,w,h),m=new Uint8Array(N);for(let i=0;i<N;i++)m[i]=de[i]>r+.5||ink[i]?1:0;const b=big(comps(m,w,h).out);return{b,r}};
- let best=null;if(S.gap>0)best=tryR(S.gap);else{const all=[.5,1.5,2.5,4,6,8.5,11].map(tryR).filter(a=>a.b),mx=Math.max(0,...all.map(a=>a.b.n));best=all.find(a=>a.b.n>mx*.6)}
+  const de=edgeDist(ext,w,h),m=new Uint8Array(N);for(let i=0;i<N;i++)m[i]=de[i]>r+.5||ink[i]?1:0;const cs=comps(m,w,h).out,b=big(cs);return{b,r,cs}};
+ let best=null;if(S.gap>0)best=tryR(S.gap);else{const all=[.5,1.5,2.5,4,6,8.5,11,14,18].map(tryR).filter(a=>a.b),mx=Math.max(0,...all.map(a=>a.b.n));best=all.find(a=>a.b.n>mx*.91)}
  if(!best||!best.b||best.b.n<N*.012)return null;
  const mask=new Uint8Array(N);for(const i of best.b.px)mask[i]=1;
+ // tay chân vẽ tách rời: lấp phần hở của riêng nó rồi nối vào thân
+ for(const c of best.cs){if(c===best.b||c.n<best.b.n*.006)continue;const lm=new Uint8Array(N);for(const i of c.px)lm[i]=1;const dl=edgeDist(lm,w,h),wl=new Uint8Array(N),rr=16;for(let i=0;i<N;i++)wl[i]=dl[i]>rr?1:0;const back=edgeDist(wl,w,h),dm0=edgeDist(mask,w,h);let mn=1e9;for(const i of c.px)mn=Math.min(mn,dm0[i]);
+  if(mn>Math.max(b0(best.b)*.075,12))continue;for(let i=0;i<N;i++)if(back[i]>rr+.5&&!out[i])mask[i]=1;
+  let sx=0,sy=0,n=0;for(const i of c.px)if(dm0[i]<mn+5){sx+=i%w;sy+=(i/w)|0;n++}sx/=n;sy/=n;let tx=sx,ty=sy,bd=1e9;for(const i of best.b.px){const d=Math.hypot(i%w-sx,((i/w)|0)-sy);if(d<bd){bd=d;tx=i%w;ty=(i/w)|0}}
+  const hw=Math.max(4,Math.min(12,Math.min(c.x1-c.x0,c.y1-c.y0)*.3));for(let y=Math.floor(Math.min(sy,ty)-hw);y<=Math.max(sy,ty)+hw;y++)for(let x=Math.floor(Math.min(sx,tx)-hw);x<=Math.max(sx,tx)+hw;x++){if(x<0||y<0||x>=w||y>=h)continue;const q=clamp(((x-sx)*(tx-sx)+(y-sy)*(ty-sy))/(bd*bd||1),0,1);if(Math.hypot(x-sx-q*(tx-sx),y-sy-q*(ty-sy))<hw)mask[y*w+x]=1}}
  // làm dày những nét đơn (đuôi, râu)
  let d0=dist(mask,w,h),core=new Uint8Array(N);for(let i=0;i<N;i++)core[i]=d0[i]>3?1:0;let dc=edgeDist(core,w,h);const thin=new Uint8Array(N);for(let i=0;i<N;i++)thin[i]=mask[i]&&dc[i]>5?1:0;const dt=edgeDist(thin,w,h);for(let i=0;i<N;i++)if(dt[i]<2.6)mask[i]=1;
  d0=dist(mask,w,h);let M=0;for(const v of d0)M=Math.max(M,v);
@@ -224,9 +249,9 @@ function analyse(){
  let edge=2;for(;edge<16;edge++){let a=0,n=0;for(let i=0;i<N;i++)if(d0[i]>edge&&d0[i]<=edge+1){n++;a+=ink[i]}if(!n||a/n<.14)break}edge+=1.4;
  const det=new Uint8Array(N);for(let i=0;i<N;i++)det[i]=ink[i]&&d0[i]>edge?1:0;
  const bw=b.x1-b.x0,bh=b.y1-b.y0,size=Math.max(bw,bh);let eye=null;
- if(S.eye){eye={x:(S.eye[0]-cr[0])/(cr[2]-cr[0])*w,y:(S.eye[1]-cr[1])/(cr[3]-cr[1])*h,r:size*.012}}
+ if(S.eye&&S.eye.length){const E=S.eye.map(e=>({x:clamp((e[0]-cr[0])/(cr[2]-cr[0])*w,0,w-1),y:clamp((e[1]-cr[1])/(cr[3]-cr[1])*h,0,h-1),r:size*.015}));eye=E[0];if(E[1])eye.two=E[1]}
  else{let bs=0;const cand=[];for(const c of comps(det,w,h).out){const cw=c.x1-c.x0+1,ch=c.y1-c.y0+1,a=Math.max(cw/ch,ch/cw);if(a>1.9||Math.max(cw,ch)>size*.12||c.n<3||c.n/(cw*ch)<.35)continue;
-   const side=Math.abs((c.cx-b.x0)/bw-.5)*2,up=1-(c.cy-b.y0)/bh,s=Math.sqrt(c.n)*(.25+side)*(.35+up);const E={x:c.cx,y:c.cy,r:Math.max(cw,ch)/2};cand.push(E);if(s>bs){bs=s;eye=E}}
+   const side=Math.abs((c.cx-b.x0)/bw-.5)*2,up=1-(c.cy-b.y0)/bh,s=Math.sqrt(c.n)*(.25+side)*(.2+up)*Math.min(1,c.n/(cw*ch)*1.5)**2/a;const E={x:c.cx,y:c.cy,r:Math.max(cw,ch)/2};cand.push(E);if(s>bs){bs=s;eye=E}}
   if(eye){const t=cand.find(q=>q!==eye&&Math.abs(q.y-eye.y)<size*.05&&Math.abs(q.x-eye.x)<size*.3&&Math.abs(q.x-eye.x)>size*.05&&q.r/eye.r>.6&&q.r/eye.r<1.7);if(t)eye.two=t}}
  // tách phần nhô ra khỏi thân chính
  const R=M*.45,cm=new Uint8Array(N);for(let i=0;i<N;i++)cm[i]=d0[i]>=R?1:0;const mc=big(comps(cm,w,h).out),cc=new Uint8Array(N);for(const i of mc.px)cc[i]=1;
@@ -253,7 +278,7 @@ function analyse(){
  for(let i=0;i<N;i++)if(mask[i]&&di[i]>1.5){cw[i]=1;for(let q=0;q<3;q++)col[i*3+q]=clamp(px[i*4+q]/wb[q],0,1);cn++;if(Math.max(col[i*3],col[i*3+1],col[i*3+2])-Math.min(col[i*3],col[i*3+1],col[i*3+2])>.16)cs++}
  for(let it=0;it<14;it++){const add=[];for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){const i=y*w+x;if(cw[i])continue;let s=0,a=[0,0,0];for(const j of [i-1,i+1,i-w,i+w])if(cw[j]){s++;for(let q=0;q<3;q++)a[q]+=col[j*3+q]}if(s)add.push(i,a[0]/s,a[1]/s,a[2]/s)}for(let q=0;q<add.length;q+=4){const i=add[q];cw[i]=1;col[i*3]=add[q+1];col[i*3+1]=add[q+2];col[i*3+2]=add[q+3]}}
  const tex=new Uint8Array(N*4);for(let i=0;i<N;i++){for(let q=0;q<3;q++)tex[i*4+q]=(cw[i]?col[i*3+q]:.9)*255;tex[i*4+3]=det[i]*255}
- return{w,h,cv,d0,mask,main,kind,part,wt,parts,legs,head,eye,dir,tilt,b,tex,size,coloured:cs>cn*.18,cr}}
+ return{w,h,cv,d0,mask,main,kind,part,wt,parts,legs,head,eye,dir,tilt,b,tex,size,coloured:cs>cn*.18,cr,weak:parts.some(p=>p.far>size*.38&&p.n/p.far<8)||M<size*.05||best.b.n<bw*bh*.16,cutoff:b.x0<3||b.y0<3||b.x1>w-4||b.y1>h-4,frontal:!!(eye&&eye.two&&Math.abs((eye.x+eye.two.x)/2-(b.x0+b.x1)/2)<bw*.17)}}
 /* ---------- dựng khối 3D ---------- */
 function build(A){
  const {w,h,b,size}=A,U=2.2/size,mx=(b.x0+b.x1)/2,tl=A.tilt-S.tilt*Math.PI/180,ct=Math.cos(tl),st=Math.sin(tl),my=b.y1;
@@ -297,7 +322,7 @@ function build(A){
  const furEnd=I.length;
  // mắt thủy tinh hai bên
  let eye=null,eye2=[-9,-9];for(const e of A.eye?[A.eye.two,A.eye].filter(Boolean):[]){const [ex,ey]=T(e.x,e.y),z=zb(e.x,e.y),a=bodyAttr(e.x,e.y),r=clamp(e.r*U*1.5,.02,.07);let rr=Math.min(r,Math.max(.018,z*.45));eye=[ex,ey,rr];if(A.eye.two)eye2=T(A.eye.two.x,A.eye.two.y);
-  for(const sd of [1,-1]){const o=V.length/14,n=12;for(let i=0;i<=n;i++)for(let j=0;j<=n;j++){const t=i/n*Math.PI,p=j/n*2*Math.PI,q=[Math.sin(t)*Math.cos(p),Math.cos(t),Math.sin(t)*Math.sin(p)];V.push(ex+q[0]*rr,ey+q[1]*rr,sd*(z+rr*.1)+q[2]*rr,...q,ex,ey,a[0],a[1],a[2],a[3],0,0)}
+  for(const sd of isFront()?[1]:[1,-1]){const o=V.length/14,n=12;for(let i=0;i<=n;i++)for(let j=0;j<=n;j++){const t=i/n*Math.PI,p=j/n*2*Math.PI,q=[Math.sin(t)*Math.cos(p),Math.cos(t),Math.sin(t)*Math.sin(p)];V.push(ex+q[0]*rr,ey+q[1]*rr,sd*(z+rr*.1)+q[2]*rr,...q,ex,ey,a[0],a[1],a[2],a[3],0,0)}
    for(let i=0;i<n;i++)for(let j=0;j<n;j++){const a=o+i*(n+1)+j;I.push(a,a+1,a+n+1,a+1,a+n+2,a+n+1)}}}
  const mir=dirs().mir,CX=(W0+W1)/2;for(let i=0;i<V.length;i+=14){V[i]-=CX;V[i+8]-=CX}for(const e of [eye,eye2])if(e)e[0]-=CX;if(mir){for(let i=0;i<V.length;i+=14){V[i]*=-1;V[i+3]*=-1;V[i+8]*=-1}for(const e of [eye,eye2])if(e)e[0]*=-1;}
  const mane=A.eye?clamp((A.eye.two?1.5:1)*headR(A)*U,.10,.30):.2;
@@ -314,10 +339,16 @@ float ns(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(h
 float fbm(vec3 p){return ns(p)*.5+ns(p*2.03+7.)*.27+ns(p*4.1+3.)*.15+ns(p*8.3)*.08;}
 `;
 const DEF=`layout(location=0) in vec3 aP;layout(location=1) in vec3 aN;layout(location=2) in vec2 aU;layout(location=3) in vec4 aL;layout(location=4) in vec2 aT;
-uniform float uPh,uTime,uDir,uMode,uInf,uH,uFat,uShell,uFur,uIsEye;uniform vec3 uEye;uniform vec2 uEye2;uniform float uMane,uPat;uniform mat4 uVP;uniform vec2 uSun;uniform float uExt;
+uniform float uPh,uTime,uDir,uMode,uInf,uH,uFat,uShell,uFur,uIsEye;uniform vec3 uEye;uniform vec2 uEye2;uniform float uMane,uPat,uFront;uniform mat4 uVP;uniform vec2 uSun;uniform float uExt;
 vec2 rt(vec2 v,float a){float c=cos(a),s=sin(a);return vec2(c*v.x-s*v.y,s*v.x+c*v.y);}
 vec3 body(vec3 p,inout vec3 n){float run=uMode==1.?1.:0.;float k=aL.w,w=aL.z;
- p.z=(p.z*uFat+aT.y*uFat)*uInf;
+ p.z=(p.z*uFat+aT.y*uFat*(1.-uFront))*uInf;
+ if(uFront>.5&&uMode<3.){float hop=uMode==2.?1.:0.,ph=uPh+(k>9.&&hop<.5?k-10.:0.),am=uMode==1.?.75:.5;
+  if(k>9.){vec2 q=vec2(p.y-aL.y,p.z);q=rt(q,am*sin(ph)*w*(1.-hop*.6));p.y=aL.y+q.x+max(0.,cos(ph))*w*.05;p.z=q.y;}
+  else if(k>1.){float an=(k>2.5?.05:.22)*w*sin(uPh+(k>2.5?0.:sign(aL.x)*1.57));p.xy=aL.xy+rt(p.xy-aL.xy,an);n.xy=rt(n.xy,an);if(k<2.5)p.z+=w*.16*sin(uPh+sign(aL.x)*1.57)*uInf;}
+  float fr=k>9.?1.-w:1.;p.y+=fr*abs(sin(uPh))*.035;p.xy=vec2(0.,0.)+rt(p.xy,fr*sin(uPh)*.045);
+  if(hop>.5){float s=sin(uPh*.8);p.y*=.96+.1*s;p.x*=1.-.06*s;p.y+=max(0.,s)*.42*uH;}
+  return p;}
  if(uMode==3.){ // bơi
   float s=clamp(.5-uDir*p.x*.45,0.,1.);p.z+=sin(uPh+uDir*p.x*2.4)*.22*s*s*uInf;p.y+=.55+sin(uTime*1.3)*.06;return p;}
  if(uMode==5.){float s=clamp(.55-uDir*p.x*.4,0.,1.);p.z+=sin(uPh+uDir*p.x*4.2)*.17*(.35+s)*uInf;p.y+=max(0.,sin(uPh+uDir*p.x*4.2+1.))*.02;return p;}
@@ -380,7 +411,7 @@ void main(){vec3 n=normalize(vN),v=normalize(uCam-vP);
  o=vec4(pow(lit/(1.+lit*.16),vec3(.93)),1.);}`;
 const SVS=COM+DEF+`void main(){vec3 n=aN;vec3 p=body(aP,n);p+=n*uFur*.45*clamp(aT.x/.26,.1,1.)*uInf;vec2 s=p.xz-uSun*p.y;gl_Position=vec4(s/uExt,0.,1.);}`,SFS=COM+`out vec4 o;void main(){o=vec4(1.);}`;
 const BVS=COM+`out vec2 q;void main(){q=vec2(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.);gl_Position=vec4(q,.9999,1.);}`;
-const BFS=COM+`in vec2 q;out vec4 o;uniform vec3 uCam,uR,uUp,uF,uSunD;uniform vec2 uTan,uSun;uniform float uShift,uScene,uTime,uGo,uExt;uniform sampler2D uSh;
+const BFS=COM+`in vec2 q;out vec4 o;uniform vec3 uCam,uR,uUp,uF,uSunD;uniform vec2 uTan,uSun;uniform float uShift,uScene,uTime,uGo,uGoZ,uExt;uniform sampler2D uSh;
 float ridge(float a,float s){return ns(vec3(a*s,s,0.))*.6+ns(vec3(a*s*2.3,s,4.))*.28+ns(vec3(a*s*6.,s,9.))*.12;}
 void main(){vec3 d=normalize(uF+uR*q.x*uTan.x+uUp*(q.y-uShift)*uTan.y);float az=atan(d.x,-d.z),el=d.y;vec3 c;
  vec3 s0,s1,g0,g1,far;
@@ -395,7 +426,7 @@ void main(){vec3 d=normalize(uF+uR*q.x*uTan.x+uUp*(q.y-uShift)*uTan.y);float az=
  float r1=.015+.085*ridge(az+uGo*.006+5.,3.2),r2=.0+.055*ridge(az+uGo*.014+11.,5.);
  if(el<r1){c=mix(far,s0,.45);c*=.96+.08*ns(vec3(az*30.,el*60.,1.));}
  if(el<r2)c=mix(far,g0,.35)*(.92+.12*ns(vec3(az*40.,el*90.,3.)));
- if(el<0.){float t=-uCam.y/d.y;vec3 p=uCam+d*t;vec2 w=p.xz;w.x+=uGo;float fade=exp(-t*.055),lod=smoothstep(26.,5.,t);
+ if(el<0.){float t=-uCam.y/d.y;vec3 p=uCam+d*t;vec2 w=p.xz;w.x+=uGo;w.y+=uGoZ;float fade=exp(-t*.055),lod=smoothstep(26.,5.,t);
   float a=fbm(vec3(w*.9,0.)),b=fbm(vec3(w*5.,2.));vec3 g;
   if(uScene==0.){float rp=sin((w.x*.8+w.y*2.6+a*3.)*7.)*.5+.5;g=mix(g0,g1,.35+.45*a+.25*rp*lod*.7);g*=.86+.26*b+.10*ns(vec3(w*60.,1.))*lod;}
   else if(uScene==1.){float bl=ns(vec3(w.x*46.,w.y*11.,1.));float bl2=ns(vec3(w.x*90.+3.,w.y*20.,5.));g=mix(g0,g1,clamp(a*.7+bl*.5*lod+bl2*.2*lod-.1,0.,1.));vec2 fc=floor(w*3.);float fr=h1(vec3(fc,7.));vec2 fp=fract(w*3.)-.3-.4*vec2(h1(vec3(fc,1.)),h1(vec3(fc,2.)));if(fr>.86)g=mix(g,fr>.93?vec3(1.,.95,.9):vec3(1.,.82,.2),smoothstep(.09,.06,length(fp)));}
@@ -418,7 +449,7 @@ if(gl){PF=prog(VS,FS);PS=prog(SVS,SFS);PB=prog(BVS,BFS);vaoB=gl.createVertexArra
  const lin=()=>{for(const [a,b] of [[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,a,b)};
  tex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tex);lin();shT=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,shT);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,512,512,0,gl.RGBA,gl.UNSIGNED_BYTE,null);lin();
  shF=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,shF);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,shT,0);gl.bindFramebuffer(gl.FRAMEBUFFER,null)}
-let G=null,ph=0,go=0,born=0,time=0,shells=22,card=null;
+let G=null,ph=0,go=0,goz=0,born=0,time=0,shells=22,card=null;
 const mul=(a,b)=>{const o=new Float32Array(16);for(let i=0;i<4;i++)for(let j=0;j<4;j++)for(let k=0;k<4;k++)o[j*4+i]+=a[k*4+i]*b[j*4+k];return o};
 function render(){
  const W=view.width,H=view.height,wide=W/H;if(glc.width!==W||glc.height!==H){glc.width=W;glc.height=H}
@@ -430,10 +461,10 @@ function render(){
   const dt=(a)=>a[0]*cam[0]+a[1]*cam[1]+a[2]*cam[2],n=.2,f=60,VW=new Float32Array([R[0],Up[0],-F[0],0,R[1],Up[1],-F[1],0,R[2],Up[2],-F[2],0,-dt(R),-dt(Up),dt(F),1]),
   P=new Float32Array([1/tanX,0,0,0,0,1/tanY,0,0,0,-shift,-(f+n)/(f-n),-1,0,0,-2*f*n/(f-n),0]),dir=dirs().dir;
   const sl=Math.hypot(-.55,.95,.55),sun=[-.55/sl,.95/sl,.55/sl],sv=[sun[0]/sun[1],sun[2]/sun[1]],ext=3.4,mat=sk[5]||0;
-  const cu={uPh:ph,uTime:time,uDir:dir,uMode:mode,uInf:inf,uH:G.H,uFat:S.fat/100,uFur:mat?0:S.fur/100*.30,uSun:sv,uExt:ext,uEye:G.eye||[0,0,0],uEye2:G.eye2,uMane:specOf()?.fl==='mane'&&S.skin==='sp:lion'?G.mane:0,uIsEye:0,uShell:0};
+  const cu={uFront:isFront()?1:0,uPh:ph,uTime:time,uDir:dir,uMode:mode,uInf:inf,uH:G.H,uFat:S.fat/100,uFur:mat?0:S.fur/100*.30,uSun:sv,uExt:ext,uEye:G.eye||[0,0,0],uEye2:G.eye2,uMane:specOf()?.fl==='mane'&&S.skin==='sp:lion'?G.mane:0,uIsEye:0,uShell:0};
   gl.bindVertexArray(vao);gl.disable(gl.DEPTH_TEST);gl.disable(gl.CULL_FACE);gl.bindFramebuffer(gl.FRAMEBUFFER,shF);gl.viewport(0,0,512,512);gl.clearColor(0,0,0,1);gl.clear(gl.COLOR_BUFFER_BIT);gl.useProgram(PS.p);PS.set(cu);if(inf>0)gl.drawElements(gl.TRIANGLES,G.furEnd,gl.UNSIGNED_INT,0);
   gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,W,H);gl.clear(gl.DEPTH_BUFFER_BIT);
-  gl.useProgram(PB.p);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,shT);PB.set({uCam:cam,uR:R,uUp:Up,uF:F,uTan:[tanX,tanY],uShift:shift,uScene:scene,uTime:time,uGo:go,uExt:ext,uSh:0,uSun:sv,uSunD:sun});gl.bindVertexArray(vaoB);gl.drawArrays(gl.TRIANGLES,0,3);
+  gl.useProgram(PB.p);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,shT);PB.set({uCam:cam,uR:R,uUp:Up,uF:F,uTan:[tanX,tanY],uShift:shift,uScene:scene,uTime:time,uGo:go,uGoZ:goz,uExt:ext,uSh:0,uSun:sv,uSunD:sun});gl.bindVertexArray(vaoB);gl.drawArrays(gl.TRIANGLES,0,3);
   gl.enable(gl.DEPTH_TEST);gl.bindVertexArray(vao);gl.useProgram(PF.p);gl.bindTexture(gl.TEXTURE_2D,tex);
   PF.set({...cu,uVP:mul(P,VW),uTex:0,uC0:sk[2],uC1:sk[3],uPat:sk[4],uMat:mat,uDen:78,uCam:cam,uSunD:sun,uAmb:[[.62,.55,.52],[.50,.62,.56],[.70,.76,.88],[.45,.72,.80]][scene],uFog:[.08,.42,.58],uSea:scene===3?1:0,uDet:1});
   const ns=mat||S.fur<2?1:shells;
@@ -449,7 +480,7 @@ function render(){
 /* ---------- luồng chính ---------- */
 let mt=0;const say=(t,ms)=>{clearTimeout(mt);$('msg').textContent=t;$('msg').hidden=!t;if(ms)mt=setTimeout(()=>$('msg').hidden=true,ms)};
 function awaken(restart=true){
- const a=analyse();if(!a){say('Chưa thấy con vật nào khép kín. Hãy bấm “Chỉnh lại nét” để kéo khung quanh tranh hoặc nối nét hở.');return false}
+ const a=analyse();if(!a){say('Chưa thấy con vật khép kín. Bấm “Chỉnh lại nét, chân và mắt” rồi tô nối nét.');return false}
  A=a;G=build(A);if(gl){gl.bindVertexArray(vao);gl.bindBuffer(gl.ARRAY_BUFFER,bufV);gl.bufferData(gl.ARRAY_BUFFER,G.V,gl.STATIC_DRAW);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,G.I,gl.STATIC_DRAW);
   gl.bindTexture(gl.TEXTURE_2D,tex);gl.pixelStorei(gl.UNPACK_ALIGNMENT,1);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,A.w,A.h,0,gl.RGBA,gl.UNSIGNED_BYTE,A.tex)}
  const p=A.size*.07,x0=Math.max(0,A.b.x0-p)/A.w,x1=Math.min(A.w,A.b.x1+p)/A.w,y0=Math.max(0,A.b.y0-p)/A.h,y1=Math.min(A.h,A.b.y1+p)/A.h,c=A.cr,X=(c[0]+x0*(c[2]-c[0]))*src.width,Y=(c[1]+y0*(c[3]-c[1]))*src.height,w=(x1-x0)*(c[2]-c[0])*src.width,h=(y1-y0)*(c[3]-c[1])*src.height;
@@ -457,7 +488,7 @@ function awaken(restart=true){
  if(restart)born=time;
  say(gl?'':'Trình duyệt này không hỗ trợ đồ họa 3D (WebGL 2). Hãy thử Chrome hoặc Safari bản mới.');return true}
 function load(img,set){const k=Math.min(1,1300/Math.max(img.width,img.height));src=mk(Math.round(img.width*k),Math.round(img.height*k));const x=src.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,src.width,src.height);x.imageSmoothingQuality='high';x.drawImage(img,0,0,src.width,src.height);
- Object.assign(S,{crop:null,eye:null,gap:0,sen:14,flip:false,face:0,view:0,tilt:0,name:'',sp:''},set||{});$('name').value=S.name;$('nmsg').textContent=set?'Ghi tên khác để biến thành con vật khác.':'Ghi tên con vật để chọn đúng màu lông, dáng đi và khung cảnh.';const ok=awaken();
+ Object.assign(S,{crop:null,eye:null,gap:0,sen:14,flip:false,face:0,view:0,tilt:0,name:'',sp:'',pen:[],front:null},set||{});if(S.eye&&!Array.isArray(S.eye[0]))S.eye=null;$('name').value=S.name;$('nmsg').textContent=set?'Ghi tên khác để biến thành con vật khác.':'Ghi tên con vật để chọn đúng màu lông, dáng đi và khung cảnh.';const ok=awaken();
  if(ok&&!set){if(S.skin.startsWith('sp:'))S.skin='camel';if(S.mode==='fly'||S.mode==='slide')S.mode='walk';if(A.coloured)S.skin='own';else if(S.skin==='own')S.skin='camel';if(!A.legs.length&&S.mode==='walk')S.mode='hop';else if(A.legs.length&&S.mode==='swim'){S.mode='walk';if(S.scene==='sea')S.scene='desert'}if(!skinOf(S.skin)[5]&&S.fur<5)S.fur=38}
  ui();keep(true)}
 function keep(img){try{localStorage.tvsd=JSON.stringify(S);if(img)localStorage.tvsdImg=src.toDataURL('image/jpeg',.85)}catch(e){}}
@@ -465,19 +496,19 @@ function chips(id,list,key){$(id).innerHTML=list.map(o=>`<button data-v="${o[0]}
 chips('oskin',SKIN,'skin');chips('omode',MODE,'mode');chips('oscene',SCENE,'scene');chips('oratio',RATIO,'ratio');
 function ui(){for(const [i,k] of [['oskin','skin'],['omode','mode'],['oscene','scene'],['oratio','ratio']])for(const b of $(i).children)b.setAttribute('aria-pressed',b.dataset.v===S[k]);
  const sp=specOf();let nb=$('oskin').querySelector('[data-sp]');if(nb)nb.remove();if(sp){nb=document.createElement('button');nb.dataset.sp=1;nb.dataset.v=sp.sk[0];nb.textContent='Theo tên: '+sp.n;nb.setAttribute('aria-pressed',S.skin===sp.sk[0]);$('oskin').prepend(nb)}
- if(A){const d=dirs().dir;$('fL').setAttribute('aria-pressed',d<0);$('fR').setAttribute('aria-pressed',d>0)}$('view3').value=S.view;$('tilt').value=S.tilt;views();
+ if(A){$('bfront').setAttribute('aria-pressed',isFront());const d=isFront()?0:dirs().dir;$('fL').setAttribute('aria-pressed',d<0);$('fR').setAttribute('aria-pressed',d>0)}$('view3').value=S.view;$('tilt').value=S.tilt;views();
  for(const k of ['fur','fat','spd'])$(k).value=S[k];$('gap').value=S.gap;$('sen').value=44-S.sen;$('fur').disabled=!!skinOf(S.skin)[5];$('bcard').setAttribute('aria-pressed',S.card);
  const r=RATIO.find(r=>r[0]===S.ratio);if(view.width!==r[2]||view.height!==r[3]){view.width=r[2];view.height=r[3]}size()}
 function size(){const full=document.fullscreenElement,r=view.width/view.height,mh=full?innerHeight:innerWidth<900?Math.max(420,innerHeight*.74):innerHeight-32;view.style.width=`min(100%,${Math.round(mh*r)}px)`;view.style.height='auto'}
 addEventListener('resize',size);document.addEventListener('fullscreenchange',size);
 for(const k of ['fur','fat','spd'])$(k).oninput=e=>{S[k]=+e.target.value;keep()};
 $('bcard').onclick=()=>{S.card=!S.card;ui();keep()};const rebuild=()=>{if(A){A=analyse()||A;awaken(false)}ui();keep()};
-$('bflip').onclick=()=>{S.flip=!S.flip;rebuild()};$('fL').onclick=()=>{S.face=-1;rebuild()};$('fR').onclick=()=>{S.face=1;rebuild()};
+$('bflip').onclick=()=>{S.flip=!S.flip;rebuild()};$('bfront').onclick=()=>{S.front=!isFront();S.view=0;rebuild()};$('fL').onclick=()=>{S.face=-1;S.front=false;rebuild()};$('fR').onclick=()=>{S.face=1;S.front=false;rebuild()};
 const VIEW=[[0,'Nhìn ngang'],[40,'Chéo trước'],[88,'Chính diện'],[140,'Chéo sau'],[180,'Mặt bên kia']];$('oview').innerHTML=VIEW.map(v=>`<button data-v="${v[0]}">${v[1]}</button>`).join('');
 $('oview').onclick=e=>{const b=e.target.closest('button');if(b){S.view=+b.dataset.v;ui();keep()}};
 function views(){for(const b of $('oview').children)b.setAttribute('aria-pressed',Math.abs(+b.dataset.v-(+b.dataset.v===180?Math.abs(S.view):S.view))<3)}
 $('view3').oninput=e=>{S.view=+e.target.value;views();keep()};$('tilt').onchange=e=>{S.tilt=+e.target.value;rebuild()};
-function turn(q){const c=mk(src.height,src.width),x=c.getContext('2d');x.translate(c.width/2,c.height/2);x.rotate(q*Math.PI/2);x.drawImage(src,-src.width/2,-src.height/2);src=c;Object.assign(S,{crop:null,eye:null,tilt:0});awaken(false);ui();keep(true)}
+function turn(q){const c=mk(src.height,src.width),x=c.getContext('2d');x.translate(c.width/2,c.height/2);x.rotate(q*Math.PI/2);x.drawImage(src,-src.width/2,-src.height/2);src=c;Object.assign(S,{crop:null,eye:null,tilt:0,pen:[],flip:false,face:0});if(!awaken(false))A=G=null;ui();keep(true)}
 $('rl').onclick=()=>turn(-1);$('rr').onclick=()=>turn(1);
 $('names').innerHTML=SPEC.map(o=>`<option value="${o.n}">`).join('');
 function named(){const t=$('name').value.trim(),o=findSpec(t);S.name=t;$('name').blur();if(!t){S.sp='';$('nmsg').textContent='Bạn chưa ghi tên con vật.';return}
@@ -485,7 +516,7 @@ function named(){const t=$('name').value.trim(),o=findSpec(t);S.name=t;$('name')
  Object.assign(S,{sp:o.k,skin:o.sk[0],mode:o.mode,scene:o.scene,fur:o.fur});awaken();ui();keep();$('nmsg').textContent=`Đã biến thành ${o.n.toLowerCase()}. Muốn giữ màu bé tô, chọn “Màu trong tranh” ở mục Bộ lông.`;$('stage').scrollIntoView({behavior:'smooth',block:'start'})}
 $('bname').onclick=named;$('name').onkeydown=e=>{if(e.key==='Enter')named()};$('bagain').onclick=()=>{born=time};
 DOO.forEach(d=>{const b=document.createElement('button'),c=doodle(d,240);b.append(c,d.n);b.onclick=()=>load(doodle(d),{...d.s,name:d.n});$('samples').append(b)});
-function openFile(f){if(!f)return;say('Đang đọc bức tranh…');const u=URL.createObjectURL(f),i=new Image();i.onload=()=>{load(i);URL.revokeObjectURL(u)};i.onerror=()=>say('Không mở được ảnh này. Hãy thử ảnh JPG hoặc PNG.',5000);i.src=u}
+function openFile(f){if(!f)return;say('Đang đọc bức tranh…');const u=URL.createObjectURL(f),i=new Image();i.onload=()=>{A=G=null;load(i);check();URL.revokeObjectURL(u)};i.onerror=()=>say('Không mở được ảnh này. Hãy thử ảnh JPG hoặc PNG.',5000);i.src=u}
 $('file').onchange=e=>{openFile(e.target.files[0]);e.target.value=''};
 addEventListener('dragover',e=>e.preventDefault());addEventListener('drop',e=>{e.preventDefault();openFile(e.dataTransfer.files[0])});
 addEventListener('paste',e=>{const f=[...e.clipboardData.files][0];if(f)openFile(f)});
@@ -495,20 +526,26 @@ const pad=$('pad'),pc=pad.getContext('2d');let strokes=[],cur=null;
 const pos=(c,e)=>{const r=c.getBoundingClientRect();return[(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height]};
 function inkPad(){pc.fillStyle='#fff';pc.fillRect(0,0,900,640);pc.strokeStyle=pc.fillStyle='#1b1b22';pc.lineWidth=6;pc.lineCap=pc.lineJoin='round';for(const s of strokes){pc.beginPath();if(s.length<3){pc.arc(s[0][0]*900,s[0][1]*640,6,0,7);pc.fill();continue}s.forEach((p,i)=>i?pc.lineTo(p[0]*900,p[1]*640):pc.moveTo(p[0]*900,p[1]*640));pc.stroke()}}
 pad.onpointerdown=e=>{pad.setPointerCapture(e.pointerId);strokes.push(cur=[pos(pad,e)]);inkPad()};pad.onpointermove=e=>{if(cur){for(const q of e.getCoalescedEvents?.()||[e])cur.push(pos(pad,q));inkPad()}};pad.onpointerup=pad.onpointercancel=()=>cur=null;
-$('bdraw').onclick=()=>{inkPad();$('ddraw').showModal()};$('pundo').onclick=()=>{strokes.pop();inkPad()};$('pclear').onclick=()=>{strokes=[];inkPad()};$('pclose').onclick=()=>$('ddraw').close();$('pok').onclick=()=>{if(!strokes.length)return;$('ddraw').close();load(pad)};
+$('bdraw').onclick=()=>{inkPad();$('ddraw').showModal()};$('pundo').onclick=()=>{strokes.pop();inkPad()};$('pclear').onclick=()=>{strokes=[];inkPad()};$('pclose').onclick=()=>$('ddraw').close();$('pok').onclick=()=>{if(!strokes.length)return;$('ddraw').close();load(pad);check()};
 /* chỉnh nét */
-const fix=$('fix'),fx=fix.getContext('2d');let tool='eye',box=null;
+const fix=$('fix'),fx=fix.getContext('2d');let tool='pen',box=null,pts=null;
 function drawFix(){fix.width=src.width;fix.height=src.height;fx.drawImage(src,0,0);if(A){const m=mk(A.w,A.h),x=m.getContext('2d'),d=x.createImageData(A.w,A.h);for(let i=0;i<A.mask.length;i++)if(A.mask[i]){const c=A.kind[i]===1?[245,130,20]:A.kind[i]===2?[150,70,220]:[40,110,240];d.data.set([...c,120],i*4)}x.putImageData(d,0,0);const c=A.cr;fx.drawImage(m,c[0]*src.width,c[1]*src.height,(c[2]-c[0])*src.width,(c[3]-c[1])*src.height);
-  if(A.eye){fx.fillStyle='#e2202b';fx.beginPath();fx.arc((c[0]+A.eye.x/A.w*(c[2]-c[0]))*src.width,(c[1]+A.eye.y/A.h*(c[3]-c[1]))*src.height,src.width*.011,0,7);fx.fill()}}
+  for(const e of [A.eye,A.eye?.two])if(e){fx.fillStyle='#e2202b';fx.beginPath();fx.arc((c[0]+e.x/A.w*(c[2]-c[0]))*src.width,(c[1]+e.y/A.h*(c[3]-c[1]))*src.height,Math.max(src.width,src.height)*.012,0,7);fx.fill()}}
+ for(const t of [...S.pen,...(pts?[{e:tool==='erase',p:pts}]:[])]){fx.strokeStyle=t.e?'#ffffffaa':'#0a7a3c';fx.lineWidth=Math.max(src.width,src.height)*(t.e?.03:.007);fx.lineCap=fx.lineJoin='round';fx.beginPath();t.p.forEach((q,i)=>i?fx.lineTo(q[0]*src.width,q[1]*src.height):fx.moveTo(q[0]*src.width,q[1]*src.height));fx.stroke()}
+ tip()
+
  const b=box||S.crop;if(b){fx.strokeStyle='#e2402b';fx.lineWidth=src.width*.006;fx.strokeRect(b[0]*src.width,b[1]*src.height,(b[2]-b[0])*src.width,(b[3]-b[1])*src.height)}}
 const redo=()=>{const ok=awaken(false);if(!ok)A=G=null;drawFix();keep()};
-const pick=t=>{tool=t;$('fcrop').setAttribute('aria-pressed',t==='crop');$('feye').setAttribute('aria-pressed',t==='eye')};
-$('bfix').onclick=()=>{drawFix();$('dfix').showModal()};$('fcrop').onclick=()=>pick('crop');$('feye').onclick=()=>pick('eye');
-$('freset').onclick=()=>{Object.assign(S,{crop:null,eye:null,gap:0,sen:14});ui();redo()};
-$('gap').onchange=e=>{S.gap=+e.target.value;redo()};$('sen').onchange=e=>{S.sen=44-e.target.value;redo()};$('fok').onclick=()=>{$('dfix').close();born=time};
-fix.onpointerdown=e=>{const p=pos(fix,e);if(tool==='eye'){S.eye=p;redo()}else{fix.setPointerCapture(e.pointerId);box=[...p,...p]}};
-fix.onpointermove=e=>{if(box){const p=pos(fix,e).map(v=>clamp(v,0,1));box[2]=p[0];box[3]=p[1];drawFix()}};
-fix.onpointerup=()=>{if(!box)return;const b=[Math.min(box[0],box[2]),Math.min(box[1],box[3]),Math.max(box[0],box[2]),Math.max(box[1],box[3])];box=null;if(b[2]-b[0]>.06&&b[3]-b[1]>.06){S.crop=b;S.eye=null;redo()}else drawFix()};
+const TOOLS={fcrop:'crop',fpen:'pen',fera:'erase',feye:'eye'};
+const pick=t=>{tool=t;for(const i in TOOLS)$(i).setAttribute('aria-pressed',TOOLS[i]===t)};for(const i in TOOLS)$(i).onclick=()=>pick(TOOLS[i]);
+function tip(){const e=$('ftip'),bad=!A||A.weak;e.className='note'+(bad?' bad':'');e.textContent=bad?'Máy chưa thấy thân con vật khép kín. Bấm “Tô nối nét” rồi đồ theo đường viền bằng ngón tay, phần được nhận sẽ hiện màu xanh.':A.cutoff?'Tranh bị cắt ở mép ảnh. Nên chụp lùi ra cho thấy cả con vật, hoặc tô khép kín phần bị cắt.':'Phần tô màu là phần sẽ sống dậy: xanh là thân, cam là chân, tím là đầu, tay hoặc đuôi. Đầu con vật phải ở phía trên hoặc hai bên, nếu nằm ngang hãy bấm xoay.'}
+const check=()=>{$('name2').value=$('name').value;pick('pen');drawFix();if(!$('dfix').open)$('dfix').showModal()};
+$('bfix').onclick=check;$('fdone').onclick=()=>{$('dfix').close();$('file').click()};$('xl').onclick=()=>{turn(-1);drawFix()};$('xr').onclick=()=>{turn(1);drawFix()};$('fundo').onclick=()=>{S.pen.pop();redo()};
+$('freset').onclick=()=>{Object.assign(S,{crop:null,eye:null,gap:0,sen:14,pen:[]});ui();redo()};
+$('gap').onchange=e=>{S.gap=+e.target.value;redo()};$('sen').onchange=e=>{S.sen=44-e.target.value;redo()};$('fok').onclick=()=>{if(!A){tip();return}$('dfix').close();const n=$('name2').value.trim();if(n&&n!==S.name){$('name').value=n;named()}else{born=time;ui();$('stage').scrollIntoView({behavior:'smooth',block:'start'})}};
+fix.onpointerdown=e=>{const p=pos(fix,e);if(tool==='eye'){const L=S.eye||[],n=L.findIndex(q=>Math.hypot(q[0]-p[0],q[1]-p[1])<.035);if(n>=0)L.splice(n,1);else{L.push(p);if(L.length>2)L.shift()}S.eye=L.length?L:null;redo();return}fix.setPointerCapture(e.pointerId);if(tool==='crop')box=[...p,...p];else{pts=[p];drawFix()}};
+fix.onpointermove=e=>{const p=pos(fix,e).map(v=>clamp(v,0,1));if(box){box[2]=p[0];box[3]=p[1];drawFix()}else if(pts){pts.push(p);const n=pts.length,q=pts[n-2];fx.strokeStyle=tool==='erase'?'#ffffffaa':'#0a7a3c';fx.lineWidth=Math.max(src.width,src.height)*(tool==='erase'?.03:.007);fx.lineCap='round';fx.beginPath();fx.moveTo(q[0]*src.width,q[1]*src.height);fx.lineTo(p[0]*src.width,p[1]*src.height);fx.stroke()}};
+fix.onpointerup=fix.onpointercancel=()=>{if(pts){S.pen.push({e:tool==='erase'?1:0,p:pts.map(q=>q.map(v=>+v.toFixed(4)))});pts=null;redo();return}if(!box)return;const b=[Math.min(box[0],box[2]),Math.min(box[1],box[3]),Math.max(box[0],box[2]),Math.max(box[1],box[3])];box=null;if(b[2]-b[0]>.06&&b[3]-b[1]>.06){S.crop=b;S.eye=null;redo()}else drawFix()};
 /* quay video */
 let dl=null;const canRec=!!(view.captureStream&&window.MediaRecorder);
 if(!canRec)$('brec').hidden=true;
@@ -519,7 +556,7 @@ $('brec').onclick=async()=>{const b=$('brec');if(!G)return;b.disabled=true;born=
  const old=b.onclick;b.onclick=async()=>{try{if(dl)await dl.save({filename:'tranh-ve-song-day.'+ext,data});else{const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download='tranh-ve-song-day.'+ext;a.click()}say('Đã lưu video.',3000)}catch(e){say('Video chưa được lưu. Bạn có thể quay lại lần nữa.',4000)}b.textContent='Quay video 8 giây';b.onclick=old}};
 $('bfull').onclick=()=>$('stage').requestFullscreen?.().catch(()=>say('Trình duyệt này không cho mở toàn màn hình.',3000));if(!document.fullscreenEnabled)$('bfull').hidden=true;
 /* vòng lặp */
-function step(dt){time+=dt;const awake=ss(1.2,2.2,time-born),v=S.spd/100*(S.mode==='run'?8.5:S.mode==='swim'?4.5:S.mode==='fly'?6.5:4.6)*awake;ph+=dt*v;if(A)go+=dt*v*dirs().dir*(S.mode==='run'?.20:.13)}
+function step(dt){time+=dt;const awake=ss(1.2,2.2,time-born),v=S.spd/100*(S.mode==='run'?8.5:S.mode==='swim'?4.5:S.mode==='fly'?6.5:4.6)*awake;ph+=dt*v;if(A){const q=dt*v*(S.mode==='run'?.20:.13);if(isFront()&&!['swim','fly','slide'].includes(S.mode))goz+=q;else go+=q*dirs().dir}}
 let last=0,slow=0;function loop(t){const dt=Math.min(.05,(t-last)/1000||0),raw=t-last;last=t;if(raw>34&&raw<400)slow++;else slow=Math.max(0,slow-.5);if(slow>24&&shells>10){shells-=4;slow=0}step(dt);render();requestAnimationFrame(loop)}
 window.__t={step,render,load,S,ui,get A(){return A},get G(){return G},stop:()=>{loop=()=>{}}};
 let boot=false;try{const s=JSON.parse(localStorage.tvsd||'null'),im=localStorage.tvsdImg;if(s&&im){boot=true;const i=new Image();i.onload=()=>load(i,s);i.onerror=()=>load(doodle(DOO[0]),{...DOO[0].s});i.src=im}}catch(e){boot=false}
