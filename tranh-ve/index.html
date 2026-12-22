@@ -41,7 +41,7 @@ input[type=range]{width:100%;height:32px;accent-color:var(--pen)}
 <label class="file main">Chụp hoặc chọn tranh<input id="file" type="file" accept="image/*" style="position:absolute;opacity:0;width:1px;height:1px"></label>
 <button id="bdraw">Tự vẽ tại đây</button></div>
 <div id="namebox"><label for="name"><h2>Đây là con gì?</h2></label>
-<div class="nm"><input id="name" list="names" type="text" autocomplete="off" maxlength="40" placeholder="Ví dụ: hươu cao cổ" enterkeyhint="done"><button id="bname" class="main">Biến hình</button></div><datalist id="names"></datalist>
+<div class="nm"><input id="name" list="names" type="text" autocomplete="off" maxlength="40" placeholder="Ví dụ: quái vật tím" enterkeyhint="done"><button id="bname" class="main">Biến hình</button></div><datalist id="names"></datalist>
 <p class="note" id="nmsg" role="status">Ghi tên con vật để chọn đúng màu lông, dáng đi và khung cảnh.</p></div>
 <h2>Tranh mẫu</h2><div id="samples"></div>
 <button id="bfix">Chỉnh lại nét, chân và mắt</button></section>
@@ -75,7 +75,7 @@ dialog>div{display:grid;gap:12px}dialog canvas{width:100%;background:#fff;border
 <p class="note" id="ftip" role="status"></p>
 <canvas id="fix"></canvas>
 <div class="row"><button id="xl">Xoay trái</button><button id="xr">Xoay phải</button><button id="fcrop">Khoanh vùng</button><button id="feye">Đặt mắt</button><button id="fpen">Tô nối nét</button><button id="fera">Tẩy</button><button id="fundo">Hoàn tác</button><button id="fdone">Ảnh khác</button></div>
-<div class="nm"><input id="name2" list="names" type="text" autocomplete="off" maxlength="40" placeholder="Đây là con gì?" aria-label="Đây là con gì?" enterkeyhint="done"></div>
+<div class="nm"><input id="name2" list="names" type="text" autocomplete="off" maxlength="40" placeholder="Đây là con gì? Tên nào cũng được" aria-label="Đây là con gì?" enterkeyhint="done"></div>
 <button id="fok" class="go">Cho sống dậy</button>
 <details><summary>Chỉnh nâng cao</summary><div class="sl"><label for="gap">Nối nét hở<input id="gap" type="range" min="0" max="20"></label>
 <label for="sen">Độ nhạy nét mờ<input id="sen" type="range" min="4" max="40"></label><button id="fjoin">Tự nối nét rời</button><button id="freset">Về ban đầu</button></div></details></div></dialog>
@@ -151,12 +151,20 @@ whale|Cá voi|cá voi,whale|.10 .22 .40|.24 .42 .62|7|1|swim|sea|0|nolegs
 dolphin|Cá heo|cá heo,dolphin|.26 .40 .52|.48 .62 .72|7|1|swim|sea|0|nolegs
 seahorse|Cá ngựa|cá ngựa,seahorse|.88 .50 .10|1 .78 .30|0|2|swim|sea|0|nolegs
 octopus|Bạch tuộc|bạch tuộc,mực,sứa,octopus,squid|.62 .18 .34|.88 .42 .52|0|1|swim|sea|0
+monster|Quái vật|quái vật,quái thú,yêu quái,quỷ,yêu tinh,monster|.30 .16 .52|.62 .40 .88|13|0|walk|grass|34|front,eyes
+alien|Người ngoài hành tinh|người ngoài hành tinh,alien|.20 .52 .24|.50 .86 .46|0|1|walk|desert|0|front,eyes
+ghost|Ma|ma,con ma,bóng ma,ghost|.82 .84 .90|1 1 1|0|1|slide|snow|0|front,nolegs
+robot|Rô bốt|robot,rô bốt,người máy|.42 .47 .53|.70 .75 .80|0|2|walk|desert|0|front
+snowman|Người tuyết|người tuyết,snowman|.86 .90 .96|1 1 1|0|0|hop|snow|10|front
+person|Người|người,bé,em bé,bố,mẹ,ông,bà,bạn,công chúa,hoàng tử,siêu nhân,cô giáo,thầy giáo,ông già noel|.80 .52 .36|.98 .78 .62|0|1|walk|grass|0|front
+mermaid|Nàng tiên cá|tiên cá,nàng tiên cá,mermaid|.10 .50 .52|.36 .80 .74|0|2|swim|sea|0|nolegs
 crab|Cua|cua,tôm,crab,shrimp|.74 .14 .05|.96 .36 .14|0|1|walk|desert|0`.split('\n').map(l=>{const a=l.split('|');return{k:a[0],n:a[1],al:a[2].split(','),sk:['sp:'+a[0],a[1],a[3].split(' ').map(Number),a[4].split(' ').map(Number),+a[5],+a[6]],mode:a[7],scene:a[8],fur:+a[9],fl:a[10]||''}}),
 SCENE=[['desert','Sa mạc'],['grass','Đồng cỏ'],['snow','Tuyết'],['sea','Dưới biển']],
 RATIO=[['9:16','Dọc 9:16',720,1280],['1:1','Vuông',960,960],['16:9','Ngang 16:9',1280,720]];
-const S={skin:'camel',mode:'walk',scene:'desert',ratio:'9:16',fur:38,fat:85,spd:90,card:true,flip:false,face:0,view:0,tilt:0,name:'',sp:'',gap:0,sen:14,crop:null,eye:null,pen:[],join:true,front:null};
-const isFront=()=>S.front??!!A?.frontal;
-const skinOf=k=>SKIN.find(q=>q[0]===k)||SPEC.find(q=>q.sk[0]===k)?.sk||SKIN[0],specOf=()=>SPEC.find(q=>q.k===S.sp);
+const S={skin:'camel',mode:'walk',scene:'desert',ratio:'9:16',fur:38,fat:85,spd:90,card:true,flip:false,face:0,view:0,tilt:0,name:'',sp:'',custom:null,gap:0,sen:14,crop:null,eye:null,pen:[],join:true,front:null};
+const isFront=()=>S.front??(!!A?.frontal||faceOn());
+const skinOf=k=>SKIN.find(q=>q[0]===k)||(k==='sp:custom'&&S.custom?S.custom.sk:SPEC.find(q=>q.sk[0]===k)?.sk)||SKIN[0],specOf=()=>S.sp==='custom'?S.custom:SPEC.find(q=>q.k===S.sp);
+const faceOn=()=>!!specOf()?.fl.includes('front')&&!!A&&A.offc<.27;
 /* ---------- tranh mẫu ---------- */
 const DOO=[
  {n:'Lạc đà',s:{skin:'camel',mode:'walk',scene:'desert',fur:38},p:'M66 92C40 90 26 104 32 118C38 130 62 126 78 124L104 214C106 246 124 262 150 264L149 300 173 300 173 265 216 266 216 301 240 301 240 266 306 266 306 301 330 301 330 266 368 262 369 298 392 298 392 252C428 236 434 196 412 160C390 112 336 106 310 172C296 84 210 76 190 176C176 146 142 150 124 184L96 104C92 92 80 88 66 92M70 91C66 72 78 72 78 89M88 93C90 74 102 78 96 98M422 196C436 206 440 218 444 234M444 232L438 250M444 232L448 252M40 118C48 122 54 118 58 112',e:[[72,102,3.6],[42,106,1.8]]},
@@ -164,6 +172,14 @@ const DOO=[
  {n:'Cá',s:{skin:'fish',mode:'swim',scene:'sea',fur:0},p:'M50 170C90 92 220 70 322 150C350 130 384 98 420 90C404 130 404 200 424 246C386 236 350 206 322 188C230 262 94 250 50 170M146 118C176 56 232 56 258 116M168 226C184 276 220 272 232 218M58 180C74 188 88 184 94 176',e:[[104,148,6]]},
  {n:'Mèo béo',s:{skin:'grey',mode:'run',scene:'snow',fur:30},p:'M96 72L84 28 122 56C140 50 158 50 172 56L208 30 200 80C214 106 210 130 196 146C250 120 340 128 376 176C400 210 396 246 376 264L376 300 346 300 344 274 312 278 312 302 282 302 280 280 212 280 212 302 182 302 180 276 160 270 158 300 128 300 126 246C116 220 118 190 124 168C84 156 72 112 96 72M388 200C430 190 440 140 420 104M126 128C134 138 144 138 148 128C154 138 166 136 170 126',e:[[122,100,5],[172,100,5]]}];
 const plain=t=>t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d');
+// màu ghi kèm trong tên: mèo đen, quái vật tím
+const COL=[['xanh lá cây','.14 .44 .14','.42 .76 .30'],['xanh lá','.14 .44 .14','.42 .76 .30'],['xanh lục','.14 .44 .14','.42 .76 .30'],['xanh dương','.10 .28 .66','.36 .62 .96'],['xanh da trời','.24 .52 .80','.56 .82 1'],['xanh biển','.08 .32 .62','.30 .62 .90'],['xanh nước biển','.08 .32 .62','.30 .62 .90'],['xanh','.10 .42 .46','.34 .76 .72'],['đỏ','.60 .06 .05','.94 .24 .16'],['cam','.82 .32 .04','1 .60 .20'],['vàng','.84 .58 .08','1 .86 .34'],['tím','.30 .14 .52','.62 .40 .90'],['hồng','.84 .36 .54','1 .68 .80'],['nâu','.28 .16 .09','.52 .33 .20'],['đen','.05 .05 .06','.17 .17 .19'],['trắng','.80 .79 .77','1 1 .98'],['xám','.34 .35 .38','.64 .65 .68'],['bạc','.50 .53 .57','.80 .83 .86']].map(c=>[c[0],c[1].split(' ').map(Number),c[2].split(' ').map(Number)]);
+function colourOf(t){const q=` ${t.normalize('NFC').toLowerCase()} `;return COL.find(c=>q.includes(` ${c[0]} `))}
+const hsl=(h,s,l)=>{const f=n=>{const k=(n+h*12)%12;return l-s*Math.min(l,1-l)*Math.max(-1,Math.min(k-3,9-k,1))};return[f(0),f(8),f(4)]};
+// tên nào cũng nhận: loài đã biết, loài kèm màu, hoặc tạo riêng một bộ da cho tên lạ
+function makeSpec(t){const o=findSpec(t);let rest=t.normalize('NFC').toLowerCase();if(o){const a=o.al.filter(a=>rest.includes(a)).sort((x,y)=>y.length-x.length)[0];if(a)rest=rest.replace(a,' ')}const c=colourOf(rest);
+ if(o&&!c)return{o};if(o)return{o:{...o,k:'custom',n:t,sk:['sp:custom',t,c[1],c[2],o.sk[4],o.sk[5]]},c};
+ let h=7;for(const ch of plain(t))h=(h*31+ch.charCodeAt(0))>>>0;const hue=(h%360)/360,pat=[0,13,2,0][(h>>9)%4];return{o:{k:'custom',n:t,al:[],sk:['sp:custom',t,c?c[1]:hsl(hue,.55,.30),c?c[2]:hsl((hue+.04)%1,.68,.62),pat,0],mode:'walk',scene:'grass',fur:26,fl:'front,eyes'},unknown:true}}
 function findSpec(t){t=t.normalize('NFC').toLowerCase().trim().replace(/^con\s+/,'').replace(/\s+/g,' ');if(!t)return null;let best=null,bl=0;
  for(const f of [x=>x,plain]){const q=` ${f(t)} `;for(const o of SPEC)for(const a of o.al)if(q.includes(` ${f(a)} `)&&a.length>bl){best=o;bl=a.length}if(best)return best}return null}
 function doodle(d,w=960){const k=w/480,c=mk(w,w*2/3),x=c.getContext('2d');x.fillStyle='#fbfaf6';x.fillRect(0,0,c.width,c.height);x.scale(k,k);x.lineWidth=3;x.lineCap=x.lineJoin='round';x.strokeStyle=x.fillStyle='#1c1c24';x.stroke(new Path2D(d.p));for(const e of d.e){x.beginPath();x.arc(...e,0,7);x.fill()}return c}
@@ -247,12 +263,12 @@ function analyse(){
  {const all=comps(ink,w,h).out,o=all.find(c=>c.x1-c.x0>w*.86&&c.y1-c.y0>h*.86&&c.n<(w+h)*9);if(o&&all.some(c=>c!==o&&c.n>w*.25))for(const i of o.px)ink[i]=0}
  // thử nối nét hở với bán kính tăng dần
  const di=edgeDist(ink,w,h);
- const solve=(K,links)=>{const dk=edgeDist(K,w,h),tryR=r=>{const wall=new Uint8Array(N);for(let i=0;i<N;i++)wall[i]=dk[i]<=r?1:0;
+ const solve=(K,links,only)=>{const dk=edgeDist(K,w,h),tryR=r=>{const wall=new Uint8Array(N);for(let i=0;i<N;i++)wall[i]=dk[i]<=r?1:0;
   const free=inv(wall),c=comps(free,w,h,false),ext=new Uint8Array(N);
   for(const q of c.out){let e=q.x0===0||q.y0===0||q.x1===w-1||q.y1===h-1;if(!e)for(let j=0;j<q.px.length;j+=3)if(out[q.px[j]]){e=true;break}if(e)for(const i of q.px)ext[i]=1}
   for(let i=0;i<N;i++)if(out[i])ext[i]=1;
   const de=edgeDist(ext,w,h),m=new Uint8Array(N);for(let i=0;i<N;i++)m[i]=de[i]>r+.5||K[i]?1:0;const cs=comps(m,w,h).out,b=big(cs);return{b,r,cs}};
-  let q;if(S.gap>0)q=tryR(S.gap);else{const all=[.5,1.5,2.5,4,6,8.5,11,14,18].map(tryR).filter(a=>a.b),mx=Math.max(0,...all.map(a=>a.b.n));q=all.find(a=>a.b.n>mx*(links.length?.8:.91))}
+  let q;if(only)q=tryR(only);else if(S.gap>0)q=tryR(S.gap);else{const all=[.5,1.5,2.5,4,6,8.5,11,14,18].map(tryR).filter(a=>a.b),mx=Math.max(0,...all.map(a=>a.b.n));q=all.find(a=>a.b.n>mx*(links.length?.8:.91))}
   if(!q||!q.b)return null;const f=new Uint8Array(N);for(const i of q.b.px)f[i]=1;let M=0,th=0;const df=dist(f,w,h),co=new Uint8Array(N);for(let i=0;i<N;i++){M=Math.max(M,df[i]);co[i]=df[i]>3.5?1:0}const dq=edgeDist(co,w,h);for(let i=0;i<N;i++)if(f[i]&&dq[i]>5.5)th++;q.links=links;q.M=M;q.th=th/4;return q};
  let ix0=w,ix1=0,iy0=h,iy1=0;for(const c of comps(ink,w,h).out)if(c.n>25){ix0=Math.min(ix0,c.x0);ix1=Math.max(ix1,c.x1);iy0=Math.min(iy0,c.y0);iy1=Math.max(iy1,c.y1)}
  const span=Math.max(20,ix1-ix0,iy1-iy0),boxA=Math.max(400,(ix1-ix0)*(iy1-iy0)),thinQ=q=>!q||q.th>span*.4||q.M<span*.06||q.b.n<boxA*.2;
@@ -260,7 +276,9 @@ function analyse(){
  if(S.join){let cur=ink,links=[];
   for(const [lim,loose] of [[.17,false],[.17,false],[.3,true],[.45,true]]){if(loose&&!thinQ(best))break;
    const j=joinEnds(cur,out,w,h,span,lim,loose);if(!j.links.length)continue;cur=j.ink;links=[...links,...j.links];const q=solve(cur,links);
-   if(q&&(!best||(thinQ(best)&&q.b.n>best.b.n*1.05)||(q.b.n>best.b.n*1.02&&q.M>=best.M*.9)||(q.r<best.r&&q.b.n>best.b.n*.86&&!thinQ(q))))best=q}}
+   if(q&&(!best||(thinQ(best)&&q.b.n>best.b.n*1.05)||(q.b.n>best.b.n*1.02&&q.M>=best.M*.9)||(q.r<best.r&&q.b.n>best.b.n*.86&&!thinQ(q))))best=q}
+  // lớp chặn cuối: vẫn hở thì bao kín cả cụm nét, giữ dáng tổng thể
+  if(thinQ(best))for(const rr of [24,34,46,60,78]){const q=solve(cur,links,rr);if(q&&!thinQ(q)&&(!best||q.b.n>best.b.n)){best=q;best.forced=true;break}}}
  if(!best||!best.b||best.b.n<N*.012)return null;
  const mask=new Uint8Array(N);for(const i of best.b.px)mask[i]=1;
  // tay chân vẽ tách rời: lấp phần hở của riêng nó rồi nối vào thân
@@ -279,7 +297,7 @@ function analyse(){
  if(S.eye&&S.eye.length){const E=S.eye.map(e=>({x:clamp((e[0]-cr[0])/(cr[2]-cr[0])*w,0,w-1),y:clamp((e[1]-cr[1])/(cr[3]-cr[1])*h,0,h-1),r:size*.015}));eye=E[0];if(E[1])eye.two=E[1]}
  else{let bs=0;const cand=[];for(const c of comps(det,w,h).out){const cw=c.x1-c.x0+1,ch=c.y1-c.y0+1,a=Math.max(cw/ch,ch/cw);if(a>1.9||Math.max(cw,ch)>size*.12||c.n<3||c.n/(cw*ch)<.35)continue;
    const side=Math.abs((c.cx-b.x0)/bw-.5)*2,up=1-(c.cy-b.y0)/bh,s=Math.sqrt(c.n)*(.25+side)*(.2+up)*Math.min(1,c.n/(cw*ch)*1.5)**2/a;const E={x:c.cx,y:c.cy,r:Math.max(cw,ch)/2};cand.push(E);if(s>bs){bs=s;eye=E}}
-  if(eye){const t=cand.find(q=>q!==eye&&Math.abs(q.y-eye.y)<size*.05&&Math.abs(q.x-eye.x)<size*.3&&Math.abs(q.x-eye.x)>size*.05&&q.r/eye.r>.6&&q.r/eye.r<1.7);if(t)eye.two=t}}
+  if(eye){const t=cand.find(q=>q!==eye&&Math.abs(q.y-eye.y)<size*.05&&Math.abs(q.x-eye.x)<size*.3&&Math.abs(q.x-eye.x)>size*.05&&q.r/eye.r>.6&&q.r/eye.r<1.7);if(t)eye.two=t;if(specOf()?.fl.includes('eyes'))eye.more=cand.filter(q=>q!==eye&&q!==t&&q.r/eye.r>.5&&q.r/eye.r<2&&Math.hypot(q.x-eye.x,q.y-eye.y)<size*.38).slice(0,5)}}
  // tách phần nhô ra khỏi thân chính
  const R=M*.45,cm=new Uint8Array(N);for(let i=0;i<N;i++)cm[i]=d0[i]>=R?1:0;const mc=big(comps(cm,w,h).out),cc=new Uint8Array(N);for(const i of mc.px)cc[i]=1;
  const dm=edgeDist(cc,w,h),main=new Uint8Array(N),res=new Uint8Array(N);for(let i=0;i<N;i++)if(mask[i]){if(dm[i]<R+2.5)main[i]=1;else res[i]=1}
@@ -305,7 +323,7 @@ function analyse(){
  for(let i=0;i<N;i++)if(mask[i]&&di[i]>1.5){cw[i]=1;for(let q=0;q<3;q++)col[i*3+q]=clamp(px[i*4+q]/wb[q],0,1);cn++;if(Math.max(col[i*3],col[i*3+1],col[i*3+2])-Math.min(col[i*3],col[i*3+1],col[i*3+2])>.16)cs++}
  for(let it=0;it<14;it++){const add=[];for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){const i=y*w+x;if(cw[i])continue;let s=0,a=[0,0,0];for(const j of [i-1,i+1,i-w,i+w])if(cw[j]){s++;for(let q=0;q<3;q++)a[q]+=col[j*3+q]}if(s)add.push(i,a[0]/s,a[1]/s,a[2]/s)}for(let q=0;q<add.length;q+=4){const i=add[q];cw[i]=1;col[i*3]=add[q+1];col[i*3+1]=add[q+2];col[i*3+2]=add[q+3]}}
  const tex=new Uint8Array(N*4);for(let i=0;i<N;i++){for(let q=0;q<3;q++)tex[i*4+q]=(cw[i]?col[i*3+q]:.9)*255;tex[i*4+3]=det[i]*255}
- return{w,h,cv,d0,mask,main,kind,part,wt,parts,legs,head,eye,dir,tilt,b,tex,size,coloured:cs>cn*.18,cr,links:best.links,weak:parts.some(p=>p.far>size*.38&&p.n/p.far<8)||M<size*.05||best.b.n<bw*bh*.16,cutoff:b.x0<3||b.y0<3||b.x1>w-4||b.y1>h-4,frontal:!!(eye&&eye.two&&Math.abs((eye.x+eye.two.x)/2-(b.x0+b.x1)/2)<bw*.17)}}
+ return{w,h,cv,d0,mask,main,kind,part,wt,parts,legs,head,eye,dir,tilt,b,tex,size,coloured:cs>cn*.18,cr,links:best.links,forced:!!best.forced,weak:parts.some(p=>p.far>size*.38&&p.n/p.far<8)||M<size*.05||best.b.n<bw*bh*.16,offc:eye?Math.abs([eye,eye.two,...(eye.more||[])].filter(Boolean).reduce((m,q,i,a)=>m+q.x/a.length,0)-(b.x0+b.x1)/2)/bw:0,cutoff:b.x0<3||b.y0<3||b.x1>w-4||b.y1>h-4,frontal:!!(eye&&eye.two&&Math.abs((eye.x+eye.two.x)/2-(b.x0+b.x1)/2)<bw*.17)}}
 /* ---------- dựng khối 3D ---------- */
 function build(A){
  const {w,h,b,size}=A,U=2.2/size,mx=(b.x0+b.x1)/2,tl=A.tilt-S.tilt*Math.PI/180,ct=Math.cos(tl),st=Math.sin(tl),my=b.y1;
@@ -348,7 +366,7 @@ function build(A){
   mesh(m,.95,z,(px,py)=>{const [id,g]=info(px,py);return[ax,ay,id===l.id?ss(0,.55,g):0,10+PH[k%4]]})});
  const furEnd=I.length;
  // mắt thủy tinh hai bên
- let eye=null,eye2=[-9,-9];for(const e of A.eye?[A.eye.two,A.eye].filter(Boolean):[]){const [ex,ey]=T(e.x,e.y),z=zb(e.x,e.y),a=bodyAttr(e.x,e.y),r=clamp(e.r*U*1.5,.02,.07);let rr=Math.min(r,Math.max(.018,z*.45));eye=[ex,ey,rr];if(A.eye.two)eye2=T(A.eye.two.x,A.eye.two.y);
+ let eye=null,eye2=[-9,-9];for(const e of A.eye?[...(A.eye.more||[]),A.eye.two,A.eye].filter(Boolean):[]){const [ex,ey]=T(e.x,e.y),z=zb(e.x,e.y),a=bodyAttr(e.x,e.y),r=clamp(e.r*U*1.5,.02,.07);let rr=Math.min(r,Math.max(.018,z*.45));eye=[ex,ey,rr];if(A.eye.two)eye2=T(A.eye.two.x,A.eye.two.y);
   for(const sd of isFront()?[1]:[1,-1]){const o=V.length/14,n=12;for(let i=0;i<=n;i++)for(let j=0;j<=n;j++){const t=i/n*Math.PI,p=j/n*2*Math.PI,q=[Math.sin(t)*Math.cos(p),Math.cos(t),Math.sin(t)*Math.sin(p)];V.push(ex+q[0]*rr,ey+q[1]*rr,sd*(z+rr*.1)+q[2]*rr,...q,ex,ey,a[0],a[1],a[2],a[3],0,0)}
    for(let i=0;i<n;i++)for(let j=0;j<n;j++){const a=o+i*(n+1)+j;I.push(a,a+1,a+n+1,a+1,a+n+2,a+n+1)}}}
  const mir=dirs().mir,CX=(W0+W1)/2;for(let i=0;i<V.length;i+=14){V[i]-=CX;V[i+8]-=CX}for(const e of [eye,eye2])if(e)e[0]-=CX;if(mir){for(let i=0;i<V.length;i+=14){V[i]*=-1;V[i+3]*=-1;V[i+8]*=-1}for(const e of [eye,eye2])if(e)e[0]*=-1;}
@@ -410,6 +428,7 @@ void main(){vec3 n=normalize(vN),v=normalize(uCam-vP);
  if(uPat==3.)c=mix(c,vec3(.80,.78,.50),smoothstep(-.1,-.75,n.y)*.8)*mix(1.,.62,smoothstep(.55,.66,fbm(vB*6.+4.)));
  if(uPat==4.){vec3 q=vB*5.2;q.xy+=(ns(vB*4.)-.5)*.6;vec2 i=floor(q.xy);float a=9.,b2=9.;for(int x=-1;x<2;x++)for(int y=-1;y<2;y++){vec2 g=i+vec2(x,y);float d=length(g+.2+.6*vec2(h1(vec3(g,1.)),h1(vec3(g,2.)))-q.xy);if(d<a){b2=a;a=d;}else b2=min(b2,d);}c=mix(uC1,uC0*(.85+.4*st),smoothstep(.07,.15,b2-a));}
  if(uPat==5.)c=mix(c,vec3(.05,.045,.045),smoothstep(.50,.54,fbm(vB*2.6+11.)));
+ if(uPat==13.){vec2 q=vB.xy*4.2;vec2 i=floor(q);float d=9.;for(int x=-1;x<2;x++)for(int y=-1;y<2;y++){vec2 g=i+vec2(x,y);d=min(d,length(g+.25+.5*vec2(h1(vec3(g,3.)),h1(vec3(g,4.)))-q)/(.5+h1(vec3(g,5.))));}c=mix(c,mix(vec3(1.),uC1,.45),smoothstep(.34,.27,d));}
  if(uPat==6.){float dk=max(vK>9.?1.:0.,vM);c=mix(c,vec3(.05,.045,.05),dk);}
  if(uPat==7.||uPat==11.)c=mix(c,vec3(.96,.94,.90),smoothstep(uPat==11.?.25:-.05,uPat==11.?-.15:-.5,n.y+(uPat==11.?-abs(n.z)*.35:0.)));
  if(uPat==8.)c=mix(c,vec3(.07,.05,.04),vK>9.?smoothstep(.22,.05,vP.y):0.);
@@ -515,7 +534,7 @@ function awaken(restart=true){
  if(restart)born=time;
  say(gl?'':'Trình duyệt này không hỗ trợ đồ họa 3D (WebGL 2). Hãy thử Chrome hoặc Safari bản mới.');return true}
 function load(img,set){const k=Math.min(1,1300/Math.max(img.width,img.height));src=mk(Math.round(img.width*k),Math.round(img.height*k));const x=src.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,src.width,src.height);x.imageSmoothingQuality='high';x.drawImage(img,0,0,src.width,src.height);
- Object.assign(S,{crop:null,eye:null,gap:0,sen:14,flip:false,face:0,view:0,tilt:0,name:'',sp:'',pen:[],join:true,front:null},set||{});if(S.eye&&!Array.isArray(S.eye[0]))S.eye=null;$('name').value=S.name;$('nmsg').textContent=set?'Ghi tên khác để biến thành con vật khác.':'Ghi tên con vật để chọn đúng màu lông, dáng đi và khung cảnh.';const ok=awaken();
+ Object.assign(S,{crop:null,eye:null,gap:0,sen:14,flip:false,face:0,view:0,tilt:0,name:'',sp:'',custom:null,pen:[],join:true,front:null},set||{});if(S.eye&&!Array.isArray(S.eye[0]))S.eye=null;$('name').value=S.name;$('nmsg').textContent=set?'Ghi tên khác để biến thành con vật khác.':'Ghi tên con vật để chọn đúng màu lông, dáng đi và khung cảnh.';const ok=awaken();
  if(ok&&!set){if(S.skin.startsWith('sp:'))S.skin='camel';if(S.mode==='fly'||S.mode==='slide')S.mode='walk';if(A.coloured)S.skin='own';else if(S.skin==='own')S.skin='camel';if(!A.legs.length&&S.mode==='walk')S.mode='hop';else if(A.legs.length&&S.mode==='swim'){S.mode='walk';if(S.scene==='sea')S.scene='desert'}if(!skinOf(S.skin)[5]&&S.fur<5)S.fur=38}
  ui();keep(true)}
 function keep(img){try{localStorage.tvsd=JSON.stringify(S);if(img)localStorage.tvsdImg=src.toDataURL('image/jpeg',.85)}catch(e){}}
@@ -538,9 +557,11 @@ $('view3').oninput=e=>{S.view=+e.target.value;views();keep()};$('tilt').onchange
 function turn(q){const c=mk(src.height,src.width),x=c.getContext('2d');x.translate(c.width/2,c.height/2);x.rotate(q*Math.PI/2);x.drawImage(src,-src.width/2,-src.height/2);src=c;Object.assign(S,{crop:null,eye:null,tilt:0,pen:[],flip:false,face:0});if(!awaken(false))A=G=null;ui();keep(true)}
 $('rl').onclick=()=>turn(-1);$('rr').onclick=()=>turn(1);
 $('names').innerHTML=SPEC.map(o=>`<option value="${o.n}">`).join('');
-function named(){const t=$('name').value.trim(),o=findSpec(t);S.name=t;$('name').blur();if(!t){S.sp='';$('nmsg').textContent='Bạn chưa ghi tên con vật.';return}
- if(!o){S.sp='';$('nmsg').textContent=`Tôi chưa biết con “${t.replace(/^con\s+/i,"")}”. Bạn chọn bộ lông và cách di chuyển ở bên dưới, hoặc ghi tên một con gần giống.`;keep();return}
- Object.assign(S,{sp:o.k,skin:o.sk[0],mode:o.mode,scene:o.scene,fur:o.fur});awaken();ui();keep();$('nmsg').textContent=`Đã biến thành ${o.n.toLowerCase()}. Muốn giữ màu bé tô, chọn “Màu trong tranh” ở mục Bộ lông.`;$('stage').scrollIntoView({behavior:'smooth',block:'start'})}
+function named(){const t=$('name').value.trim();S.name=t;$('name').blur();if(!t){S.sp='';$('nmsg').textContent='Bạn chưa ghi tên con vật.';return}
+ const {o,unknown}=makeSpec(t),keepCol=!!A?.coloured;S.custom=o.k==='custom'?o:null;
+ Object.assign(S,{sp:o.k,skin:keepCol?'own':o.sk[0],mode:o.mode,scene:o.scene,fur:o.fur});awaken();
+ if(A&&!A.legs.length&&(S.mode==='walk'||S.mode==='run'))S.mode='hop';ui();keep();
+ $('nmsg').textContent=(unknown?`Đã tạo riêng “${t}” theo đúng hình trong tranh.`:`Đã biến thành ${o.n.toLowerCase()} theo đúng hình trong tranh.`)+(keepCol?` Màu lấy từ tranh, muốn đổi thì chọn “Theo tên” ở mục Bộ lông.`:' Đổi màu bằng cách ghi kèm, ví dụ “'+(unknown?t:o.n.toLowerCase()).split(' ').slice(0,3).join(' ')+' tím”.');$('stage').scrollIntoView({behavior:'smooth',block:'start'})}
 $('bname').onclick=named;$('name').onkeydown=e=>{if(e.key==='Enter')named()};$('bagain').onclick=()=>{born=time};
 DOO.forEach(d=>{const b=document.createElement('button'),c=doodle(d,240);b.append(c,d.n);b.onclick=()=>load(doodle(d),{...d.s,name:d.n});$('samples').append(b)});
 function openFile(f){if(!f)return;say('Đang đọc bức tranh…');const u=URL.createObjectURL(f),i=new Image();i.onload=()=>{A=G=null;load(i);check();URL.revokeObjectURL(u)};i.onerror=()=>say('Không mở được ảnh này. Hãy thử ảnh JPG hoặc PNG.',5000);i.src=u}
@@ -558,7 +579,7 @@ $('bdraw').onclick=()=>{inkPad();$('ddraw').showModal()};$('pundo').onclick=()=>
 const fix=$('fix'),fx=fix.getContext('2d');let tool='pen',box=null,pts=null;
 function drawFix(){fix.width=src.width;fix.height=src.height;fx.drawImage(src,0,0);if(A){const m=mk(A.w,A.h),x=m.getContext('2d'),d=x.createImageData(A.w,A.h);for(let i=0;i<A.mask.length;i++)if(A.mask[i]){const c=A.kind[i]===1?[245,130,20]:A.kind[i]===2?[150,70,220]:[40,110,240];d.data.set([...c,120],i*4)}x.putImageData(d,0,0);const c=A.cr;fx.drawImage(m,c[0]*src.width,c[1]*src.height,(c[2]-c[0])*src.width,(c[3]-c[1])*src.height);
   fx.strokeStyle='#0a7a3c';fx.lineWidth=Math.max(src.width,src.height)*.006;fx.setLineDash([fx.lineWidth*2,fx.lineWidth*1.6]);for(const l of A.links){fx.beginPath();fx.moveTo((c[0]+l[0]/A.w*(c[2]-c[0]))*src.width,(c[1]+l[1]/A.h*(c[3]-c[1]))*src.height);fx.lineTo((c[0]+l[2]/A.w*(c[2]-c[0]))*src.width,(c[1]+l[3]/A.h*(c[3]-c[1]))*src.height);fx.stroke()}fx.setLineDash([]);
- for(const e of [A.eye,A.eye?.two])if(e){fx.fillStyle='#e2202b';fx.beginPath();fx.arc((c[0]+e.x/A.w*(c[2]-c[0]))*src.width,(c[1]+e.y/A.h*(c[3]-c[1]))*src.height,Math.max(src.width,src.height)*.012,0,7);fx.fill()}}
+ for(const e of [A.eye,A.eye?.two,...(A.eye?.more||[])])if(e){fx.fillStyle='#e2202b';fx.beginPath();fx.arc((c[0]+e.x/A.w*(c[2]-c[0]))*src.width,(c[1]+e.y/A.h*(c[3]-c[1]))*src.height,Math.max(src.width,src.height)*.012,0,7);fx.fill()}}
  for(const t of [...S.pen,...(pts?[{e:tool==='erase',p:pts}]:[])]){fx.strokeStyle=t.e?'#ffffffaa':'#0a7a3c';fx.lineWidth=Math.max(src.width,src.height)*(t.e?.03:.007);fx.lineCap=fx.lineJoin='round';fx.beginPath();t.p.forEach((q,i)=>i?fx.lineTo(q[0]*src.width,q[1]*src.height):fx.moveTo(q[0]*src.width,q[1]*src.height));fx.stroke()}
  tip()
 
@@ -566,7 +587,7 @@ function drawFix(){fix.width=src.width;fix.height=src.height;fx.drawImage(src,0,
 const redo=()=>{const ok=awaken(false);if(!ok)A=G=null;drawFix();keep()};
 const TOOLS={fcrop:'crop',fpen:'pen',fera:'erase',feye:'eye'};
 const pick=t=>{tool=t;for(const i in TOOLS)$(i).setAttribute('aria-pressed',TOOLS[i]===t)};for(const i in TOOLS)$(i).onclick=()=>pick(TOOLS[i]);
-function tip(){const e=$('ftip'),bad=!A||A.weak;e.className='note'+(bad?' bad':'');e.textContent=bad?'Máy chưa thấy thân con vật khép kín. Bấm “Tô nối nét” rồi đồ theo đường viền bằng ngón tay, phần được nhận sẽ hiện màu xanh.':A.cutoff?'Tranh bị cắt ở mép ảnh. Nên chụp lùi ra cho thấy cả con vật, hoặc tô khép kín phần bị cắt.':(A.links.length?'Máy đã tự nối các nét rời, đường nối là nét đứt màu xanh lá. ':'')+'Phần tô màu là phần sẽ sống dậy: xanh là thân, cam là chân, tím là đầu, tay hoặc đuôi. Đầu con vật phải ở phía trên hoặc hai bên, nếu nằm ngang hãy bấm xoay.'}
+function tip(){const e=$('ftip'),bad=!A||A.weak&&!A.forced;e.className='note'+(bad?' bad':'');e.textContent=bad?'Máy chưa thấy thân con vật khép kín. Bấm “Tô nối nét” rồi đồ theo đường viền bằng ngón tay, phần được nhận sẽ hiện màu xanh.':A.forced?'Nét vẽ rời nhau nhiều nên máy đã tự bao kín thành một khối. Muốn đúng nét hơn, bấm “Tô nối nét” rồi đồ theo đường viền.':A.cutoff?'Tranh bị cắt ở mép ảnh. Nên chụp lùi ra cho thấy cả con vật, hoặc tô khép kín phần bị cắt.':(A.links.length?'Máy đã tự nối các nét rời, đường nối là nét đứt màu xanh lá. ':'')+'Phần tô màu là phần sẽ sống dậy: xanh là thân, cam là chân, tím là đầu, tay hoặc đuôi. Đầu con vật phải ở phía trên hoặc hai bên, nếu nằm ngang hãy bấm xoay.'}
 const check=()=>{$('name2').value=$('name').value;pick('pen');$('fjoin').setAttribute('aria-pressed',S.join);drawFix();if(!$('dfix').open)$('dfix').showModal()};
 $('bfix').onclick=check;$('fdone').onclick=()=>{$('dfix').close();$('file').click()};$('xl').onclick=()=>{turn(-1);drawFix()};$('xr').onclick=()=>{turn(1);drawFix()};$('fundo').onclick=()=>{S.pen.pop();redo()};
 $('fjoin').onclick=()=>{S.join=!S.join;$('fjoin').setAttribute('aria-pressed',S.join);redo()};
